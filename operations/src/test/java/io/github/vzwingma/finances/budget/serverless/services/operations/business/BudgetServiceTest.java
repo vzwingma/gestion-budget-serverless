@@ -306,7 +306,8 @@ class BudgetServiceTest {
         assertNotNull(budgetCharge);
         assertEquals(0D, budgetCharge.getSoldes().getSoldeAtFinMoisPrecedent());
         verify(mockOperationDataProvider, never()).chargeDernierBudgetAvant(anyString(), any(Month.class), anyInt());
-        verify(mockOperationDataProvider, times(1)).sauvegardeBudgetMensuel(any(BudgetMensuel.class));
+        // F5 (ADR-011) : budget existant, report M-1 inchangé (premier mois) : le GET n'écrit plus
+        verify(mockOperationDataProvider, never()).sauvegardeBudgetMensuel(any(BudgetMensuel.class));
     }
 
     /**

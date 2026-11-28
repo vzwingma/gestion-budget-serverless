@@ -126,6 +126,8 @@ class OperationDatabaseAdaptorMongoTest {
 
     private static BudgetMensuel budget(String idCompte, Month mois, int annee, LigneOperation... operations) {
         BudgetMensuel budget = new BudgetMensuel();
+        // Budget à créer : AP004 T4.2-V, la sauvegarde ne fait plus d'upsert (insertOne pour un nouveau budget)
+        budget.setNewBudget(true);
         budget.setIdCompteBancaire(idCompte);
         budget.setMois(mois);
         budget.setAnnee(annee);
