@@ -87,5 +87,14 @@ class TestBusinessExceptions {
     // Implémentation concrète pour les tests
     private static class AbstractAPIExceptionsHandlerImpl extends io.github.vzwingma.finances.budget.services.communs.api.AbstractAPIExceptionsHandler {
     }
-}
 
+    @Test
+    void testModificationConcurrenteException_estUnConflit409_sansDetailTechnique() {
+        ModificationConcurrenteException ex = new ModificationConcurrenteException();
+        assertInstanceOf(ConflictException.class, ex, "doit être mappée en 409 par le gestionnaire des ConflictException");
+        assertEquals(ModificationConcurrenteException.MESSAGE, ex.getLibelle());
+        // distinct du doublon d'identifiant d'opération, sans identifiant ni version
+        assertNotEquals(new ConflictException("doublon").getLibelle(), ex.getLibelle());
+        assertFalse(ex.getLibelle().matches(".*[0-9].*"), "le message ne doit exposer ni identifiant ni numéro de version : " + ex.getLibelle());
+    }
+}

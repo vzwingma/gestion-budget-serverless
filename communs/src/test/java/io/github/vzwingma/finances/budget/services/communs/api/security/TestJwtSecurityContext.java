@@ -81,4 +81,40 @@ class TestJwtSecurityContext {
         assertFalse(SecurityContext.class.isAssignableFrom(IJwtSecurityContext.class));
         assertFalse(SecurityContext.class.isAssignableFrom(JwtSecurityContext.class));
     }
+
+    @Test
+    void testIdentiteAnonymeAvecCredential_ignoreLeJeton() {
+        // Une identité anonyme n'expose ni principal ni jeton, même si un credential traîne
+        securityContext.setIdentity(QuarkusSecurityIdentity.builder().setAnonymous(true).addCredential(new AccessTokenCredential("t")).build());
+        assertNull(securityContext.getUserPrincipal());
+        assertNull(securityContext.getRawToken());
+    }
+
+    @Test
+    void testIdentiteAuthentifieeRemplaceUnJetonPrecedent() {
+        securityContext.setIdentity(identity("a@test.com", "jeton-a"));
+        securityContext.setIdentity(identity("b@test.com", null));
+        assertEquals("b@test.com", securityContext.getUserPrincipal().getName());
+        assertNull(securityContext.getRawToken(), "le jeton de l'identité précédente ne doit pas subsister");
+    }
+
+    @Test
+    void testInterfaceNExposePlusIsUserInRole() {
+        // J1 : isUserInRole (toujours vrai) a disparu ; seuls les accesseurs minces subsistent
+        java.util.Set<String> methodes = new java.util.TreeSet<>();
+        for (java.lang.reflect.Method m : IJwtSecurityContext.class.getMethods()) {
+            methodes.add(m.getName());
+        }
+        assertEquals(java.util.Set.of("getUserPrincipal", "getRawToken", "getApiKey"), methodes);
+        for (java.lang.reflect.Method m : JwtSecurityContext.class.getMethods()) {
+            assertNotEquals("isUserInRole", m.getName());
+            assertNotEquals("isSecure", m.getName());
+            assertNotEquals("getAuthenticationScheme", m.getName());
+        }
+    }
+
+    @Test
+    void testApiKeyParDefautNulle() {
+        assertNull(securityContext.getApiKey());
+    }
 }
