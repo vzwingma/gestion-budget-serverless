@@ -7,6 +7,7 @@ import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.Updates;
 import io.github.vzwingma.finances.budget.services.communs.utils.data.BudgetDateTimeUtils;
 import io.smallrye.mutiny.Uni;
+import io.quarkus.mongodb.panache.reactive.ReactivePanacheMongoRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,7 +22,7 @@ import java.util.Date;
  * @author vzwingma
  */
 @ApplicationScoped
-public class UtilisateurDatabaseAdaptor implements IUtilisateursRepository {
+public class UtilisateurDatabaseAdaptor implements IUtilisateursRepository, ReactivePanacheMongoRepository<Utilisateur> {
 
     /**
      * Logger

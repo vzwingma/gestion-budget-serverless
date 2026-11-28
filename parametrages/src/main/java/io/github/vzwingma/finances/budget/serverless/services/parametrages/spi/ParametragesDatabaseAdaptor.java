@@ -4,6 +4,7 @@ import io.github.vzwingma.finances.budget.serverless.services.parametrages.busin
 import io.github.vzwingma.finances.budget.services.communs.data.model.CategorieOperations;
 import io.github.vzwingma.finances.budget.services.communs.utils.exceptions.DataNotFoundException;
 import io.smallrye.mutiny.Multi;
+import io.quarkus.mongodb.panache.reactive.ReactivePanacheMongoRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,7 +16,7 @@ import org.slf4j.LoggerFactory;
  * @author vzwingma
  */
 @ApplicationScoped
-public class ParametragesDatabaseAdaptor implements IParametragesRepository {
+public class ParametragesDatabaseAdaptor implements IParametragesRepository, ReactivePanacheMongoRepository<CategorieOperations> {
 
 
     /**

@@ -1,7 +1,6 @@
 package io.github.vzwingma.finances.budget.serverless.services.comptes.business.ports;
 
 import io.github.vzwingma.finances.budget.services.communs.data.model.CompteBancaire;
-import io.quarkus.mongodb.panache.reactive.ReactivePanacheMongoRepository;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
 
@@ -10,7 +9,7 @@ import io.smallrye.mutiny.Uni;
  *
  * @author vzwingma
  */
-public interface IComptesRepository extends ReactivePanacheMongoRepository<CompteBancaire> {
+public interface IComptesRepository {
 
 
     /**
