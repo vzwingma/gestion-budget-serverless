@@ -2,13 +2,12 @@ package io.github.vzwingma.finances.budget.serverless.services.operations.busine
 
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.budget.BudgetMensuel;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.budget.ProjectionBudgetSoldes;
+import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.LibelleBrutOperations;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.LigneOperation;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.admin.LibelleAvantApres;
 import io.github.vzwingma.finances.budget.services.communs.data.model.CompteBancaire;
-import io.quarkus.mongodb.panache.reactive.ReactivePanacheMongoRepository;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
-import org.bson.Document;
 
 import java.time.Instant;
 import java.time.Month;
@@ -19,7 +18,7 @@ import java.util.List;
  *
  * @author vzwingma
  */
-public interface IOperationsRepository extends ReactivePanacheMongoRepository<BudgetMensuel> {
+public interface IOperationsRepository {
 
     /**
      * Cette méthode est utilisée pour charger le budget mensuel d'un compte bancaire spécifique pour un mois et une année donnés.
@@ -102,13 +101,12 @@ public interface IOperationsRepository extends ReactivePanacheMongoRepository<Bu
     Uni<Void> compenseOperation(BudgetMensuel budgetRecalcule, String idOperation, LigneOperation operationOriginale, int rangOriginal);
 
     /**
-     * Liste des libellés bruts des opérations d'un compte, regroupés côté MongoDB avec leur nombre d'occurrences
-     * (documents {@code {_id: {libelle, categorieId, ssCategorieId}, n}})
+     * Liste des libellés bruts des opérations d'un compte, regroupés côté base avec leur nombre d'occurrences
      *
      * @param idCompte id du  compte
      * @return groupes de libellés bruts avec leur compteur
      */
-    Multi<Document> getLibellesOperations(String idCompte);
+    Multi<LibelleBrutOperations> getLibellesOperations(String idCompte);
 
     /**
      * Mise à jour des libellés des opérations d'un compte pour les homogénéiser

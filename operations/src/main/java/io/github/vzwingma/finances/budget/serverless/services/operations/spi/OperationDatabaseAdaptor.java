@@ -2,6 +2,7 @@ package io.github.vzwingma.finances.budget.serverless.services.operations.spi;
 
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.budget.BudgetMensuel;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.budget.ProjectionBudgetSoldes;
+import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.LibelleBrutOperations;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.LigneOperation;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.admin.LibelleAvantApres;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IOperationsRepository;
@@ -13,6 +14,7 @@ import io.github.vzwingma.finances.budget.services.communs.utils.security.Securi
 import com.mongodb.client.model.PushOptions;
 import com.mongodb.client.model.UpdateOptions;
 import com.mongodb.client.model.Updates;
+import io.quarkus.mongodb.panache.reactive.ReactivePanacheMongoRepository;
 import io.quarkus.panache.common.Sort;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
@@ -34,7 +36,7 @@ import java.util.*;
  * @author vzwingma
  */
 @ApplicationScoped
-public class OperationDatabaseAdaptor implements IOperationsRepository {
+public class OperationDatabaseAdaptor implements IOperationsRepository, ReactivePanacheMongoRepository<BudgetMensuel> {
 
 
     /**
@@ -297,7 +299,7 @@ public class OperationDatabaseAdaptor implements IOperationsRepository {
      * @return groupes de libellés bruts avec leur compteur
      */
     @Override
-    public Multi<Document> getLibellesOperations(String idCompte) {
+    public Multi<LibelleBrutOperations> getLibellesOperations(String idCompte) {
 
         LOGGER.info("Liste des libellés des opérations du compte {}", idCompte);
         String listeOperations = "$listeOperations";
@@ -316,7 +318,21 @@ public class OperationDatabaseAdaptor implements IOperationsRepository {
                                                         .append("ssCategorieId", listeOperations + ".ssCategorie._id"))
                                                 .append("n", new Document("$sum", 1)))
                         )
-                        , Document.class);
+                        , Document.class)
+                .onItem().transform(OperationDatabaseAdaptor::versLibelleBrut);
+    }
+
+    /**
+     * Conversion d'un groupe MongoDB {@code {_id: {libelle, categorieId, ssCategorieId}, n}} en objet du domaine.
+     * Un {@code _id} absent donne des champs {@code null} ; un compteur absent ou non numérique vaut 0.
+     */
+    private static LibelleBrutOperations versLibelleBrut(Document groupe) {
+        Document attributs = groupe.get("_id") instanceof Document document ? document : null;
+        return new LibelleBrutOperations(
+                attributs != null ? attributs.getString("libelle") : null,
+                attributs != null ? attributs.getString("categorieId") : null,
+                attributs != null ? attributs.getString("ssCategorieId") : null,
+                groupe.get("n") instanceof Number n ? n.intValue() : 0);
     }
 
     /**
