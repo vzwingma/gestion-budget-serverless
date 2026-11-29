@@ -6,7 +6,7 @@ import io.github.vzwingma.finances.budget.services.communs.migrations.MigrationR
 import io.quarkus.mongodb.reactive.ReactiveMongoClient;
 import io.quarkus.mongodb.reactive.ReactiveMongoCollection;
 import io.quarkus.test.junit.QuarkusTest;
-import io.smallrye.mutiny.Multi;
+import io.smallrye.mutiny.Uni;
 import jakarta.inject.Inject;
 import org.bson.Document;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
@@ -69,6 +69,14 @@ class TestV003InitVersionBudgetsMongo {
         return budgets().find(Filters.eq("_id", id)).collect().first().await().indefinitely();
     }
 
+    private Uni<List<String>> attendV003() {
+        return migrationRepository.listerVersionsAppliquees()
+                .onItem().transformToUni(appliquees -> appliquees.contains("V003")
+                        ? Uni.createFrom().item(appliquees)
+                        : Uni.createFrom().voidItem().onItem().delayIt().by(Duration.ofMillis(200))
+                                .chain(this::attendV003));
+    }
+
     @BeforeEach
     void init() {
         idsCrees.clear();
@@ -123,10 +131,7 @@ class TestV003InitVersionBudgetsMongo {
     @Test
     void runnerAdr006_appliqueV001V002V003_dansLOrdre() {
         // Le runner s'exécute de façon asynchrone au démarrage : attente (bornée) de la finalisation de V003
-        List<String> versions = Multi.createFrom().ticks().every(Duration.ofMillis(200))
-                .onItem().transformToUniAndConcatenate(tick -> migrationRepository.listerVersionsAppliquees())
-                .filter(appliquees -> appliquees.contains("V003"))
-                .collect().first().await().atMost(Duration.ofSeconds(20));
+        List<String> versions = attendV003().await().atMost(Duration.ofSeconds(20));
         assertTrue(versions.containsAll(List.of("V001", "V002", "V003")), "versions appliquées : " + versions);
 
         MigrationRecord v1 = migrationRepository.findById("V001").await().indefinitely();
