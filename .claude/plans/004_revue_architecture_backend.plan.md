@@ -537,6 +537,16 @@ db.getCollectionNames().includes("jwks_auth_signing_keys")   // attendu : false
   - diff OpenAPI vide.
 - Couverture ≥ 80 % en branches sur les classes touchées.
 
+#### T4.3-bis — Correctif `BUG-AP004-T4.3-OIDC-TIMEOUT` (DEVon, décision 👤 Q-D option 1, 2026-11-29)
+- Discovery ou JWKS OIDC qui accepte la connexion TCP sans jamais répondre : le client attend sans limite et la Lambda atteint son timeout de 15 s, d'où un 504 de l'API Gateway.
+- **Attendu** : 503 générique, renvoyé en moins de 15 s.
+- Correctif par une propriété Quarkus 4.0.1 standard si elle existe (limite sur la requête du client OIDC). À défaut, une garde applicative.
+- Retirer le `@Disabled` d'`OidcIndisponibleTimeoutTest`. Ce test doit passer en local avec `-Pci-sans-mongo`.
+
+#### T4.6 — Dette : couverture `ParametragesService` (hors lot, tâche séparée, décision 👤 Q-E)
+- Couverture des branches à 65,4 %, sous le seuil de 80 %. Branches non couvertes : l. 58, 63-64, 104, 111, 135, toutes antérieures au plan et hors du diff P2.
+- Toléré pour la PR Phases 3+4. À traiter dans une initiative séparée (QALvin).
+
 #### T4.4 — Revue de sécurité ciblée (MAINa, avant Gate #2)
 - Aucune voie d'authentification hors `quarkus-oidc`.
 - En-tête de trace non réfléchi tel quel.
@@ -663,6 +673,7 @@ Chaque phase : Gate #2 (code) → Gate #3 (tests) ; Gate #4 global en fin de pla
 | #1 (Phases 3 + 4) | 2026-11-28 | Validation du plan + ADR-010 / ADR-011 | ✅ GO | « ok pour tout » : Q1 J1 ; Q2 P2 ; Q3 V3, 2 relances, 409 « modification concurrente » accepté (trace IHM 011 à prévoir) ; Q4 V003 + filtre tolérant ; Q5 Hibernate Validator reporté, `@ConfigMapping` et virement transactionnel abandonnés ; Q6 drop `jwks_auth_signing_keys` QUA puis PROD après déploiement, par le 👤, **`mongoexport` avant : oui** ; Q7 suppressions en milieu de PR (après T4.0-a/b, avant T4.2) ; **Q8 JWKS Google injoignable → 503 dans ce lot** (T4.0-e, lève le défaut 2 de la Phase 0) ; Q9 GET sans écriture (cas courant) OK ; Q10 `overrideLibelles` : 409 après relance. ADR-010 / ADR-011 → `Acceptée`. Branche `feat/ap004-phase3-4` depuis `docs/ap004-phase3`. DEVon : étapes 1 à 3, puis arrêt au point n° 1 |
 | T4.0-c | 2026-11-28 | Point d'arrêt n° 1 (suppressions) | ℹ️ Fait par le 👤 | 23 fichiers supprimés et commités par le 👤 (9ec230f), grep de contrôle vide. Décisions 👤 : **corps du 503 OIDC en texte brut (gardé)** ; **QALvin couvre en T4.3 la propagation MDC `awsTraceId` vers le client REST et le nettoyage du MDC après un 503 OIDC**, en plus de T3.3 |
 | #2 (Phases 3 + 4) | 2026-11-28 | Validation code (étapes 1 à 6) | ✅ GO | Commits fbba1ee, dc9e69d, e65ae82, 9ec230f (👤), 8c6585b, c6f9f46, b58be83, 828da99. Build `-Pci-sans-mongo` vert, OpenAPI identique. Non vérifié : Mongo réel, V003, natif. Revue T4.4 : 0 bloquant (code-review medium : 1 important sur le plan, corrigé ; nits doc → T4.5). Décisions 👤 : **Q-A** relance `overrideLibelles` par budget OK ; **Q-B** GET budget inactif / premier mois sans écriture OK ; **Q-C** push de la branche par le 👤 (sans PR) après T4.3, **run CI vert natif + Mongo exigé avant Gate #3**. Suite : QALvin T4.3 |
+| T4.3 | 2026-11-29 | Tests livrés (d01fcd7) | ℹ️ | 1002 tests, 0 échec (`-Pci-sans-mongo`), couverture ≥ 80 % en branches sur les classes touchées sauf `ParametragesService` (65 %, dette antérieure), régression prouvée. 25 tests Mongo non exécutés en local : branche poussée par le 👤 pour la CI. Décisions 👤 : **Q-D** `BUG-AP004-T4.3-OIDC-TIMEOUT` corrigé dans ce lot (T4.3-bis) ; **Q-E** `ParametragesService` toléré, tâche séparée T4.6. Gate #3 après un run CI vert, natif et Mongo |
 
 ### ⚠️ Dette et limites connues (Phase 2)
 
