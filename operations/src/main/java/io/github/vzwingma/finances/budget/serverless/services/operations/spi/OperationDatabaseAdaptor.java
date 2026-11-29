@@ -2,6 +2,7 @@ package io.github.vzwingma.finances.budget.serverless.services.operations.spi;
 
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.budget.BudgetMensuel;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.budget.ProjectionBudgetSoldes;
+import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.LibelleBrutOperations;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.LigneOperation;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.admin.LibelleAvantApres;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IOperationsRepository;
@@ -9,10 +10,16 @@ import io.github.vzwingma.finances.budget.services.communs.data.model.CompteBanc
 import io.github.vzwingma.finances.budget.services.communs.data.trace.BusinessTraceContext;
 import io.github.vzwingma.finances.budget.services.communs.data.trace.BusinessTraceContextKeyEnum;
 import io.github.vzwingma.finances.budget.services.communs.utils.exceptions.BudgetNotFoundException;
+import io.github.vzwingma.finances.budget.services.communs.utils.exceptions.ModificationConcurrenteException;
 import io.github.vzwingma.finances.budget.services.communs.utils.security.SecurityUtils;
+import com.mongodb.ErrorCategory;
+import com.mongodb.MongoException;
+import com.mongodb.MongoWriteException;
+import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.PushOptions;
 import com.mongodb.client.model.UpdateOptions;
 import com.mongodb.client.model.Updates;
+import io.quarkus.mongodb.panache.reactive.ReactivePanacheMongoRepository;
 import io.quarkus.panache.common.Sort;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
@@ -34,7 +41,7 @@ import java.util.*;
  * @author vzwingma
  */
 @ApplicationScoped
-public class OperationDatabaseAdaptor implements IOperationsRepository {
+public class OperationDatabaseAdaptor implements IOperationsRepository, ReactivePanacheMongoRepository<BudgetMensuel> {
 
 
     /**
@@ -51,6 +58,9 @@ public class OperationDatabaseAdaptor implements IOperationsRepository {
     private static final String ATTRIBUT_LISTE_OPERATIONS = "listeOperations";
     private static final String ATTRIBUT_ID_OPERATION = "_id";
     private static final String FILTRE_OPERATION = "op";
+    private static final String ATTRIBUT_VERSION = "version";
+    /** Relances d'un budget sur conflit de version, pour l'administration des libellés (ADR-011) */
+    static final int MAX_RELANCES_CONFLIT = 2;
 
     /**
      * Charge le budget mensuel d'un compte, un mois et une année donnés, par {@code _id} (index natif).
@@ -258,27 +268,44 @@ public class OperationDatabaseAdaptor implements IOperationsRepository {
         LOGGER.info("Mise à jour des libellés des opérations du compte {} : {} éléments", idCompte, libellesToOverride != null ? libellesToOverride.size() : 0);
         return find(ATTRIBUT_COMPTE_ID + "=?1", Sort.by(ATTRIBUT_BUDGET_ID), idCompte)
                 .stream()
-                .onItem().transform(budget -> {
-                    if (budget.getListeOperations() == null) {
-                        LOGGER.warn("Budget {} : liste des opérations null, ignoré", budget.getId());
-                        return budget;
-                    }
-                    budget.getListeOperations()
-                            .forEach(operation -> {
-                                if(libellesToOverride != null){
-                                    libellesToOverride.forEach(libelle -> {
-                                        if (operation.getLibelle() != null && operation.getLibelle().trim().toLowerCase().contains(libelle.getAvant().trim().toLowerCase())) {
-                                            LOGGER.info("     [{}] : override du libellé  [{}] --> [{}] =  [{}]", operation.getLibelle(), libelle.getAvant(), libelle.getApres(), operation.getLibelle().replace(libelle.getAvant(), libelle.getApres()));
-                                            operation.setLibelle(operation.getLibelle().replace(libelle.getAvant(), libelle.getApres()));
-                                        }
-                                    });
-                                }
-                            });
-                            return budget;
-                })
-                .onItem().transformToUniAndMerge(this::sauvegardeBudgetMensuel);
-        
+                .onItem().transformToUniAndMerge(budget -> overrideLibellesBudget(budget, libellesToOverride, MAX_RELANCES_CONFLIT));
+    }
 
+    /**
+     * Applique l'override des libellés à un budget puis l'enregistre (écriture conditionnelle à la version). Sur conflit de version,
+     * le budget est relu par id et l'override réappliqué (au plus {@code relancesRestantes} fois) : l'override porte sur la version
+     * relue, jamais sur un budget déjà modifié par une tentative précédente (l'écriture échouée n'a rien enregistré). Au-delà : 409.
+     */
+    private Uni<BudgetMensuel> overrideLibellesBudget(BudgetMensuel budget, List<LibelleAvantApres> libellesToOverride, int relancesRestantes) {
+        appliquerOverrideLibelles(budget, libellesToOverride);
+        return sauvegardeBudgetMensuel(budget)
+                .onFailure(ModificationConcurrenteException.class)
+                .recoverWithUni(erreur -> {
+                    if (relancesRestantes <= 0) {
+                        return Uni.createFrom().failure(erreur);
+                    }
+                    LOGGER.warn("Modification concurrente du budget {} pendant l'override des libellés : relecture et nouvelle tentative ({} restante(s))", budget.getId(), relancesRestantes);
+                    return chargeBudgetMensuel(budget.getId())
+                            .chain(budgetRelu -> overrideLibellesBudget(budgetRelu, libellesToOverride, relancesRestantes - 1));
+                });
+    }
+
+    private static void appliquerOverrideLibelles(BudgetMensuel budget, List<LibelleAvantApres> libellesToOverride) {
+        if (budget.getListeOperations() == null) {
+            LOGGER.warn("Budget {} : liste des opérations null, ignoré", budget.getId());
+            return;
+        }
+        budget.getListeOperations()
+                .forEach(operation -> {
+                    if (libellesToOverride != null) {
+                        libellesToOverride.forEach(libelle -> {
+                            if (operation.getLibelle() != null && operation.getLibelle().trim().toLowerCase().contains(libelle.getAvant().trim().toLowerCase())) {
+                                LOGGER.info("     [{}] : override du libellé  [{}] --> [{}] =  [{}]", operation.getLibelle(), libelle.getAvant(), libelle.getApres(), operation.getLibelle().replace(libelle.getAvant(), libelle.getApres()));
+                                operation.setLibelle(operation.getLibelle().replace(libelle.getAvant(), libelle.getApres()));
+                            }
+                        });
+                    }
+                });
     }
 
     /**
@@ -297,7 +324,7 @@ public class OperationDatabaseAdaptor implements IOperationsRepository {
      * @return groupes de libellés bruts avec leur compteur
      */
     @Override
-    public Multi<Document> getLibellesOperations(String idCompte) {
+    public Multi<LibelleBrutOperations> getLibellesOperations(String idCompte) {
 
         LOGGER.info("Liste des libellés des opérations du compte {}", idCompte);
         String listeOperations = "$listeOperations";
@@ -316,7 +343,21 @@ public class OperationDatabaseAdaptor implements IOperationsRepository {
                                                         .append("ssCategorieId", listeOperations + ".ssCategorie._id"))
                                                 .append("n", new Document("$sum", 1)))
                         )
-                        , Document.class);
+                        , Document.class)
+                .onItem().transform(OperationDatabaseAdaptor::versLibelleBrut);
+    }
+
+    /**
+     * Conversion d'un groupe MongoDB {@code {_id: {libelle, categorieId, ssCategorieId}, n}} en objet du domaine.
+     * Un {@code _id} absent donne des champs {@code null} ; un compteur absent ou non numérique vaut 0.
+     */
+    private static LibelleBrutOperations versLibelleBrut(Document groupe) {
+        Document attributs = groupe.get("_id") instanceof Document document ? document : null;
+        return new LibelleBrutOperations(
+                attributs != null ? attributs.getString("libelle") : null,
+                attributs != null ? attributs.getString("categorieId") : null,
+                attributs != null ? attributs.getString("ssCategorieId") : null,
+                groupe.get("n") instanceof Number n ? n.intValue() : 0);
     }
 
     /**
@@ -357,7 +398,10 @@ public class OperationDatabaseAdaptor implements IOperationsRepository {
                 Updates.set("totauxParCategories", budgetRecalcule.getTotauxParCategories()),
                 Updates.set("totauxParSSCategories", budgetRecalcule.getTotauxParSSCategories()),
                 Updates.set("totauxParTypeCategories", budgetRecalcule.getTotauxParTypeCategories()),
-                Updates.set("dateMiseAJour", dateMiseAJour));
+                Updates.set("dateMiseAJour", dateMiseAJour),
+                // Verrou optimiste (ADR-011) : toute écriture ciblée incrémente la version, pour qu'une écriture concurrente
+                // fondée sur une lecture antérieure soit détectée. Aucune condition de version ici : la compensation doit aboutir.
+                Updates.inc(ATTRIBUT_VERSION, 1L));
 
         if (operationOriginale == null) {
             return appliquerCompensation(new Document(ATTRIBUT_BUDGET_ID, idBudget),
@@ -429,7 +473,15 @@ public class OperationDatabaseAdaptor implements IOperationsRepository {
     }
 
     /**
-     * Sauvegarde ou mise à jour du budget
+     * Sauvegarde du budget avec verrou optimiste (AP004 T4.2-V, ADR-011), sans upsert :
+     * <ul>
+     *     <li>nouveau budget ({@link BudgetMensuel#isNewBudget()}) : {@code insertOne}, version 0. Un budget déjà présent
+     *     (clé dupliquée, E11000) est un conflit ;</li>
+     *     <li>budget existant : {@code replaceOne({_id, version: v}, {..., version: v+1})}. Avec {@code v == 0}, le filtre tolère
+     *     un champ {@code version} absent (document non encore migré par V003). Aucun document sélectionné : conflit.</li>
+     * </ul>
+     * Tout conflit est une {@link ModificationConcurrenteException} (409). Sur succès, le budget fourni porte sa nouvelle version
+     * et n'est plus « nouveau » : il peut être sauvegardé de nouveau dans le même cas d'usage.
      *
      * @param budget budget à sauvegarder
      * @return budget sauvegardé
@@ -437,7 +489,47 @@ public class OperationDatabaseAdaptor implements IOperationsRepository {
     @Override
     public Uni<BudgetMensuel> sauvegardeBudgetMensuel(BudgetMensuel budget) {
         LOGGER.info("Sauvegarde du budget du compte {} du {}/{}", budget.getIdCompteBancaire(), budget.getMois(), budget.getAnnee());
-        return persistOrUpdate(budget)
-                .invoke(budgetSauvegarde -> LOGGER.debug("-> Budget {} sauvegardé", budgetSauvegarde.getId()));
+        final Uni<BudgetMensuel> sauvegarde = budget.isNewBudget() ? insereBudget(budget) : remplaceBudget(budget);
+        return sauvegarde.invoke(budgetSauvegarde -> LOGGER.debug("-> Budget {} sauvegardé (version {})", budgetSauvegarde.getId(), budgetSauvegarde.getVersion()));
+    }
+
+    private Uni<BudgetMensuel> insereBudget(BudgetMensuel budget) {
+        budget.setVersion(0L);
+        return mongoCollection().insertOne(budget)
+                .onFailure(OperationDatabaseAdaptor::isCleDupliquee)
+                .transform(erreur -> {
+                    LOGGER.warn("Création du budget {} refusée : il existe déjà (création concurrente)", budget.getId());
+                    return new ModificationConcurrenteException();
+                })
+                .invoke(resultat -> budget.setNewBudget(false))
+                .replaceWith(budget);
+    }
+
+    private Uni<BudgetMensuel> remplaceBudget(BudgetMensuel budget) {
+        final long versionLue = budget.getVersion();
+        final Bson filtreId = Filters.eq(ATTRIBUT_BUDGET_ID, budget.getId());
+        final Bson filtre = versionLue == 0L
+                ? Filters.and(filtreId, Filters.or(Filters.eq(ATTRIBUT_VERSION, 0L), Filters.exists(ATTRIBUT_VERSION, false)))
+                : Filters.and(filtreId, Filters.eq(ATTRIBUT_VERSION, versionLue));
+        budget.setVersion(versionLue + 1);
+        return mongoCollection().replaceOne(filtre, budget)
+                .onFailure().invoke(erreur -> budget.setVersion(versionLue))
+                .chain(resultat -> {
+                    if (resultat.getMatchedCount() == 0) {
+                        budget.setVersion(versionLue);
+                        LOGGER.warn("Écriture du budget {} refusée : version {} périmée ou budget supprimé (modification concurrente)", budget.getId(), versionLue);
+                        return Uni.createFrom().<BudgetMensuel>failure(new ModificationConcurrenteException());
+                    }
+                    return Uni.createFrom().item(budget);
+                });
+    }
+
+    /**
+     * @return vrai si l'erreur est une violation de clé unique (E11000)
+     */
+    static boolean isCleDupliquee(Throwable erreur) {
+        return erreur instanceof MongoWriteException ecriture
+                ? ecriture.getError().getCategory() == ErrorCategory.DUPLICATE_KEY
+                : erreur instanceof MongoException mongo && ErrorCategory.fromErrorCode(mongo.getCode()) == ErrorCategory.DUPLICATE_KEY;
     }
 }

@@ -7,6 +7,10 @@ import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.nio.charset.StandardCharsets;
 import java.util.Properties;
 
@@ -14,6 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * AP004 T2.2 (R4, R6) : contenu du fichier {@code META-INF/microprofile-config.properties} de communs, lu tel quel.
@@ -79,5 +84,48 @@ class MicroprofileConfigCommunsTest {
         // résolu par MicroProfile Config (profil test) : INFO
         assertEquals("INFO", ConfigProvider.getConfig().getValue(cle, String.class));
         assertEquals("io.github.vzwingma.finances.budget.metrics", MetricsLog.CATEGORIE);
+    }
+
+    // ====== AP004 T3.3 (ADR-010) : corrélation par awsTraceId, plus d'OpenTelemetry ======
+
+    @Test
+    void formatDeLog_afficheAwsTraceId_plusDeTraceIdSpanIdParentId() throws IOException {
+        Properties p = charger();
+        for (String cle : new String[]{"quarkus.log.console.format", "%prod.quarkus.log.console.format"}) {
+            String format = p.getProperty(cle);
+            assertNotNull(format, cle);
+            assertTrue(format.contains("%X{awsTraceId}"), cle + " doit afficher le MDC awsTraceId : " + format);
+            for (String interdit : new String[]{"traceId", "spanId", "parentId", "sampled"}) {
+                assertFalse(format.contains("%X{" + interdit + "}"), cle + " ne doit plus afficher " + interdit + " (OpenTelemetry retiré) : " + format);
+            }
+        }
+    }
+
+    @Test
+    void aucunePropriete_quarkusOtel_nimongodbMetrics_dansLaConfigurationDesModules() throws IOException {
+        List<Path> fichiers = new ArrayList<>();
+        // communs (classpath) puis les modules frères, lus depuis les sources (surefire : répertoire courant = module)
+        for (String module : new String[]{"comptes", "operations", "parametrages", "utilisateurs"}) {
+            Path fichier = Path.of("..", module, "src", "main", "resources", "application.properties");
+            if (Files.exists(fichier)) {
+                fichiers.add(fichier);
+            }
+        }
+        List<Properties> configurations = new ArrayList<>();
+        configurations.add(charger());
+        for (Path fichier : fichiers) {
+            Properties p = new Properties();
+            try (var flux = Files.newBufferedReader(fichier, StandardCharsets.UTF_8)) {
+                p.load(flux);
+            }
+            configurations.add(p);
+        }
+        for (Properties p : configurations) {
+            for (String cle : p.stringPropertyNames()) {
+                assertFalse(cle.contains("quarkus.otel"), "propriété OpenTelemetry résiduelle : " + cle);
+                assertFalse(cle.contains("mongodb.metrics"), "propriété de métriques MongoDB résiduelle : " + cle);
+                assertFalse(cle.contains("opentelemetry"), "propriété OpenTelemetry résiduelle : " + cle);
+            }
+        }
     }
 }

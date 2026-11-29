@@ -1,5 +1,6 @@
 package io.github.vzwingma.finances.budget.serverless.services.operations.business.model.budget;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import tools.jackson.databind.annotation.JsonDeserialize;
 import tools.jackson.databind.annotation.JsonSerialize;
 import tools.jackson.databind.ext.javatime.deser.LocalDateTimeDeserializer;
@@ -61,6 +62,14 @@ public class BudgetMensuel extends AbstractAPIObjectModel {
 
     //@Transient
     private transient boolean newBudget = false;
+
+    /**
+     * Version du document pour le verrou optimiste (AP004 T4.2-V, ADR-011). Persistée dans MongoDB (champ {@code version}),
+     * absente du JSON de l'API ({@code @JsonIgnore}) : le contrat et le schéma OpenAPI sont inchangés. 0 pour un document
+     * nouveau ou historique (champ absent).
+     */
+    @JsonIgnore
+    private long version = 0L;
     /**
      * Date de mise à jour
      */

@@ -8,7 +8,6 @@ import io.github.vzwingma.finances.budget.serverless.services.operations.busines
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.LigneOperation;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.OperationEtatEnum;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.OperationTypeEnum;
-import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IBudgetAppProvider;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IOperationsAppProvider;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IOperationsRepository;
 import io.github.vzwingma.finances.budget.serverless.services.operations.spi.IParametragesServiceProvider;
@@ -24,7 +23,6 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.bson.Document;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -58,10 +56,6 @@ public class OperationsService implements IOperationsAppProvider {
     @RestClient
     @ApplicationScoped
     IParametragesServiceProvider parametragesService;
-
-    @SuppressWarnings("unused") // Used in tests
-    @Inject
-    IBudgetAppProvider budgetService;
 
     /**
      * Horloge applicative UTC (ADR-004). Valeur par défaut {@link Clock#systemUTC()} pour les instances
@@ -399,16 +393,14 @@ public class OperationsService implements IOperationsAppProvider {
                             .filter(SsCategorieOperations::isActif)
                             .toList();
 
-                    // Chaque document est un groupe MongoDB sur la valeur brute : {_id: {libelle, categorieId, ssCategorieId}, n}
-                    return tuple.getItem2().stream().map(doc -> {
-                        Object attributesObj = doc.get("_id");
-                        Document attributes = attributesObj instanceof Document document ? document : null;
+                    // Chaque élément est un groupe sur la valeur brute (libellé, catégorie, sous-catégorie) avec son compteur
+                    return tuple.getItem2().stream().map(brut -> {
                         LibelleCategorieOperation libelleCategorieOperation = new LibelleCategorieOperation();
-                        if (attributes != null) {
+                        if (brut.libelle() != null) {
                             // Suppression des tags[Intercompte], et du commentaire - xxx
-                            libelleCategorieOperation.setLibelle(BudgetDataUtils.deleteTagFromString(attributes.getString("libelle")).split("-")[0].trim());
-                            String catId = attributes.getString("categorieId");
-                            String ssCatId = attributes.getString("ssCategorieId");
+                            libelleCategorieOperation.setLibelle(BudgetDataUtils.deleteTagFromString(brut.libelle()).split("-")[0].trim());
+                            String catId = brut.categorieId();
+                            String ssCatId = brut.ssCategorieId();
 
                             if(ssCategoriesParams.stream()
                                     .anyMatch(ssCatParam -> ssCatParam.getId().equals(ssCatId))) {
@@ -420,7 +412,7 @@ public class OperationsService implements IOperationsAppProvider {
                                 libelleCategorieOperation.setSsCategorieId(null);
                             }
                         }
-                        libelleCategorieOperation.setNbOccurrences(doc.get("n") instanceof Number n ? n.intValue() : 0);
+                        libelleCategorieOperation.setNbOccurrences(brut.n());
                         return libelleCategorieOperation;
                     })
                     .filter(libelleCategorieOperation -> libelleCategorieOperation.getCategorieId() != null && libelleCategorieOperation.getSsCategorieId() != null)

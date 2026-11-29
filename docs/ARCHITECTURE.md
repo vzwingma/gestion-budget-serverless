@@ -73,11 +73,10 @@ business/
 spi/
   ├── XxxDatabaseAdaptor.java   ← Implémentation repository MongoDB Panache
   ├── IYyyServiceProvider.java  ← Interface appel inter-µService (REST client)
-  └── RequestJWTHeaderFactory.java ← Propagation JWT entre µServices
+  └── RequestJWTHeaderFactory.java ← Propagation JWT + X-Amzn-Trace-Id vers les µServices appelés (`operations` uniquement)
 
 config/
-  ├── OpenAPIConfig.java        ← Configuration Swagger/OpenAPI (propre à chaque module)
-  └── JwtReflectionConfig.java  ← Hints GraalVM (code JWT maison mort, suppression prévue T4.0)
+  └── OpenAPIConfig.java        ← Configuration Swagger/OpenAPI (propre à chaque module)
 
 utils/                          ← Helpers métier
 ```
@@ -116,13 +115,12 @@ gestion-budget-serverless/
 │   │   │   │   ├── JwtSecurityFilter.java         # @Provider @PreMatching concret, mutualisé ×4
 │   │   │   │   ├── JwtRolesAugmentor.java         # Contrôle issuer, email, rôles applicatifs
 │   │   │   │   ├── InfoPublicTenantResolver.java  # Tenant OIDC /_info (ADR-008)
+│   │   │   │   ├── OidcIndisponibleFailureHandler.java # OIDC injoignable → 503 générique
+│   │   │   │   ├── OidcRequestTimeoutFilter.java  # Délais de connexion et d'inactivité OIDC (budget.oidc.request-timeout)
+│   │   │   │   ├── JwtSecurityContext.java        # Contexte mince alimenté par SecurityIdentity
 │   │   │   │   └── IJwtSecurityContext.java
 │   │   │   └── spi/codecs/
 │   │   │       └── ComptePanacheCodec.java
-│   │   ├── business/ports/
-│   │   │   ├── IJwtSigningKeyService.java
-│   │   │   ├── IJwtSigningKeyReadRepository.java
-│   │   │   └── IJwtSigningKeyWriteRepository.java
 │   │   ├── data/
 │   │   │   ├── model/                            # Modèles partagés (CompteBancaire, etc.)
 │   │   │   └── trace/
@@ -135,9 +133,8 @@ gestion-budget-serverless/
 │   │   │   └── SPIExceptionsHandler.java          # @Provider concret (MongoException → 503), mutualisé ×4
 │   │   └── utils/
 │   │       ├── security/
-│   │       │   ├── JWTUtils.java                 # Parsing JWT maison (hors chemin d'authentification, suppression Phase 4)
 │   │       │   └── SecurityUtils.java            # Sanitisation des inputs
-│   │       ├── exceptions/                       # Exceptions typées (dont ServiceDistantIndisponibleException, ConflictException)
+│   │       ├── exceptions/                       # Exceptions typées (dont ServiceDistantIndisponibleException, ConflictException, ModificationConcurrenteException)
 │   │       └── data/
 │   │           └── BudgetDateTimeUtils.java
 │   ├── src/main/resources/META-INF/
@@ -201,7 +198,7 @@ gestion-budget-serverless/
 | Persistence | MongoDB Panache | (via Quarkus BOM) | Repository pattern |
 | API | RESTEasy Reactive (JAX-RS) | (via Quarkus BOM) | Endpoints REST |
 | OpenAPI | MicroProfile OpenAPI | (via Quarkus BOM) | Documentation Swagger |
-| Métriques | Micrometer | (via Quarkus BOM) | Monitoring Lambda |
+| Observabilité | Logs CloudWatch (`[HTTP-METRIC]`, `[REST-METRIC]`, `REPORT`) | — | Source unique ; OpenTelemetry retiré ([ADR-010](./adr/010-observabilite-par-logs-retrait-opentelemetry.md)), pas de Micrometer |
 | Résilience | SmallRye Fault Tolerance (`quarkus-smallrye-fault-tolerance`, `operations`) | (via Quarkus BOM) | `@Retry` ciblé des clients REST inter-services ([ADR-009](./adr/009-mutualisation-communs-et-resilience-appels-inter-services.md)) |
 | Cache | `quarkus-cache` (Caffeine, `operations`) | (via Quarkus BOM) | Cache des catégories, TTL 1 h |
 | Utilitaires | Lombok | **1.18.48** | `@Getter`, `@Setter`, etc. |
@@ -291,6 +288,8 @@ Les exceptions sont traduites en HTTP par deux mappers concrets du module `commu
 | `DataNotFoundException`, `BudgetNotFoundException` | **404** | `AbstractAPIExceptionsHandler` |
 | `CompteClosedException` | **406** | `AbstractAPIExceptionsHandler` |
 | `ConflictException` (virement : id d'opération déjà présent sur le compte destination, PR #239) | **409** | `AbstractAPIExceptionsHandler` |
+| `ModificationConcurrenteException` (verrou optimiste du budget, ADR-011 ; sous-classe de `ConflictException`) | **409**, message distinct (voir [Intégrité des écritures](#intégrité-des-écritures-de-budgets-verrou-optimiste-adr-011)) | `AbstractAPIExceptionsHandler` |
+| Fournisseur OIDC injoignable (authentification, avant JAX-RS) | **503** (`text/plain`) | `OidcIndisponibleFailureHandler` (voir [Sécurité](#oidc-indisponible--503)) |
 | `UserNotAuthorizedException` / `UserAccessForbiddenException` | 401 / 403 | `AbstractAPIExceptionsHandler` |
 | `DonneeCorrompueException` (ex. budget sans `mois`, soldes absents) | **500** | `AbstractAPIExceptionsHandler` |
 | `ServiceDistantIndisponibleException` / `ServiceDistantTransitoireException` (aval en panne, lent, ou réponse 4xx/5xx inattendue) | **503** | `AbstractAPIExceptionsHandler` (repli) |
@@ -343,7 +342,20 @@ Gardes, avant toute écriture :
 | **Création** : l'id d'opération existe déjà sur le compte destination (`ConflictException`, PR #239) | **409**, source compensée |
 | Erreur Mongo (y compris sur M-1 du compte destination) | **503**, source compensée |
 
-Limites acceptées : soldes et totaux de la compensation calculés sur l'instantané mémoire (R2) ; clôture de M-1 par relecture puis enregistrement du document entier, sans verrou optimiste (R2 bis, verrou prévu en Phase 4 / T4.2). Voir l'ADR-007.
+Limites acceptées : soldes et totaux de la compensation calculés sur l'instantané mémoire (R2, désormais détecté par le verrou optimiste mais non corrigé) ; **R2 bis fermé** par le verrou optimiste (voir ci-dessous). Si l'écriture cible est en conflit de version **et** que la compensation de la source échoue, le virement n'est pas relancé (la source reste enregistrée) mais l'appelant reçoit le 409 « veuillez réessayer », **trompeur** dans ce cas : reprise manuelle (échec de compensation loggé en ERROR). Voir l'ADR-007 et l'ADR-011.
+
+### Intégrité des écritures de budgets : verrou optimiste (ADR-011)
+
+Les écritures de la collection `budgets` sont protégées par un **verrou optimiste** ([ADR-011](./adr/011-integrite-ecritures-budgets-verrou-optimiste.md)) : plus d'opération perdue quand deux requêtes modifient le même budget.
+
+- **Champ `version`** (`long`, `@JsonIgnore` sur `BudgetMensuel`) : persisté dans MongoDB, **absent du JSON de l'API et du schéma OpenAPI** (contrat inchangé).
+- **Budget existant** : `replaceOne({_id, version: v}, {…, version: v+1})`. Si `v == 0`, le filtre tolère une `version` absente (`$or: [{version: 0}, {version: {$exists: false}}]`) : un document non encore migré par V003 reste modifiable. Aucun document sélectionné → conflit.
+- **Nouveau budget** : `insertOne` (version 0), pas d'upsert. Une clé dupliquée (E11000) est un conflit : le budget a été créé entre-temps par une autre requête.
+- **Mises à jour ciblées** (compensation du virement, `overrideLibelles` admin) : `$inc version` sans condition de version, la compensation devant aboutir.
+- **Relance bornée** : sur conflit, le cas d'usage **complet** (relecture du budget et appel à `comptes` compris) est rejoué, **2 fois au maximum** (`BudgetService.avecRelanceSurConflit`). Au-delà : `ModificationConcurrenteException` → **409**. `overrideLibelles` relance par budget (relecture par id, override réappliqué).
+- **GET budget** (compte actif) : n'écrit plus un budget inchangé ; il n'enregistre que pour un **nouveau budget** ou un **report de solde M-1 modifié**. Sur conflit pendant un affichage, le budget stocké est relu et servi, sans erreur.
+- **Code HTTP** : `ModificationConcurrenteException` étend `ConflictException` → **409**. Message exposé : « Modification concurrente : le budget a été modifié par une autre requête. Veuillez réessayer. », sans identifiant ni version, distinct du 409 du virement (id d'opération en doublon).
+- **Migration V003** `InitVersionBudgets` : `updateMany({version: {$exists: false}}, {$set: {version: 0}})`, idempotente (rejouée, elle n'écrase jamais une version incrémentée), sous le verrou de réservation de l'ADR-006. À exécuter en QUA **avant** le trafic ; le filtre tolérant reste correct si une écriture la précède.
 
 ### Dernier accès utilisateur (`GET /utilisateurs/v2/lastaccessdate`)
 
@@ -486,6 +498,24 @@ fields @timestamp, @message
 
 Les lignes `REPORT` de la Lambda (`Duration`, `Init Duration`) complètent ces métriques. La comparaison avant/après du p95 prévue au plan (T2.9) a été **abandonnée** (décision 👤 du 2026-11-22) ; l'instrumentation reste en place pour un suivi ultérieur.
 
+### Corrélation des logs entre Lambdas (`awsTraceId`, ADR-010)
+
+OpenTelemetry (`quarkus-opentelemetry`, `quarkus.mongodb.metrics.enabled`) est **retiré** : les logs CloudWatch sont la source unique d'observabilité ([ADR-010](./adr/010-observabilite-par-logs-retrait-opentelemetry.md)). Pas de X-Ray, pas de logs JSON.
+
+- **Alimentation** : `AbstractAPIInterceptors.preMatchingFilter` extrait le `Root=` de l'en-tête `X-Amzn-Trace-Id` (posé par l'API Gateway) et le place dans le MDC sous la clé `awsTraceId`. Le `Root` n'est retenu que s'il respecte strictement `^1-[0-9a-f]{8}-[0-9a-f]{24}$` et si l'en-tête fait **256 caractères au plus** ; sinon (absent, invalide, CR/LF, trop long) le MDC reste vide, sans erreur, et la valeur brute n'est jamais journalisée.
+- **Format de log** : `[awsTraceId=%X{awsTraceId}]` (à la place de `traceId` / `spanId` / `parentId`), dans `communs/.../microprofile-config.properties`.
+- **Propagation** : `operations` (`RequestJWTHeaderFactory`) ajoute `X-Amzn-Trace-Id: Root=<awsTraceId>` aux appels vers `comptes` et `parametrages`. Le `Root` est **revalidé** par la même regex avant propagation ; l'en-tête entrant brut n'est jamais recopié.
+- **Nettoyage** : le MDC est vidé dans un `finally` du filtre de réponse (`postMatchingFilter`) : aucune fuite d'une invocation à l'autre sur un conteneur Lambda réutilisé.
+- **Limite** : sans `X-Amzn-Trace-Id` envoyé par l'API Gateway, la corrélation est absente (MDC vide) ; à contrôler en QUA.
+
+Requête CloudWatch Logs Insights de corrélation (non exécutée à ce jour ; sélectionner les groupes de logs des 3 Lambdas `operations`, `comptes`, `parametrages`, et remplacer l'identifiant) :
+
+```
+fields @timestamp, @log, @message
+| filter @message like /awsTraceId=1-67890abc-0123456789abcdef01234567/
+| sort @timestamp asc
+```
+
 ---
 
 ## 🔐 Sécurité
@@ -505,8 +535,9 @@ Configuration **commune** dans `communs/src/main/resources/META-INF/microprofile
 | `quarkus.oidc.client-id` / `token.audience` | `${oidc.jwt.id.appusercontent}.apps.googleusercontent.com` | Audience attendue |
 | `quarkus.oidc.token.issuer` | `any` | Google émet `accounts.google.com` **ou** `https://accounts.google.com`, alors que la discovery n'annonce que la seconde |
 | `quarkus.oidc.token.principal-claim` | `email` | Identité exposée |
-| `quarkus.oidc.connection-timeout` | `3S` | Durée max d'une requête discovery / JWKS |
-| `quarkus.oidc.connection-delay` | `4S` | Fenêtre de retry de la connexion initiale (pire cas ~7 s < budget d'init Lambda ~10 s) |
+| `quarkus.oidc.connection-timeout` | `3S` | Établissement de la connexion TCP vers le fournisseur uniquement (ne borne pas l'attente de la réponse) |
+| `quarkus.oidc.connection-delay` | `4S` | Fenêtre de retry de la connexion initiale |
+| `budget.oidc.request-timeout` | `3S` | Délai de connexion et d'inactivité par requête OIDC (discovery, JWKS), posé par `OidcRequestTimeoutFilter` ; propriété applicative, réglable sans recompiler. Pas de délai total garanti si des données arrivent continuellement |
 
 La propriété `auth-server-url` est préfixée `%dev,prod.` : le profil de test utilise une clé publique locale (`quarkus.oidc.public-key`) et n'appelle pas Google.
 
@@ -519,7 +550,7 @@ La propriété `auth-server-url` est préfixée `%dev,prod.` : le profil de test
 
 ### Retiré du chemin d'authentification
 
-`JWTUtils`, le cache et la collection Mongo `jwks_auth_signing_keys`, le refresh des clés JWKS via `/_info` (`parametrages`) et `IJwtSigningKeyService` ne sont plus utilisés pour authentifier. Le code est **conservé jusqu'à la Phase 4** (suppression par le 👤) : inventaire dans [`PHASE_4_SUPPRESSIONS_A_FAIRE.md`](../.claude/plans/004_reports/PHASE_4_SUPPRESSIONS_A_FAIRE.md). `/_info` garde le même contrat (JSON, 200), désormais quel que soit le jeton (voir ci-dessous).
+Le code d'authentification maison (`JWTUtils`, `JwksKeyCache`, `IJwtSigningKeyService` et ports associés, modèles JWT, adaptateurs `JwsSigningKeysDatabaseAdaptor`, `JwtReflectionConfig`) a été **supprimé en Phase 4** (23 fichiers, par le 👤, plan 004, [ADR-005](./adr/005-authentification-jwt-extension-quarkus.md)), ainsi que le refresh des clés JWKS via `/_info` (`parametrages`). La collection Mongo `jwks_auth_signing_keys` n'est plus lue ni écrite ; son **drop reste à faire par le 👤** (QUA puis PROD, après déploiement, `mongoexport` préalable). `/_info` garde le même contrat (JSON, 200), désormais quel que soit le jeton (voir ci-dessous).
 
 ### Codes HTTP d'authentification
 
@@ -531,7 +562,7 @@ La propriété `auth-server-url` est préfixée `%dev,prod.` : le profil de test
 | Endpoint `@PermitAll` **sans** jeton | 200 |
 | Endpoint `@PermitAll` **avec** jeton invalide, hors `/_info` (ex. GET catégories de `parametrages`, authentification proactive) | **401** (inchangé) |
 | `/parametres/v2/categories/_info` (`@PermitAll`, chemin finissant par `/_info`) | **200** sans validation de jeton (figé par un test) |
-| JWKS / discovery Google injoignable | **500** (limite connue, voir ci-dessous) |
+| JWKS / discovery Google injoignable, connexion prolongée ou inactivité dépassant `budget.oidc.request-timeout` (3 s) | **503**, corps `text/plain` générique (voir [OIDC indisponible](#oidc-indisponible--503)) |
 
 Les endpoints protégés (`@RolesAllowed`) sont inchangés.
 
@@ -555,9 +586,23 @@ Avec l'authentification proactive de `quarkus-oidc`, tout jeton présent est val
 
 > ⚠️ **À revérifier à chaque montée de version de `quarkus-oidc`** (ordre des resolvers, comportement « tenant désactivé → identité nulle »). Validé sur Quarkus 3.40.1.1 ; comportement du tenant `info-public` et de l'ordre des resolvers **revalidé sur Quarkus 4.0.1** par les tests CI (PR #241, 2026-11-27).
 
+### OIDC indisponible → 503
+
+`quarkus-oidc` échoue l'authentification avec une `OIDCException` (ou une erreur de transport) lorsque la discovery ou le JWKS de Google est injoignable : sans traitement, Vert.x répond 500. L'authentification s'exécutant avant JAX-RS, un `ExceptionMapper` ne la voit pas ; `OidcIndisponibleFailureHandler` (`communs/.../api/security/`) est donc posé comme gestionnaire d'échec du routeur HTTP.
+
+| Cas | Code | Corps |
+|---|---|---|
+| Fournisseur OIDC injoignable, connexion prolongée ou inactivité dépassant `budget.oidc.request-timeout` (discovery ou JWKS) | **503** | `text/plain` : « Service d'authentification momentanément indisponible » (générique, aucun détail technique) |
+| Jeton forgé, expiré, non signé, issuer / audience / email refusé | **401** | inchangé |
+
+- Seuls les **noms de classes** des exceptions sont journalisés (WARN), jamais leur message, qui peut contenir le corps de la réponse du serveur OIDC. Aucune réflexion (sûr en natif).
+- **Pourquoi `OidcRequestTimeoutFilter`** : `quarkus.oidc.connection-timeout` ne borne que la connexion TCP. Un fournisseur qui accepte la connexion sans répondre bloquait l'authentification jusqu'au timeout de la Lambda (15 s, donc 504 de l'API Gateway). Le filtre (`OidcRequestFilter`, `@OidcEndpoint(ALL)`) configure avec `HttpRequest.timeout` un délai de connexion et d'inactivité par requête OIDC : `budget.oidc.request-timeout=3S` dans la configuration commune. Il ne garantit pas de délai total si des données arrivent continuellement.
+- L'estimation historique de ~7 s à froid concerne l'échec de connexion initiale et ses retries ; elle ne constitue pas une borne générale du démarrage à froid.
+- Le corps de ce 503 est en `text/plain` : l'IHM ne doit pas l'interpréter comme du JSON.
+
 ### Limites connues
 
-- **JWKS / discovery Google injoignable → HTTP 500** et non 401 (refus appliqué, sans blocage ~2 s). L'IHM ne se déconnecte pas sur ce code. Conservé (décision 👤), à observer en QUA et réévaluer en Phase 4.
+- **Connexion prolongée ou inactivité OIDC > 3 s → 503** : le délai est fixé par `budget.oidc.request-timeout` (3 s). Une réponse durant plus de 3 s n'entraîne pas nécessairement un 503 si des données arrivent continuellement ; le timeout Lambda reste alors possible. À observer en QUA ; à relever par configuration si des 503 apparaissent à froid.
 - **`kid` inconnu** : non testable avec `public-key` en test, à vérifier en QUA avec le JWKS réel. Démarrage à froid, appel réel à Google et build natif : validation QUA requise.
 
 ### Logs : masquage du jeton
@@ -585,10 +630,10 @@ Avec l'authentification proactive de `quarkus-oidc`, tout jeton présent est val
 | Collection | µService | Description |
 |---|---|---|
 | `comptes` | `comptes` | Comptes bancaires par utilisateur |
-| `budgets` | `operations` | Budgets mensuels ; les opérations sont **embarquées** dans le champ `listeOperations` de chaque budget |
+| `budgets` | `operations` | Budgets mensuels ; les opérations sont **embarquées** dans le champ `listeOperations` de chaque budget. Champ `version` (verrou optimiste, ADR-011), jamais exposé par l'API |
 | `categories` | `parametrages` | Catégories et sous-catégories d'opérations |
 | `utilisateurs` | `utilisateurs` | Profils et préférences utilisateurs |
-| `jwks_auth_signing_keys` | `communs` (tous) | Obsolète : clés JWKS Google, plus utilisée pour l'authentification (`quarkus-oidc`) ; drop par le 👤 en Phase 4 |
+| `jwks_auth_signing_keys` | — | **Obsolète** : plus lue ni écrite par le code (retrait en Phase 4) ; drop à faire par le 👤 (QUA puis PROD, `mongoexport` préalable) |
 | `_migrations` | `communs` (tous) | Suivi d'exécution des migrations MongoDB (voir section [Migrations MongoDB](#-migrations-mongodb)) |
 
 > ℹ️ Il n'existe **pas** de collection `operations` : une opération n'a pas de document propre, elle est une ligne de `budgets.listeOperations`. Les écritures d'opération (ajout, modification, suppression, compensation de virement) sont donc des mises à jour du document `budgets` du mois concerné.
@@ -651,6 +696,7 @@ Les 4 services embarquent `communs` et lancent les migrations à chaque cold sta
 |---|---|
 | `V001_InitMigrationsCollection` | No-op : valide le mécanisme et sert de gabarit |
 | `V002_AjoutIndexBudgetsUtilisateurs` | Index `budgets {idCompteBancaire, annee, mois}` et `utilisateurs {login}`, ce dernier **non unique** (un index unique ne sera ajouté qu'après contrôle des doublons en base) |
+| `V003_InitVersionBudgets` | Champ `version` = 0 sur les `budgets` qui n'en ont pas (verrou optimiste, ADR-011) ; idempotente |
 
 V002 liste d'abord les index existants et ne crée l'index que si aucun index de même clé (champs, ordre, sens) n'existe, quel que soit son nom : un index créé à la main sur Atlas est reconnu.
 
@@ -864,8 +910,8 @@ mvn clean package -Pnative -Dquarkus.native.container-build=true
 | [007](./adr/007-coherence-virement-ecriture-sequentielle-compensee.md) | Cohérence du virement interne : écriture séquentielle compensée, sans transaction MongoDB | Acceptée |
 | [008](./adr/008-endpoint-info-public-tenant-oidc-desactive.md) | Endpoint `/_info` public : tenant OIDC `info-public` désactivé par chemin + `InfoPublicTenantResolver` (complète l'ADR-005) | Acceptée (amendée le 2026-11-02) |
 | [009](./adr/009-mutualisation-communs-et-resilience-appels-inter-services.md) | Mutualisation partielle dans `communs`, configuration commune et résilience des appels REST inter-services (timeouts, retry ciblé, erreurs typées 503, cache catégories) | Acceptée (mise en œuvre : PR #233, #234, #235, #241) |
-| [010](./adr/010-observabilite-par-logs-retrait-opentelemetry.md) | Observabilité par les logs CloudWatch, retrait d'OpenTelemetry, corrélation par `X-Amzn-Trace-Id` | Proposée |
-| [011](./adr/011-integrite-ecritures-budgets-verrou-optimiste.md) | Intégrité des écritures de budgets : verrou optimiste par champ `version`, 409 « modification concurrente », migration V003 | Proposée |
+| [010](./adr/010-observabilite-par-logs-retrait-opentelemetry.md) | Observabilité par les logs CloudWatch, retrait d'OpenTelemetry, corrélation par `X-Amzn-Trace-Id` | Acceptée |
+| [011](./adr/011-integrite-ecritures-budgets-verrou-optimiste.md) | Intégrité des écritures de budgets : verrou optimiste par champ `version`, 409 « modification concurrente », migration V003 | Acceptée |
 
 > 💡 Toute nouvelle décision architecturale majeure (nouveau framework, changement de pattern, décision de sécurité) doit faire l'objet d'un ADR délégué à l'agent 🟣 DOCly.
 

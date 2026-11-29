@@ -7,7 +7,7 @@ import io.github.vzwingma.finances.budget.serverless.services.operations.test.da
 import io.github.vzwingma.finances.budget.serverless.services.operations.test.data.LibellesReference.OperationBrute;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
-import org.bson.Document;
+import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.LibelleBrutOperations;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -49,22 +49,15 @@ class OperationsServiceLibellesTest {
     }
 
     /** Simule le {@code $group} MongoDB : {@code {_id: {libelle, categorieId, ssCategorieId}, n}} (un champ absent est omis de {@code _id}) */
-    private static List<Document> regroupementMongo(List<OperationBrute> operations) {
+    private static List<LibelleBrutOperations> regroupementMongo(List<OperationBrute> operations) {
         Map<OperationBrute, Integer> groupes = new LinkedHashMap<>();
         operations.forEach(op -> groupes.merge(op, 1, Integer::sum));
-        return groupes.entrySet().stream().map(entree -> {
-            Document id = new Document("libelle", entree.getKey().libelle());
-            if (entree.getKey().categorieId() != null) {
-                id.append("categorieId", entree.getKey().categorieId());
-            }
-            if (entree.getKey().ssCategorieId() != null) {
-                id.append("ssCategorieId", entree.getKey().ssCategorieId());
-            }
-            return new Document("_id", id).append("n", entree.getValue());
-        }).toList();
+        return groupes.entrySet().stream()
+                .map(entree -> new LibelleBrutOperations(entree.getKey().libelle(), entree.getKey().categorieId(), entree.getKey().ssCategorieId(), entree.getValue()))
+                .toList();
     }
 
-    private List<LibelleCategorieOperation> nouvelAlgorithme(List<Document> groupes) {
+    private List<LibelleCategorieOperation> nouvelAlgorithme(List<LibelleBrutOperations> groupes) {
         when(repository.getLibellesOperations("C1")).thenReturn(Multi.createFrom().iterable(groupes));
         return operationsService.getLibellesOperations("C1").collect().asList().await().indefinitely();
     }
@@ -99,15 +92,15 @@ class OperationsServiceLibellesTest {
 
     @Test
     void testNouvelAlgorithme_documentSansCompteur_comptePourZero_etFiltre() {
-        // Document sans « n » (contrat dégradé) : compteur 0, donc filtré (> 1 requis)
-        Document sansCompteur = new Document("_id", new Document("libelle", "Test").append("categorieId", "c1").append("ssCategorieId", "s1"));
+        // Groupe sans « n » (contrat dégradé, converti en 0 par l'adaptateur) : compteur 0, donc filtré (> 1 requis)
+        LibelleBrutOperations sansCompteur = new LibelleBrutOperations("Test", "c1", "s1", 0);
         assertTrue(nouvelAlgorithme(List.of(sansCompteur)).isEmpty());
     }
 
     @Test
     void testNouvelAlgorithme_documentSansId_ignore() {
         // Ni libellé ni catégorie : filtré sans NPE
-        Document sansId = new Document("n", 5);
+        LibelleBrutOperations sansId = new LibelleBrutOperations(null, null, null, 5);
         assertTrue(nouvelAlgorithme(List.of(sansId)).isEmpty());
     }
 }

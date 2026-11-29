@@ -54,7 +54,7 @@ Un spike isolé (worktree jetable `spike/java25-mandrel25`, T5.2/T5.3) a validé
 
 ### Neutres
 - PR upstream Quarkus [#55278](https://github.com/quarkusio/quarkus/pull/55278) (workaround Jackson posé en Phase 2/T8.1) reste non confirmée backportée en release 3.x stable (mergée sur `main`, labellisée `triage/backport-3.x`, milestone `3.37.2`) — le workaround `enable-reflection-free-serializers=false` (8 fichiers `application.properties`) est conservé sans changement, à ne pas confondre avec le contenu de cette ADR.
-- Les 4 fichiers `JwtReflectionConfig.java` (un par microservice, `@RegisterForReflection` standard) ont été revalidés sans modification nécessaire sous Mandrel 25.
+- Les 4 fichiers `JwtReflectionConfig.java` (un par microservice, `@RegisterForReflection` standard) ont été revalidés sans modification nécessaire sous Mandrel 25. *(Note plan 004, Phase 4 : ces 4 fichiers, devenus du code JWT mort après la bascule `quarkus-oidc`, ont été supprimés ; `quarkus-opentelemetry` est retiré par l'[ADR-010](./010-observabilite-par-logs-retrait-opentelemetry.md).)*
 
 ---
 

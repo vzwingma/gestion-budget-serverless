@@ -1,7 +1,6 @@
 package io.github.vzwingma.finances.budget.serverless.services.utilisateurs.business.ports;
 
 import io.github.vzwingma.finances.budget.serverless.services.utilisateurs.business.model.Utilisateur;
-import io.quarkus.mongodb.panache.reactive.ReactivePanacheMongoRepository;
 import io.smallrye.mutiny.Uni;
 
 import java.time.LocalDateTime;
@@ -9,7 +8,7 @@ import java.time.LocalDateTime;
 /**
  * Interface du Service Provider BDD Utilisateurs
  */
-public interface IUtilisateursRepository extends ReactivePanacheMongoRepository<Utilisateur> {
+public interface IUtilisateursRepository {
 
 
     /**

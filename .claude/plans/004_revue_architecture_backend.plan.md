@@ -1,7 +1,7 @@
 # Plan d'Action 004 — Revue architecture backend : sécurisation, fiabilisation, modernisation Quarkus/Mongo
 
 **Date création :** 2026-10-25
-**Statut :** 🔵 En cours — Phases 0 et 1 ✅ clôturées (PR #220, #224, #225, #226 mergées ; QUA déployé, contrôle QUA par le 👤) ; Phase 2 ✅ clôturée (Gate #4 GO 2026-11-27 ; #233-#235, #241 mergées) ; Phases 3 + 4 (PR unique) : Gate #0 GO 2026-11-28, **Gate #1 en attente** ; Phase 5 à venir
+**Statut :** 🔵 En cours — Phases 0 et 1 ✅ clôturées (PR #220, #224, #225, #226 mergées ; QUA déployé, contrôle QUA par le 👤) ; Phase 2 ✅ clôturée (Gate #4 GO 2026-11-27 ; #233-#235, #241 mergées) ; Phases 3 + 4 (PR unique #244, `feat/ap004-phase3-4`) : Gates #0, #1, #2 GO 2026-11-28, Gate #3 GO 2026-11-29, documentation T4.5 réalisée, Gate #4 en attente ; Phase 5 à venir
 **Porteur :** ⚫ MAINa
 **ADR liés :** [ADR-005 — Authentification JWT via extension Quarkus](../../docs/adr/005-authentification-jwt-extension-quarkus.md) (`Acceptée` pour le principe ; choix final oidc / smallrye-jwt par essai Phase 0) · ADR-002 (migrations maison, maintenu) · ADR-004 (`Clock`, maintenu)
 
@@ -429,7 +429,7 @@ T2.0 → [push, QUA, mesure avant 👤] → (T2.1 ∥ T2.2) → T2.3 → (T2.4 �
 #### T3.2a — Retrait d'OTel + configuration (DEVon) — fichiers : `pom.xml` (racine, l. ~292-295), `communs/src/main/resources/META-INF/microprofile-config.properties` (l. 17 `mongodb.metrics`, l. 47-48 format, l. 71-74 commentaire #55278)
 - Retirer la dépendance, la ligne `mongodb.metrics` et `traceId/parentId/spanId` du format. Ajouter `%X{awsTraceId}`.
 - Vérifier : aucun import `io.opentelemetry` dans le code (grep), et tests de configuration (`CommunsConfigurationTest`, `ProfilsConfigurationTest`) mis à jour si nécessaire.
-#### T3.2b — Corrélation (DEVon) — fichiers : `communs/…/api/AbstractAPIInterceptors.java`, `communs/…/spi/RequestJWTHeaderFactory.java` (ou classe équivalente utilisée par les clients REST d'`operations`)
+#### T3.2b — Corrélation (DEVon) — fichiers : `communs/…/api/AbstractAPIInterceptors.java`, `operations/…/operations/spi/RequestJWTHeaderFactory.java` (le fichier est dans `operations`, pas dans `communs` : correction relevée à l'implémentation ; la partie `operations` de T4.0-a a été faite en séquence avec T3.2b et T4.0-b)
 - `preMatchingFilter` : lire `X-Amzn-Trace-Id` et en extraire `Root=`. Valider avec `^1-[0-9a-f]{8}-[0-9a-f]{24}$`. Si valide, `MDC.put("awsTraceId", root)`. Sinon, ignorer. Retrait du MDC dans le filtre de réponse.
 - `RequestJWTHeaderFactory` : propager `X-Amzn-Trace-Id: Root=<awsTraceId>` si le MDC est renseigné, sans recopier l'en-tête entrant brut.
 - **Séquentiel avec T4.0-b** (même fichier `RequestJWTHeaderFactory`).
@@ -440,7 +440,7 @@ T2.0 → [push, QUA, mesure avant 👤] → (T2.1 ∥ T2.2) → T2.3 → (T2.4 �
 
 ## Phase 4 — Modernisation sans changement de contrat (Lots 6 et 7, ADR-011)
 
-Analyse ARCos du 2026-11-28 : options et recommandations ci-dessous (**à valider au Gate #1**).
+Analyse ARCos du 2026-11-28 : options et recommandations ci-dessous, **toutes retenues au Gate #1 (GO 2026-11-28)**.
 
 ### Options (synthèse ARCos)
 | Sujet | Options | Reco |
@@ -483,6 +483,12 @@ L'inventaire [`004_reports/PHASE_4_SUPPRESSIONS_A_FAIRE.md`](./004_reports/PHASE
 
 **T4.0-b — Retouches `communs` (DEVon, séquentiel, après T3.2b)** : si J1, contexte de sécurité mince (`IJwtSecurityContext` sans `extends SecurityContext`, alimenté par `SecurityIdentity`) ; `JwtSecurityFilter` / `RequestJWTHeaderFactory` adaptés ; aucun usage restant des classes à supprimer.
 
+**T4.0-e — JWKS Google injoignable → 503 (DEVon, `communs`, séquentiel avec T4.0-b ; décision Gate #1 Q8)**
+- Un échec de récupération des clés OIDC (discovery ou JWKS indisponible, timeout) renvoie **503**, et non plus 500.
+- Jeton invalide, forgé ou expiré : toujours **401**.
+- Aucun détail technique dans le corps de la réponse.
+- Le défaut 2 de la Phase 0 est levé ; les tests T0.5 correspondants sont adaptés en T4.3.
+
 **T4.0-c — Suppressions de fichiers (👤 uniquement)** : point d'arrêt n° 1, après T4.0-a/b, **avant** T4.2. DEVon fournit la liste et le grep de contrôle ; le 👤 supprime ; DEVon relance `mvn clean install`.
 | Catégorie | Fichiers |
 |---|---|
@@ -496,7 +502,7 @@ L'inventaire [`004_reports/PHASE_4_SUPPRESSIONS_A_FAIRE.md`](./004_reports/PHASE
 use <nom_base>
 db.jwks_auth_signing_keys.countDocuments()
 db.jwks_auth_signing_keys.getIndexes()
-// sauvegarde facultative : mongoexport --uri="<uri>" --db=<nom_base> --collection=jwks_auth_signing_keys --out=jwks_<env>.json
+// sauvegarde OBLIGATOIRE avant drop (Gate #1 Q6) : mongoexport --uri="<uri>" --db=<nom_base> --collection=jwks_auth_signing_keys --out=jwks_<env>.json
 db.jwks_auth_signing_keys.drop()
 db.getCollectionNames().includes("jwks_auth_signing_keys")   // attendu : false
 ```
@@ -531,12 +537,22 @@ db.getCollectionNames().includes("jwks_auth_signing_keys")   // attendu : false
   - diff OpenAPI vide.
 - Couverture ≥ 80 % en branches sur les classes touchées.
 
+#### T4.3-bis — Correctif `BUG-AP004-T4.3-OIDC-TIMEOUT` (DEVon, décision 👤 Q-D option 1, 2026-11-29)
+- Discovery ou JWKS OIDC qui accepte la connexion TCP sans jamais répondre : le client attend sans limite et la Lambda atteint son timeout de 15 s, d'où un 504 de l'API Gateway.
+- **Attendu** : 503 générique, renvoyé en moins de 15 s.
+- Correctif par une propriété Quarkus 4.0.1 standard si elle existe (limite sur la requête du client OIDC). À défaut, une garde applicative.
+- Retirer le `@Disabled` d'`OidcIndisponibleTimeoutTest`. Ce test doit passer en local avec `-Pci-sans-mongo`.
+
+#### T4.6 — Dette : couverture `ParametragesService` (hors lot, tâche séparée, décision 👤 Q-E)
+- Couverture des branches à 65,4 %, sous le seuil de 80 %. Branches non couvertes : l. 58, 63-64, 104, 111, 135, toutes antérieures au plan et hors du diff P2.
+- Toléré pour la PR Phases 3+4. À traiter dans une initiative séparée (QALvin).
+
 #### T4.4 — Revue de sécurité ciblée (MAINa, avant Gate #2)
 - Aucune voie d'authentification hors `quarkus-oidc`.
 - En-tête de trace non réfléchi tel quel.
 - Message du 409 sans fuite d'information.
 
-#### T4.5 — Documentation (DOCly, après Gate #3)
+#### T4.5 — Documentation (DOCly, après Gate #3) ✅ réalisée 2026-11-29 (Gate #4 en attente)
 - ADR-011 passe en `Acceptée` (au GO du Gate #1).
 - Notes dans ADR-005 (nettoyage fait) et ADR-007 (R2 / R2 bis fermés par V3).
 - `ARCHITECTURE.md` : collections, version, 409, observabilité.
@@ -549,7 +565,7 @@ db.getCollectionNames().includes("jwks_auth_signing_keys")   // attendu : false
 |---|---|---|---|
 | 1 | T3.2a + T3.2b (communs, pom) | séquentiel | DEVon |
 | 2 | T4.0-a (4 modules) | **parallèle** par module | DEVon |
-| 3 | T4.0-b (communs : J1, `RequestJWTHeaderFactory`, `JwtTestSupport`) | séquentiel, après 1 | DEVon |
+| 3 | T4.0-b + T4.0-e (communs : J1, `RequestJWTHeaderFactory`, `JwtTestSupport`, JWKS → 503) | séquentiel, après 1 | DEVon |
 | 4 | **T4.0-c : suppressions** | point d'arrêt | **👤** |
 | 5 | T4.2-P comptes / parametrages / utilisateurs | **parallèle** | DEVon |
 | 6 | T4.2-P operations, puis T4.2-V communs, puis operations (+ V003) | séquentiel | DEVon |
@@ -654,7 +670,12 @@ Chaque phase : Gate #2 (code) → Gate #3 (tests) ; Gate #4 global en fin de pla
 | #4 (Phase 2) | 2026-11-27 | Documentation + clôture Phase 2 | ✅ GO | **Phase 2 clôturée.** Décision actée : exclusion `*MongoTest` (et tests de migration Mongo) maintenue en CI via le profil Maven `ci-sans-mongo` (commit 4de9e84 du 2026-11-23, compte 👤), donc le retrait tenté en T2.3 n'est pas appliqué, sans tâche DEVon. Le 409 du virement reste un cas rare (rejeu ou doublon) : l'IHM génère l'id d'opération côté client (uuid v7, `OperationDetailPage.extservices.ts:27`). PR docs et wiki backend poussés / commités par le 👤. Le texte T2.10 doit être injecté dans le plan IHM 011 via la session IHM |
 | #0 (Phase 3) | 2026-11-28 | Cadrage observabilité (ARCos T3.1) | ✅ GO | O1 (retrait OTel) + corrélation `X-Amzn-Trace-Id` (MDC `awsTraceId`, regex stricte, propagation par operations) ; O4 reportée ; #55278 `false` explicite (P2) ; pas de T3.0 ; pas de X-Ray. **PR unique Phases 3 + 4** (`feat/ap004-phase3-4` depuis `docs/ap004-phase3`). ADR-010 `Proposée` |
 | — | 2026-11-28 | Cadrage Phase 4 (ARCos) | ℹ️ | Reco J1 / P2 / V3 + V003 ; Hibernate Validator reporté ; `@ConfigMapping` abandonné ; virement transactionnel retiré. Inventaire des suppressions refait (ancien fichier périmé). ADR-011 `Proposée` |
-| #1 (Phases 3 + 4) | 2026-11-28 | Validation du plan + ADR-010 / ADR-011 | ⏳ En attente | Questions Q1-Q10 posées au 👤 |
+| #1 (Phases 3 + 4) | 2026-11-28 | Validation du plan + ADR-010 / ADR-011 | ✅ GO | « ok pour tout » : Q1 J1 ; Q2 P2 ; Q3 V3, 2 relances, 409 « modification concurrente » accepté (trace IHM 011 à prévoir) ; Q4 V003 + filtre tolérant ; Q5 Hibernate Validator reporté, `@ConfigMapping` et virement transactionnel abandonnés ; Q6 drop `jwks_auth_signing_keys` QUA puis PROD après déploiement, par le 👤, **`mongoexport` avant : oui** ; Q7 suppressions en milieu de PR (après T4.0-a/b, avant T4.2) ; **Q8 JWKS Google injoignable → 503 dans ce lot** (T4.0-e, lève le défaut 2 de la Phase 0) ; Q9 GET sans écriture (cas courant) OK ; Q10 `overrideLibelles` : 409 après relance. ADR-010 / ADR-011 → `Acceptée`. Branche `feat/ap004-phase3-4` depuis `docs/ap004-phase3`. DEVon : étapes 1 à 3, puis arrêt au point n° 1 |
+| T4.0-c | 2026-11-28 | Point d'arrêt n° 1 (suppressions) | ℹ️ Fait par le 👤 | 23 fichiers supprimés et commités par le 👤 (9ec230f), grep de contrôle vide. Décisions 👤 : **corps du 503 OIDC en texte brut (gardé)** ; **QALvin couvre en T4.3 la propagation MDC `awsTraceId` vers le client REST et le nettoyage du MDC après un 503 OIDC**, en plus de T3.3 |
+| #2 (Phases 3 + 4) | 2026-11-28 | Validation code (étapes 1 à 6) | ✅ GO | Commits fbba1ee, dc9e69d, e65ae82, 9ec230f (👤), 8c6585b, c6f9f46, b58be83, 828da99. Build `-Pci-sans-mongo` vert, OpenAPI identique. Non vérifié : Mongo réel, V003, natif. Revue T4.4 : 0 bloquant (code-review medium : 1 important sur le plan, corrigé ; nits doc → T4.5). Décisions 👤 : **Q-A** relance `overrideLibelles` par budget OK ; **Q-B** GET budget inactif / premier mois sans écriture OK ; **Q-C** push de la branche par le 👤 (sans PR) après T4.3, **run CI vert natif + Mongo exigé avant Gate #3**. Suite : QALvin T4.3 |
+| T4.3 | 2026-11-29 | Tests livrés (d01fcd7) | ℹ️ | 1002 tests, 0 échec (`-Pci-sans-mongo`), couverture ≥ 80 % en branches sur les classes touchées sauf `ParametragesService` (65 %, dette antérieure), régression prouvée. Tests Mongo non exécutés par QALvin en local (Docker absent) : branche poussée par le 👤 pour la CI. *(Décompte corrigé le 2026-11-29 : 23 tests Mongo, et non 25 : 4 V003 + 17 `BudgetVersionMongoTest` + 2 `BudgetRestVersionMongoTest`.)* Décisions 👤 : **Q-D** `BUG-AP004-T4.3-OIDC-TIMEOUT` corrigé dans ce lot (T4.3-bis) ; **Q-E** `ParametragesService` toléré, tâche séparée T4.6. Gate #3 après un run CI vert, natif et Mongo |
+| #3 (Phases 3 + 4) | 2026-11-29 | Validation tests T4.3 | ✅ GO | Gate #3 Phases 3+4 : GO du user (2026-11-29), 23 tests Mongo locaux verts, CI native + sans Mongo verte sur 2e1b8a9 (PR #244). Suite : T4.5 (DOCly), puis Gate #4 |
+| T4.5 | 2026-11-29 | Documentation Phases 3 + 4 | ℹ️ Réalisée, **Gate #4 en attente** | `ARCHITECTURE.md` (409 verrou optimiste, V003, OIDC 503, corrélation `awsTraceId`, mentions Micrometer / JWT maison corrigées), ADR-011 aligné (corps « Acceptée » + note de mise en œuvre), notes ADR-001 / 003 / 005 / 007 / 009, `PHASE_4_SUPPRESSIONS_A_FAIRE.md` marqué, plan 001 T8.1 clôturé, `.claude/CLAUDE.md`, wiki backend (commit par le 👤). Reste hors gate (👤) : V003 en QUA avant trafic, contrôle QUA de la corrélation, drop `jwks_auth_signing_keys` QUA puis PROD, texte 409 dans le plan IHM 011 |
 
 ### ⚠️ Dette et limites connues (Phase 2)
 

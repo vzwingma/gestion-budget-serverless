@@ -15,8 +15,6 @@ import io.github.vzwingma.finances.budget.serverless.services.operations.busines
 import io.github.vzwingma.finances.budget.serverless.services.operations.spi.IComptesServiceProvider;
 import io.github.vzwingma.finances.budget.serverless.services.operations.spi.IParametragesServiceProvider;
 import io.github.vzwingma.finances.budget.serverless.services.operations.utils.BudgetDataUtils;
-import io.github.vzwingma.finances.budget.services.communs.business.ports.IJwtSigningKeyReadRepository;
-import io.github.vzwingma.finances.budget.services.communs.business.ports.IJwtSigningKeyService;
 import io.github.vzwingma.finances.budget.services.communs.data.model.CategorieOperationTypeEnum;
 import io.github.vzwingma.finances.budget.services.communs.data.model.CompteBancaire;
 import io.github.vzwingma.finances.budget.services.communs.data.model.SsCategorieOperations;
@@ -28,6 +26,7 @@ import io.github.vzwingma.finances.budget.services.communs.utils.exceptions.Budg
 import io.github.vzwingma.finances.budget.services.communs.utils.exceptions.CompteClosedException;
 import io.github.vzwingma.finances.budget.services.communs.utils.exceptions.DataNotFoundException;
 import io.github.vzwingma.finances.budget.services.communs.utils.exceptions.DonneeCorrompueException;
+import io.github.vzwingma.finances.budget.services.communs.utils.exceptions.ModificationConcurrenteException;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
 import io.smallrye.mutiny.tuples.Tuple2;
@@ -44,8 +43,10 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.Month;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Supplier;
 import java.util.stream.IntStream;
 
 /**
@@ -56,7 +57,7 @@ import java.util.stream.IntStream;
 @ApplicationScoped
 @NoArgsConstructor
 @Setter
-public class BudgetService implements IBudgetAppProvider, IJwtSigningKeyService {
+public class BudgetService implements IBudgetAppProvider {
 
 
     /**
@@ -80,13 +81,48 @@ public class BudgetService implements IBudgetAppProvider, IJwtSigningKeyService 
     @ApplicationScoped
     IParametragesServiceProvider parametragesService;
 
-    @Inject
-    IJwtSigningKeyReadRepository iJwtSigningKeyReadRepository;
-
     /**
      * Nombre maximal de mois intermédiaires sans budget créés pour un compte actif (F4)
      */
     static final int MAX_MOIS_REMPLISSAGE = 24;
+
+    /**
+     * Nombre maximal de relances du cas d'usage complet (relecture comprise) sur conflit de version, avant de répondre 409 (ADR-011)
+     */
+    static final int MAX_RELANCES_CONFLIT = 2;
+
+    /**
+     * Conflit de version après lequel le cas d'usage ne doit plus être relancé : une écriture du virement est déjà enregistrée et
+     * sa compensation a échoué. Reste une {@link ModificationConcurrenteException} (409) pour l'appelant.
+     */
+    private static final class ConflitNonRelancable extends ModificationConcurrenteException {
+        private static final long serialVersionUID = 1L;
+    }
+
+    private static boolean isConflitRelancable(Throwable erreur) {
+        return erreur instanceof ModificationConcurrenteException && !(erreur instanceof ConflitNonRelancable);
+    }
+
+    /**
+     * Exécute un cas d'usage d'écriture (relecture comprise) et le relance, au plus {@link #MAX_RELANCES_CONFLIT} fois, sur conflit
+     * de version (verrou optimiste, ADR-011). Au-delà, le {@link ModificationConcurrenteException} (409) est propagé.
+     * Le fournisseur est ré-évalué à chaque tentative : il doit relire les données et ne pas dépendre de l'état d'une tentative précédente.
+     */
+    private <T> Uni<T> avecRelanceSurConflit(Supplier<Uni<T>> casDUsage) {
+        // La première tentative est assemblée immédiatement (comme avant l'introduction du verrou) ; les relances le sont à la demande
+        return relanceSurConflit(casDUsage.get(), casDUsage, MAX_RELANCES_CONFLIT);
+    }
+
+    private <T> Uni<T> relanceSurConflit(Uni<T> tentative, Supplier<Uni<T>> casDUsage, int relancesRestantes) {
+        return tentative.onFailure(BudgetService::isConflitRelancable).recoverWithUni(erreur -> {
+            if (relancesRestantes <= 0) {
+                LOGGER.warn("Modification concurrente persistante après {} relance(s) : 409", MAX_RELANCES_CONFLIT);
+                return Uni.createFrom().<T>failure(erreur);
+            }
+            LOGGER.warn("Modification concurrente détectée : relance du cas d'usage ({} restante(s))", relancesRestantes);
+            return relanceSurConflit(casDUsage.get(), casDUsage, relancesRestantes - 1);
+        });
+    }
 
     Clock clock = Clock.systemUTC();
     /**
@@ -106,7 +142,8 @@ public class BudgetService implements IBudgetAppProvider, IJwtSigningKeyService 
                 .onItem().ifNotNull()
                 .transformToUni(compte -> {
                     if (Boolean.TRUE.equals(compte.isActif())) {
-                        return chargerBudgetMensuelSurCompteActif(compte, mois, annee, ModeChargement.AFFICHAGE);
+                        // Un conflit (création concurrente d'un mois) ne doit pas faire échouer l'affichage : la relecture voit le budget créé
+                        return avecRelanceSurConflit(() -> chargerBudgetMensuelSurCompteActif(compte, mois, annee, ModeChargement.AFFICHAGE));
                     } else {
                         return chargerBudgetMensuelSurCompteInactif(compte, mois, annee);
                     }
@@ -231,9 +268,28 @@ public class BudgetService implements IBudgetAppProvider, IJwtSigningKeyService 
                 // recalcul de tous les soldes du budget courant
                 .onItem().ifNotNull()
                 .invoke(chargement -> recalculSoldes(chargement.budget()))
-                // Sauvegarde du budget (sauf si le solde du mois précédent n'a pas pu être relu : budget servi tel que stocké)
-                .call(chargement -> chargement.aSauvegarder() ? sauvegardeBudget(chargement.budget()) : Uni.createFrom().voidItem())
-                .map(ChargementBudget::budget);
+                // Sauvegarde du budget, seulement si nécessaire (F5, ADR-011) : budget nouveau ou report du solde M-1 modifié
+                .chain(chargement -> sauvegardeSiNecessaire(chargement, mode));
+    }
+
+    /**
+     * Enregistre le budget chargé uniquement si {@link ChargementBudget#aSauvegarder()} : un GET n'écrit plus un budget inchangé.
+     * En {@link ModeChargement#AFFICHAGE}, un conflit de version (budget créé ou mis à jour entre-temps par une autre requête) ne
+     * fait pas échouer l'affichage : le budget est relu et servi tel que stocké. En {@link ModeChargement#ECRITURE}, le conflit est propagé
+     * (le cas d'usage appelant le relance).
+     */
+    private Uni<BudgetMensuel> sauvegardeSiNecessaire(ChargementBudget chargement, ModeChargement mode) {
+        if (!chargement.aSauvegarder()) {
+            return Uni.createFrom().item(chargement.budget());
+        }
+        final Uni<BudgetMensuel> sauvegarde = sauvegardeBudget(chargement.budget()).replaceWith(chargement.budget());
+        if (mode != ModeChargement.AFFICHAGE) {
+            return sauvegarde;
+        }
+        return sauvegarde.onFailure(ModificationConcurrenteException.class).recoverWithUni(erreur -> {
+            LOGGER.info("Budget {} modifié ou créé par une autre requête pendant l'affichage : relecture et affichage du budget stocké", chargement.budget().getId());
+            return dataOperationsProvider.chargeBudgetMensuel(chargement.budget().getId()).invoke(this::recalculSoldes);
+        });
     }
 
     /**
@@ -337,7 +393,7 @@ public class BudgetService implements IBudgetAppProvider, IJwtSigningKeyService 
                     .onFailure(BudgetNotFoundException.class)
                     .recoverWithItem(e -> {
                         LOGGER.debug("Pas de budget précédent {}/{} pour le compte {} : solde du mois précédent inchangé", moisPrecedent, anneePrecedente, compteBancaire.getId());
-                        return new ChargementBudget(budgetMensuel, true);
+                        return new ChargementBudget(budgetMensuel, false);
                     })
                     // Erreur Mongo (technique) en affichage : le budget M existe, il est servi avec son solde stocké, sans être enregistré.
                     // En écriture, ou pour toute autre exception (donnée corrompue, NPE...), l'erreur remonte.
@@ -349,7 +405,7 @@ public class BudgetService implements IBudgetAppProvider, IJwtSigningKeyService 
                     });
         } else {
             LOGGER.debug("Budget inactif, pas de recalcul du solde à partir du budget du mois précédent du compte actif {}", compteBancaire);
-            return Uni.createFrom().item(new ChargementBudget(budgetMensuel, true));
+            return Uni.createFrom().item(new ChargementBudget(budgetMensuel, false));
         }
 
     }
@@ -366,8 +422,11 @@ public class BudgetService implements IBudgetAppProvider, IJwtSigningKeyService 
         if (budgetMensuel.getSoldes() == null) {
             return Uni.createFrom().failure(new DonneeCorrompueException("Le budget " + budgetMensuel.getId() + " n'a pas de soldes : impossible de reporter le solde de fin du mois précédent"));
         }
+        final Double soldeReporteAvant = budgetMensuel.getSoldes().getSoldeAtFinMoisPrecedent();
         budgetMensuel.getSoldes().setSoldeAtFinMoisPrecedent(budgetPrecedent.getSoldes().getSoldeAtFinMoisCourant());
-        return Uni.createFrom().item(new ChargementBudget(budgetMensuel, true));
+        // Le budget n'est réécrit que si le report a réellement changé (F5, ADR-011)
+        final boolean reportModifie = !Objects.equals(soldeReporteAvant, budgetMensuel.getSoldes().getSoldeAtFinMoisPrecedent());
+        return Uni.createFrom().item(new ChargementBudget(budgetMensuel, reportModifie));
     }
 
     /**
@@ -601,16 +660,20 @@ public class BudgetService implements IBudgetAppProvider, IJwtSigningKeyService 
     @Override
     public Uni<BudgetMensuel> reinitialiserBudgetMensuel(String idBudget) {
         LOGGER.info("Réinitialisation du budget {}", idBudget);
-        // Chargement du budget et compte
-        return getBudgetAndCompteActif(idBudget)
+        return avecRelanceSurConflit(() -> getBudgetAndCompteActif(idBudget)
                 // Si pas d'erreur, réinitialisation du budget
                 .onItem()
-                .transformToUni(tuple -> initNewBudget(tuple.getItem2(), tuple.getItem1().getMois(), tuple.getItem1().getAnnee()))
+                .transformToUni(tuple -> initNewBudget(tuple.getItem2(), tuple.getItem1().getMois(), tuple.getItem1().getAnnee())
+                        // Le budget réinitialisé remplace le budget existant : il en reprend la version (verrou optimiste) et n'est pas une création
+                        .invoke(budgetReinitialise -> {
+                            budgetReinitialise.setVersion(tuple.getItem1().getVersion());
+                            budgetReinitialise.setNewBudget(false);
+                        }))
                 // recalcul de tous les soldes du budget courant
                 .onItem().ifNotNull()
                 .invoke(this::recalculSoldes)
                 // Sauvegarde du budget
-                .call(this::sauvegardeBudget);
+                .call(this::sauvegardeBudget));
     }
 
     /**
@@ -635,13 +698,13 @@ public class BudgetService implements IBudgetAppProvider, IJwtSigningKeyService 
     public Uni<BudgetMensuel> setBudgetActif(String idBudgetMensuel, boolean budgetActif) {
         LOGGER.info("{} du budget", budgetActif ? "Réouverture" : "Fermeture");
 
-        return dataOperationsProvider.chargeBudgetMensuel(idBudgetMensuel)
+        return avecRelanceSurConflit(() -> dataOperationsProvider.chargeBudgetMensuel(idBudgetMensuel)
                 .map(budgetMensuel -> appliquerEtatBudget(budgetMensuel, budgetActif))
                 .onItem()
                 .ifNotNull()
                 .invoke(this::recalculSoldes)
                 // Sauvegarde du budget
-                .call(this::sauvegardeBudget);
+                .call(this::sauvegardeBudget));
 
     }
 
@@ -705,6 +768,13 @@ public class BudgetService implements IBudgetAppProvider, IJwtSigningKeyService 
             ligneOperation.getSsCategorie().setType(CategorieOperationTypeEnum.ESSENTIEL);
         }
 
+        return avecRelanceSurConflit(() -> ecritureOperationDansBudget(idBudget, ligneOperation, auteur, creation));
+    }
+
+    /**
+     * Une tentative du cas d'usage « ajout ou modification d'une opération » : relecture du budget, application, recalcul, sauvegarde.
+     */
+    private Uni<BudgetMensuel> ecritureOperationDansBudget(String idBudget, LigneOperation ligneOperation, String auteur, boolean creation) {
         Uni<BudgetMensuel> budgetSurCompteActif = getBudgetAndCompteActif(idBudget)
                 // Si pas d'erreur, update de l'opération
                 .onItem()
@@ -789,8 +859,12 @@ public class BudgetService implements IBudgetAppProvider, IJwtSigningKeyService 
             }
             LOGGER.info("Ajout d'un virement interne de {} vers le compte {} > {} ", idBudget, idCompteDestination, ligneOperation);
 
+            // Libellé d'origine : chaque tentative repart de ce libellé (la tentative précédente l'a préfixé « [vers ...] »)
+            final String libelleOrigine = ligneOperation.getLibelle();
             // Lecture du budget et du compte source (actif), et un seul appel de lecture du compte de destination
-            return Uni.combine().all().unis(
+            return avecRelanceSurConflit(() -> {
+                ligneOperation.setLibelle(libelleOrigine);
+                return Uni.combine().all().unis(
                             getBudgetAndCompteActif(idBudget).map(Tuple2::getItem1),
                             getCompteDestination(idCompteDestination))
                     .asTuple()
@@ -808,6 +882,7 @@ public class BudgetService implements IBudgetAppProvider, IJwtSigningKeyService 
                         return virementInterneSequentiel(tuple.getItem1(), compteDestination, idCompteSource, idBudget, moisFromBudgetId, anneeFromBudgetId, ligneOperation, auteur, creation);
                     })
                     .invoke(budgetSource -> BusinessTraceContext.get().put(BusinessTraceContextKeyEnum.BUDGET, idBudget).put(BusinessTraceContextKeyEnum.COMPTE, idCompteSource));
+            });
 
         } catch (BudgetNotFoundException e) {
             LOGGER.error("Erreur lors de la création des opérations de virements internes", e);
@@ -859,7 +934,9 @@ public class BudgetService implements IBudgetAppProvider, IJwtSigningKeyService 
                         .onFailure().recoverWithUni(erreur -> {
                             LOGGER.error("Echec de l'écriture du virement sur le compte {} : compensation de l'opération {} du compte {}", compteDestination.getId(), idOperation, idCompteSource, erreur);
                             return compenserVirementSource(budgetSourceSauvegarde, idOperation, operationOriginale, rangOriginal, idCompteSource, compteDestination.getId())
-                                    .chain(() -> Uni.createFrom().<BudgetMensuel>failure(erreur));
+                                    // Conflit sur la cible avec compensation échouée : l'écriture source reste enregistrée, relancer le virement la dupliquerait
+                                    .chain(compensee -> Uni.createFrom().<BudgetMensuel>failure(
+                                            !Objects.requireNonNull(compensee).booleanValue() && erreur instanceof ModificationConcurrenteException ? new ConflitNonRelancable() : erreur));
                         }));
     }
 
@@ -934,8 +1011,10 @@ public class BudgetService implements IBudgetAppProvider, IJwtSigningKeyService 
      * Seule {@code listeOperations} est modifiée en base (pas de réécriture du budget entier),
      * avec les soldes et totaux recalculés sur le snapshot mémoire. Un échec de compensation est loggé en ERROR avec les
      * identifiants source et destination, et n'est pas propagé.
+     *
+     * @return {@code true} si la compensation a abouti, {@code false} si elle a échoué
      */
-    private Uni<Void> compenserVirementSource(BudgetMensuel budgetSource, String idOperation, LigneOperation operationOriginale, int rangOriginal,
+    private Uni<Boolean> compenserVirementSource(BudgetMensuel budgetSource, String idOperation, LigneOperation operationOriginale, int rangOriginal,
                                               String idCompteSource, String idCompteDestination) {
         return Uni.createFrom().item(budgetSource)
                 .invoke(budget -> {
@@ -957,10 +1036,11 @@ public class BudgetService implements IBudgetAppProvider, IJwtSigningKeyService 
                     budget.setDateMiseAJour(LocalDateTime.now(clock));
                 })
                 .chain(budget -> dataOperationsProvider.compenseOperation(budget, idOperation, operationOriginale, rangOriginal))
+                .replaceWith(Boolean.TRUE)
                 .onFailure().recoverWithUni(erreurCompensation -> {
                     LOGGER.error("ECHEC de la compensation du virement interne : l'opération {} reste modifiée/ajoutée dans le budget du compte source {} alors que le virement vers {} a échoué. Intervention manuelle nécessaire",
                             idOperation, idCompteSource, idCompteDestination, erreurCompensation);
-                    return Uni.createFrom().voidItem();
+                    return Uni.createFrom().item(Boolean.FALSE);
                 });
     }
 
@@ -975,7 +1055,7 @@ public class BudgetService implements IBudgetAppProvider, IJwtSigningKeyService 
     public Uni<BudgetMensuel> deleteOperationInBudget(String idBudget, String idOperation) {
 
         BusinessTraceContext.get().put(BusinessTraceContextKeyEnum.OPERATION, idOperation);
-        return getBudgetAndCompteActif(idBudget)
+        return avecRelanceSurConflit(() -> getBudgetAndCompteActif(idBudget)
                 // Si pas d'erreur, update de l'opération
                 .onItem()
                 .transform(Tuple2::getItem1)
@@ -984,7 +1064,7 @@ public class BudgetService implements IBudgetAppProvider, IJwtSigningKeyService 
                 .onItem().ifNotNull()
                 .invoke(this::recalculSoldes)
                 // Sauvegarde du budget
-                .call(this::sauvegardeBudget);
+                .call(this::sauvegardeBudget));
     }
 
 
@@ -1008,14 +1088,6 @@ public class BudgetService implements IBudgetAppProvider, IJwtSigningKeyService 
     @Override
     public Uni<Instant[]> getiIntervalleBudgets(String idCompte){
         return this.operationsAppProvider.getIntervalleBudgets(idCompte);
-    }
-
-    /**
-     * @return le dépôt des clés de signature
-     */
-    @Override
-    public IJwtSigningKeyReadRepository getSigningKeyReadRepository() {
-        return iJwtSigningKeyReadRepository;
     }
 
 }

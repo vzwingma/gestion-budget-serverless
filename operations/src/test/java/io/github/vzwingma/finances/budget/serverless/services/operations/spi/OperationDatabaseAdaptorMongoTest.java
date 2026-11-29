@@ -10,6 +10,7 @@ import io.github.vzwingma.finances.budget.serverless.services.operations.busines
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.OperationPeriodiciteEnum;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.OperationTypeEnum;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.admin.LibelleAvantApres;
+import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.LibelleBrutOperations;
 import io.github.vzwingma.finances.budget.serverless.services.operations.test.data.LibellesReference;
 import io.github.vzwingma.finances.budget.serverless.services.operations.test.data.LibellesReference.OperationBrute;
 import io.github.vzwingma.finances.budget.services.communs.data.model.CategorieOperationTypeEnum;
@@ -20,7 +21,6 @@ import io.quarkus.test.junit.QuarkusTestProfile;
 import io.quarkus.test.junit.TestProfile;
 import io.smallrye.mutiny.Uni;
 import jakarta.inject.Inject;
-import org.bson.Document;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -125,6 +125,8 @@ class OperationDatabaseAdaptorMongoTest {
 
     private static BudgetMensuel budget(String idCompte, Month mois, int annee, LigneOperation... operations) {
         BudgetMensuel budget = new BudgetMensuel();
+        // Budget à créer : AP004 T4.2-V, la sauvegarde ne fait plus d'upsert (insertOne pour un nouveau budget)
+        budget.setNewBudget(true);
         budget.setIdCompteBancaire(idCompte);
         budget.setMois(mois);
         budget.setAnnee(annee);
@@ -435,10 +437,6 @@ class OperationDatabaseAdaptorMongoTest {
 
     // ====== agrégation des libellés ======
 
-    private static String cle(Document id) {
-        return id.getString("libelle") + "|" + id.getString("categorieId") + "|" + id.getString("ssCategorieId");
-    }
-
     /** Répartit les opérations brutes sur trois budgets du compte (une opération sur trois par mois) */
     private void sauvegardeJeuDeDonnees(String idCompte, List<OperationBrute> brutes) {
         List<List<LigneOperation>> parMois = List.of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
@@ -460,12 +458,12 @@ class OperationDatabaseAdaptorMongoTest {
         // Un autre compte : ne doit pas être agrégé
         sauvegarde(budget(nouveauCompte(), Month.JANUARY, 2026, ligne("autre", "Courses", "c1", "s1", 1)));
 
-        List<Document> groupes = adaptor.getLibellesOperations(idCompte).collect().asList().await().indefinitely();
+        List<LibelleBrutOperations> groupes = adaptor.getLibellesOperations(idCompte).collect().asList().await().indefinitely();
 
         Map<String, Integer> attendu = new HashMap<>();
         brutes.forEach(op -> attendu.merge(op.libelle() + "|" + op.categorieId() + "|" + op.ssCategorieId(), 1, Integer::sum));
         Map<String, Integer> obtenu = new HashMap<>();
-        groupes.forEach(g -> obtenu.put(cle(g.get("_id", Document.class)), ((Number) g.get("n")).intValue()));
+        groupes.forEach(g -> obtenu.put(g.libelle() + "|" + g.categorieId() + "|" + g.ssCategorieId(), g.n()));
         assertEquals(attendu, obtenu, "Un groupe par (libellé, catégorie, sous-catégorie) avec son nombre d'occurrences");
     }
 

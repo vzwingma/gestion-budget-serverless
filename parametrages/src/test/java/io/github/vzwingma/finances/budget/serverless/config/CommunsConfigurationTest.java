@@ -85,11 +85,6 @@ class CommunsConfigurationTest {
     }
 
     @Test
-    void clientRest_jwtSigningKey() {
-        assertEquals("https://www.googleapis.com", valeur("quarkus.rest-client.jwt-signing-key-service.url", String.class));
-    }
-
-    @Test
     void categorieDesMetriques_infoEffectif() {
         assertEquals("INFO", valeur("quarkus.log.category.\"io.github.vzwingma.finances.budget.metrics\".level", String.class));
         Logger metriques = Logger.getLogger("io.github.vzwingma.finances.budget.metrics");
