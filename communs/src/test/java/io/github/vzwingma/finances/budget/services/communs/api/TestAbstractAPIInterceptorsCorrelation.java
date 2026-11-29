@@ -192,7 +192,7 @@ class TestAbstractAPIInterceptorsCorrelation {
     @Test
     void postMatching_metriquesEnErreur_retireQuandMemeLeMdc() {
         HttpMetricsRecorder metriques = mock(HttpMetricsRecorder.class);
-        doThrow(new IllegalStateException("métriques en panne")).when(metriques).record(any(), org.mockito.ArgumentMatchers.anyInt());
+        doThrow(new IllegalStateException("métriques en panne")).when(metriques).logMetric(any(), org.mockito.ArgumentMatchers.anyInt());
         interceptors.httpMetrics = metriques;
         MDC.put(AbstractAPIInterceptors.MDC_AWS_TRACE_ID, ROOT);
 

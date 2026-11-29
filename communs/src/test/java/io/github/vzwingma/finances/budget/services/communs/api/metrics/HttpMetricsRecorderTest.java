@@ -54,26 +54,38 @@ class HttpMetricsRecorderTest {
     }
 
     @Test
-    void record_formatOperationEtStatut() {
+    void logMetric_formatOperationEtStatut() {
         recorder.start(request);
-        String line = recorder.record(request, info, 200);
+        String line = recorder.logMetric(request, info, 200);
         assertTrue(LINE.matcher(line).matches(), line);
         assertTrue(line.contains("op=FakeResource.getBudget status=200 "), line);
     }
 
     @Test
-    void record_coldVraiPuisFaux() {
+    void logMetric_coldVraiPuisFaux() {
         recorder.start(request);
-        assertTrue(recorder.record(request, info, 200).endsWith("cold=true"));
+        assertTrue(recorder.logMetric(request, info, 200).endsWith("cold=true"));
         recorder.start(request);
-        assertTrue(recorder.record(request, info, 200).endsWith("cold=false"));
+        assertTrue(recorder.logMetric(request, info, 200).endsWith("cold=false"));
     }
 
     @Test
-    void record_dureePositive() {
+    void logMetric_contexteInjecteConserveDebutEtColdStart() {
+        recorder.requestContext = request;
+        recorder.start(request);
+        String first = recorder.logMetric(info, 200);
+        assertTrue(first.contains("op=FakeResource.getBudget status=200 "), first);
+        assertTrue(first.endsWith("cold=true"), first);
+        assertFalse(first.contains("durationMs=-1"), first);
+        recorder.start(request);
+        assertTrue(recorder.logMetric(info, 200).endsWith("cold=false"));
+    }
+
+    @Test
+    void logMetric_dureePositive() {
         when(request.getProperty(HttpMetricsRecorder.START_PROPERTY)).thenReturn(
                 new HttpMetricsRecorder.Start(System.nanoTime() - TimeUnit.MILLISECONDS.toNanos(15), true));
-        String line = recorder.record(request, info, 200);
+        String line = recorder.logMetric(request, info, 200);
         Matcher matcher = LINE.matcher(line);
         assertTrue(matcher.matches(), line);
         long duration = Long.parseLong(matcher.group(1));
@@ -81,44 +93,44 @@ class HttpMetricsRecorderTest {
     }
 
     @Test
-    void record_sansDebut_dureeInconnue() {
-        String line = recorder.record(request, info, 401);
+    void logMetric_sansDebut_dureeInconnue() {
+        String line = recorder.logMetric(request, info, 401);
         assertTrue(line.contains("durationMs=-1 cold=false"), line);
     }
 
     @Test
-    void record_sansRessource_unmatched() {
+    void logMetric_sansRessource_unmatched() {
         recorder.start(request);
-        String line = recorder.record(request, null, 401);
+        String line = recorder.logMetric(request, null, 401);
         assertTrue(line.contains("op=unmatched status=401"), line);
         assertTrue(LINE.matcher(line).matches(), line);
     }
 
     @Test
-    void record_ressourceIndisponible_unmatched() {
+    void logMetric_ressourceIndisponible_unmatched() {
         when(info.getResourceClass()).thenThrow(new IllegalStateException("hors requête"));
         recorder.start(request);
-        assertTrue(recorder.record(request, info, 500).contains("op=unmatched"));
+        assertTrue(recorder.logMetric(request, info, 500).contains("op=unmatched"));
     }
 
     @Test
-    void record_erreurDeLiaisonOuDeChargement_unmatched() {
+    void logMetric_erreurDeLiaisonOuDeChargement_unmatched() {
         when(info.getResourceClass()).thenThrow(new NoClassDefFoundError("x"));
         recorder.start(request);
-        assertTrue(recorder.record(request, info, 500).contains("op=unmatched"));
+        assertTrue(recorder.logMetric(request, info, 500).contains("op=unmatched"));
     }
 
     @Test
-    void record_methodeInconnue_unmatched() {
+    void logMetric_methodeInconnue_unmatched() {
         when(info.getMethodName()).thenReturn(null);
         recorder.start(request);
-        assertTrue(recorder.record(request, info, 500).contains("op=unmatched"));
+        assertTrue(recorder.logMetric(request, info, 500).contains("op=unmatched"));
     }
 
     @Test
-    void record_aucunJetonNiUriNiCle() {
+    void logMetric_aucunJetonNiUriNiCle() {
         recorder.start(request);
-        String line = recorder.record(request, info, 200);
+        String line = recorder.logMetric(request, info, 200);
         assertFalse(line.contains("eyJ"), line);
         assertFalse(line.toLowerCase().contains("bearer"), line);
         assertFalse(line.contains("/"), line);

@@ -1,6 +1,6 @@
 package io.github.vzwingma.finances.budget.services.communs.api;
 
-import jakarta.inject.Singleton;
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.ws.rs.container.ContainerRequestContext;
 import jakarta.ws.rs.container.ContainerResponseContext;
 import org.jboss.resteasy.reactive.server.ServerRequestFilter;
@@ -16,7 +16,7 @@ import org.jboss.resteasy.reactive.server.ServerResponseFilter;
  * {@code JwtSecurityFilter}. Aucune dépendance fonctionnelle entre les deux : le jeton est validé en amont par
  * {@code quarkus-oidc} ; ce filtre ne fait que mémoriser l'heure de début puis journaliser.
  */
-@Singleton
+@ApplicationScoped
 public class APITraceFilters extends AbstractAPIInterceptors {
 
     @Override

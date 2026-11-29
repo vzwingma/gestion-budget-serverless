@@ -63,8 +63,8 @@ public class HttpMetricsRecorder {
      * @param status code HTTP de la réponse
      * @return la ligne journalisée
      */
-    public String record(SimpleResourceInfo info, int status) {
-        return record(requestContext, info, status);
+    public String logMetric(SimpleResourceInfo info, int status) {
+        return logMetric(requestContext, info, status);
     }
 
     /**
@@ -75,7 +75,7 @@ public class HttpMetricsRecorder {
      * @param status  code HTTP de la réponse
      * @return la ligne journalisée
      */
-    String record(ContainerRequestContext request, SimpleResourceInfo info, int status) {
+    String logMetric(ContainerRequestContext request, SimpleResourceInfo info, int status) {
         Object start = null;
         try {
             start = request != null ? request.getProperty(START_PROPERTY) : null;
