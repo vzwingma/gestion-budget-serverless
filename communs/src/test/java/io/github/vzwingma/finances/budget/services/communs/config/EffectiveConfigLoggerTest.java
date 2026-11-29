@@ -60,6 +60,34 @@ class EffectiveConfigLoggerTest {
     }
 
     @Test
+    void decrire_masqueLesIdentifiantsMemeAvecDesFinsDeLigne() {
+        String url = "mongodb://login:secret@hote/base";
+        for (String finDeLigne : List.of("\n", "\r\n", "\u0085", "\u2028", "\u2029")) {
+            for (String valeur : List.of("avant" + finDeLigne + url, url + finDeLigne + "apres")) {
+                SmallRyeConfig config = config(Map.of("quarkus.mongodb.database", valeur));
+                String ligne = EffectiveConfigLogger.decrire(config, List.of("test"));
+
+                assertTrue(ligne.contains("quarkus.mongodb.database=" + EffectiveConfigLogger.VALEUR_MASQUEE));
+                assertFalse(ligne.contains("secret"));
+            }
+        }
+    }
+
+    @Test
+    void decrire_valeursLonguesAvecEtSansIdentifiants() {
+        String valeurSansIdentifiants = "://".repeat(50_000) + "a".repeat(200_000);
+        SmallRyeConfig config = config(Map.of(
+                "quarkus.mongodb.database", valeurSansIdentifiants,
+                "quarkus.mongodb.read-timeout", "a".repeat(200_000) + "://login:secret@hote"));
+
+        String ligne = EffectiveConfigLogger.decrire(config, List.of("test"));
+
+        assertTrue(ligne.contains("quarkus.mongodb.database=" + valeurSansIdentifiants));
+        assertTrue(ligne.contains("quarkus.mongodb.read-timeout=" + EffectiveConfigLogger.VALEUR_MASQUEE));
+        assertFalse(ligne.contains("secret"));
+    }
+
+    @Test
     void decrire_expressionNonResolue_neLevePasDException() {
         SmallRyeConfig config = config(Map.of("quarkus.mongodb.read-timeout", "${VARIABLE_INCONNUE}"));
 

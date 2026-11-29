@@ -51,7 +51,6 @@ public class EffectiveConfigLogger {
 
     /** URL avec identifiants ({@code scheme://user:mdp@hote}) */
     private static final Pattern URL_AVEC_IDENTIFIANTS = Pattern.compile("://[^/\\s]*@");
-    private static final Pattern SANS_FIN_DE_LIGNE = Pattern.compile("[^\\r\\n\\u0085\\u2028\\u2029]*");
 
     static final String VALEUR_MASQUEE = "<masquée>";
     static final String VALEUR_NON_RESOLUE = "<non résolue>";
@@ -91,8 +90,7 @@ public class EffectiveConfigLogger {
                 return "<absente>";
             }
             String texte = valeur.get();
-            return SANS_FIN_DE_LIGNE.matcher(texte).matches() && URL_AVEC_IDENTIFIANTS.matcher(texte).find()
-                    ? VALEUR_MASQUEE : texte;
+            return URL_AVEC_IDENTIFIANTS.matcher(texte).find() ? VALEUR_MASQUEE : texte;
         } catch (RuntimeException _) {
             return VALEUR_NON_RESOLUE;
         }
