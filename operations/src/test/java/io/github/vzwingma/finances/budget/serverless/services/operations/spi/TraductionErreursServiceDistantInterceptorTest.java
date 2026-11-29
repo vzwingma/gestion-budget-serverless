@@ -34,6 +34,23 @@ class TraductionErreursServiceDistantInterceptorTest {
         }
     }
 
+    static class HttpClosedException extends RuntimeException {
+    }
+
+    static class FermetureHttpVertx extends io.vertx.core.http.HttpClosedException {
+        FermetureHttpVertx() {
+            super("closed");
+        }
+    }
+
+    @Test
+    void connexionHttpFermee_reconnaitLeTypeVertxEtSesSousClasses() {
+        assertEquals(Echec.CONNEXION, TraductionErreursServiceDistantInterceptor.classer(
+                new ProcessingException(new io.vertx.core.http.HttpClosedException("closed"))));
+        assertEquals(Echec.CONNEXION, TraductionErreursServiceDistantInterceptor.classer(new FermetureHttpVertx()));
+        assertEquals(Echec.AUTRE, TraductionErreursServiceDistantInterceptor.classer(new HttpClosedException()));
+    }
+
     @Test
     void connexionRefusee_enveloppee_estUneErreurDeConnexion() {
         assertEquals(Echec.CONNEXION, TraductionErreursServiceDistantInterceptor.classer(new ProcessingException(new ConnectException("refused"))));
