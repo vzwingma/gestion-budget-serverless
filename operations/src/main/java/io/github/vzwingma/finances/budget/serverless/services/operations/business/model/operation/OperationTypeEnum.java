@@ -1,5 +1,6 @@
 package io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import lombok.Getter;
 
 /**
@@ -30,6 +31,16 @@ public enum OperationTypeEnum {
         this.libelle = libelle;
     }
 
+
+    @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
+    public static OperationTypeEnum fromJson(String valeur) {
+        return switch (valeur) {
+            case "CREDIT", "+" -> CREDIT;
+            case "DEPENSE", "-" -> DEPENSE;
+            case null -> throw new IllegalArgumentException("Type d'opération absent");
+            default -> throw new IllegalArgumentException("Type d'opération inconnu : " + valeur);
+        };
+    }
 
     /* (non-Javadoc)
      * @see java.lang.Enum#toString()

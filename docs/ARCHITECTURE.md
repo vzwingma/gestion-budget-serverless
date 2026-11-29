@@ -232,6 +232,26 @@ gestion-budget-serverless/
 
 ## 🌐 API REST — Endpoints
 
+### Contrat API des enums
+
+Les enums JSON utilisent leurs **noms symboliques**, jamais les libellés de `toString()` :
+`etat: "REALISEE"`, `periode: "PONCTUELLE"`, `statuts: ["EN_RETARD"]`,
+`typeOperation: "CREDIT"` ou `"DEPENSE"` (exemples de valeurs, non exhaustifs).
+Dans `communs`, le `ApiEnumJsonCustomizer` partagé désactive
+`EnumFeature.READ_ENUMS_USING_TO_STRING` et `EnumFeature.WRITE_ENUMS_USING_TO_STRING`
+avec Jackson sous Quarkus 4. Le backend accepte encore les types legacy `"+"` → `CREDIT`
+et `"-"` → `DEPENSE` en entrée, mais écrit toujours les noms symboliques.
+Le contrat des dates reste inchangé.
+
+L'IHM normalise les anciennes valeurs à la frontière HTTP ; le contrat côté IHM
+est décrit dans `docs/ARCHITECTURE.md`, section « Contrat API des enums », du dépôt `gestion-budget-ihm`.
+**Déploiement coordonné recommandé : serveur corrigé, puis IHM corrigée.**
+La nouvelle IHM envoie les noms symboliques, non acceptés par l'ancien backend Jackson 3 :
+ne pas utiliser la nouvelle IHM avec cet ancien serveur.
+
+Suivi : gestion-budget-serverless#245 et gestion-budget-ihm#782.
+Le timeout MongoDB est indépendant et reste non résolu par ce correctif ; ce n'est pas un correctif réseau.
+
 ### µService `comptes` — `/comptes/v2`
 
 | Méthode | Chemin | Description | Rôle requis |
