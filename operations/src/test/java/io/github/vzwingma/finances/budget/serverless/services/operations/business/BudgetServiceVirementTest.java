@@ -12,6 +12,7 @@ import io.github.vzwingma.finances.budget.serverless.services.operations.test.da
 import io.github.vzwingma.finances.budget.serverless.services.operations.test.data.MockDataOperations;
 import io.github.vzwingma.finances.budget.services.communs.data.model.CompteBancaire;
 import io.github.vzwingma.finances.budget.services.communs.utils.exceptions.BadParametersException;
+import io.github.vzwingma.finances.budget.services.communs.utils.exceptions.BudgetNotFoundException;
 import io.github.vzwingma.finances.budget.services.communs.utils.exceptions.CompteClosedException;
 import io.github.vzwingma.finances.budget.services.communs.utils.exceptions.ConflictException;
 import io.github.vzwingma.finances.budget.services.communs.utils.exceptions.DataNotFoundException;
@@ -145,6 +146,19 @@ class BudgetServiceVirementTest {
     }
 
     // ====== nominal ======
+
+    @Test
+    void virement_sansIdBudget_echoueSansLectureNiEcriture() {
+        LigneOperation operation = virement("virement", "Épargne");
+
+        assertInstanceOf(BudgetNotFoundException.class,
+                erreur(budgetService.createOperationsVirementInterne(null, operation, "C2", "userTest")));
+        assertInstanceOf(BudgetNotFoundException.class,
+                erreur(budgetService.createNouvelleOperationVirementInterne(null, operation, "C2", "userTest")));
+
+        verify(comptes, never()).getCompteById(anyString());
+        assertAucuneEcriture(repository);
+    }
 
     @Test
     void testVirement_nominal_sourceEtCibleEcritesDansLOrdre_sansCompensation() {
