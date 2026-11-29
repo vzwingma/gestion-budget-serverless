@@ -839,6 +839,9 @@ public class BudgetService implements IBudgetAppProvider {
     private Uni<BudgetMensuel> virementInterne(String idBudget, final LigneOperation ligneOperation, String idCompteDestination, String auteur, boolean creation) {
 
         try {
+            if (idBudget == null) {
+                throw new BudgetNotFoundException("Erreur dans l'id du budget : identifiant absent");
+            }
             final String idCompteSource = BudgetDataUtils.getCompteFromBudgetId(idBudget);
             final Month moisFromBudgetId = BudgetDataUtils.getMoisFromBudgetId(idBudget);
             final int anneeFromBudgetId = BudgetDataUtils.getAnneeFromBudgetId(idBudget);

@@ -6,6 +6,7 @@ import io.github.vzwingma.finances.budget.services.communs.utils.exceptions.Serv
 import io.quarkus.arc.ArcInvocationContext;
 import io.quarkus.cache.CacheResult;
 import io.smallrye.mutiny.Uni;
+import io.vertx.core.http.HttpClosedException;
 import jakarta.annotation.Priority;
 import jakarta.interceptor.AroundInvoke;
 import jakarta.interceptor.Interceptor;
@@ -154,7 +155,7 @@ public class TraductionErreursServiceDistantInterceptor {
             }
             if (courante instanceof ConnectException || courante instanceof UnknownHostException
                     || courante instanceof NoRouteToHostException || courante instanceof ClosedChannelException
-                    || "HttpClosedException".equals(courante.getClass().getSimpleName())) {
+                    || courante instanceof HttpClosedException) {
                 connexion = true;
             }
             courante = courante.getCause() == courante ? null : courante.getCause();
