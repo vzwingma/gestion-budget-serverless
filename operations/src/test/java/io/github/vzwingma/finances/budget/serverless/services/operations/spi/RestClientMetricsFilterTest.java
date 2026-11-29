@@ -36,8 +36,8 @@ class RestClientMetricsFilterTest {
         Logger jul = Logger.getLogger(MetricsLog.CATEGORIE);
         Handler handler = new Handler() {
             @Override
-            public void publish(LogRecord record) {
-                captured.append(record.getMessage());
+            public void publish(LogRecord logRecord) {
+                captured.append(logRecord.getMessage());
             }
 
             @Override

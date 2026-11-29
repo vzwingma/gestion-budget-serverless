@@ -2,7 +2,6 @@ package io.github.vzwingma.finances.budget.serverless.services.operations.busine
 
 import com.mongodb.MongoTimeoutException;
 import io.github.vzwingma.finances.budget.services.communs.api.APIExceptionsHandler;
-import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.IdsCategoriesEnum;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.budget.BudgetMensuel;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.LigneOperation;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.OperationEtatEnum;
@@ -376,8 +375,8 @@ class BudgetServiceVirementTest {
         final List<LogRecord> logs = new ArrayList<>();
         final Handler capture = new Handler() {
             @Override
-            public void publish(LogRecord record) {
-                logs.add(record);
+            public void publish(LogRecord logRecord) {
+                logs.add(logRecord);
             }
 
             @Override

@@ -27,8 +27,8 @@ class HttpMetricsLogTest {
         Logger jul = Logger.getLogger(MetricsLog.CATEGORIE);
         Handler handler = new Handler() {
             @Override
-            public void publish(LogRecord record) {
-                lines.add(record.getMessage());
+            public void publish(LogRecord logRecord) {
+                lines.add(logRecord.getMessage());
             }
 
             @Override

@@ -57,7 +57,8 @@ class APITraceFiltersTest {
         doAnswer(i -> proprietes.put(i.getArgument(0), i.getArgument(1))).when(requete).setProperty(anyString(), any());
         reponse = mock(ContainerResponseContext.class);
         when(reponse.getStatus()).thenReturn(200);
-        when(reponse.getStatusInfo()).thenReturn(mock(jakarta.ws.rs.core.Response.StatusType.class));
+        jakarta.ws.rs.core.Response.StatusType statut = mock(jakarta.ws.rs.core.Response.StatusType.class);
+        when(reponse.getStatusInfo()).thenReturn(statut);
         // Injection CDI (@Inject, package-private) remplacée à la main en test unitaire
         filtres.httpMetrics = new HttpMetricsRecorder();
         info = mock(SimpleResourceInfo.class);

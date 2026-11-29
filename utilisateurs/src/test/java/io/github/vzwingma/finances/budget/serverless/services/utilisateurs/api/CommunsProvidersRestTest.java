@@ -145,8 +145,8 @@ class CommunsProvidersRestTest {
         Logger jul = Logger.getLogger(MetricsLog.CATEGORIE);
         Handler handler = new Handler() {
             @Override
-            public void publish(LogRecord record) {
-                lignes.add(record.getMessage());
+            public void publish(LogRecord logRecord) {
+                lignes.add(logRecord.getMessage());
             }
 
             @Override

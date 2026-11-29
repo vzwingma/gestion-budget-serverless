@@ -1,14 +1,14 @@
 package io.github.vzwingma.finances.budget.services.communs.config;
 
 import io.quarkus.jackson.JsonMapperBuilderCustomizer;
-import jakarta.inject.Singleton;
+import jakarta.enterprise.context.ApplicationScoped;
 import tools.jackson.databind.cfg.EnumFeature;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Les noms symboliques constituent le contrat JSON, indépendamment des libellés d'affichage.
  */
-@Singleton
+@ApplicationScoped
 public class ApiEnumJsonCustomizer implements JsonMapperBuilderCustomizer {
 
     @Override

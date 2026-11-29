@@ -19,6 +19,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.reset;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -72,7 +73,7 @@ class ProtectedEndpointNonRegressionTest {
         // Un identifiant de catégorie réel n'est jamais "_info".
         assertEquals(200, given().header(HttpHeaders.AUTHORIZATION, "Bearer a.b.c").when().get(CATEGORIES + "/_info").then().extract().statusCode());
         assertEquals(200, given().when().get(CATEGORIES + "/_info").then().extract().statusCode());
-        verify(serviceMock, org.mockito.Mockito.times(2)).getCategorieById("_info");
+        verify(serviceMock, times(2)).getCategorieById("_info");
     }
 
     @Test

@@ -109,7 +109,7 @@ public class MigrationRepository implements ReactivePanacheMongoRepositoryBase<M
         FindOneAndUpdateOptions options = new FindOneAndUpdateOptions().upsert(true).returnDocument(ReturnDocument.AFTER);
 
         return mongoCollection().findOneAndUpdate(filtre, miseAJour, options)
-                .map(record -> record != null && owner.equals(record.getOwner()))
+                .map(migration -> migration != null && owner.equals(migration.getOwner()))
                 .onFailure(MigrationRepository::estCleDupliquee).recoverWithItem(false);
     }
 
@@ -123,7 +123,7 @@ public class MigrationRepository implements ReactivePanacheMongoRepositoryBase<M
      */
     public Uni<Boolean> estAppliquee(String version) {
         return findById(version)
-                .map(record -> record != null && MigrationRecord.MigrationStatutEnum.SUCCES.equals(record.getStatut()));
+                .map(migration -> migration != null && MigrationRecord.MigrationStatutEnum.SUCCES.equals(migration.getStatut()));
     }
 
     /**

@@ -63,8 +63,8 @@ public class HttpMetricsRecorder {
      * @param status code HTTP de la réponse
      * @return la ligne journalisée
      */
-    public String record(SimpleResourceInfo info, int status) {
-        return record(requestContext, info, status);
+    public String logMetric(SimpleResourceInfo info, int status) {
+        return logMetric(requestContext, info, status);
     }
 
     /**
@@ -75,7 +75,7 @@ public class HttpMetricsRecorder {
      * @param status  code HTTP de la réponse
      * @return la ligne journalisée
      */
-    String record(ContainerRequestContext request, SimpleResourceInfo info, int status) {
+    String logMetric(ContainerRequestContext request, SimpleResourceInfo info, int status) {
         Object start = null;
         try {
             start = request != null ? request.getProperty(START_PROPERTY) : null;
@@ -84,9 +84,9 @@ public class HttpMetricsRecorder {
         }
         long durationMs = DURATION_UNKNOWN;
         boolean cold = false;
-        if (start instanceof Start s) {
-            durationMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - s.nanos());
-            cold = s.cold();
+        if (start instanceof Start(long nanos, boolean coldStart)) {
+            durationMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - nanos);
+            cold = coldStart;
         }
         String line = format(operation(info), status, durationMs, cold);
         MetricsLog.info(line);

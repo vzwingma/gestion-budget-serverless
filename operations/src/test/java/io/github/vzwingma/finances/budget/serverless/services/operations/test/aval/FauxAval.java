@@ -85,7 +85,7 @@ public final class FauxAval implements AutoCloseable {
                 } else {
                     exchange.sendResponseHeaders(code, -1);
                 }
-            } catch (InterruptedException | IOException e) {
+            } catch (InterruptedException | IOException _) {
                 // client parti (timeout) ou arrêt du serveur en fin de test
                 Thread.currentThread().interrupt();
             } finally {

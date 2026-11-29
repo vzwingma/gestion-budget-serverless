@@ -31,7 +31,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.verify;
@@ -178,39 +177,19 @@ class OidcSecurityTest {
 
     // ---------- exp / aud ----------
 
-    @Test
-    void expDepasse_401() {
+    @ParameterizedTest
+    @ValueSource(strings = {"exp -1h", "exp -2 min", "exp absent", "aud inconnu", "aud absent"})
+    void expirationOuAudienceInvalide_401(String cas) {
         Map<String, Object> claims = OidcTokenForge.validClaims();
-        claims.put("exp", JwtTestSupport.epochSecondsIn(Duration.ofHours(-1)));
-        assert401(bearerOf(claims), "exp -1h");
-    }
-
-    @Test
-    void expDepasseDe2Minutes_401() {
-        Map<String, Object> claims = OidcTokenForge.validClaims();
-        claims.put("exp", JwtTestSupport.epochSecondsIn(Duration.ofMinutes(-2)));
-        assert401(bearerOf(claims), "exp -2 min");
-    }
-
-    @Test
-    void expAbsent_401() {
-        Map<String, Object> claims = OidcTokenForge.validClaims();
-        claims.remove("exp");
-        assert401(bearerOf(claims), "exp absent");
-    }
-
-    @Test
-    void audInconnu_401() {
-        Map<String, Object> claims = OidcTokenForge.validClaims();
-        claims.put("aud", "autre-app.apps.googleusercontent.com");
-        assert401(bearerOf(claims), "aud inconnu");
-    }
-
-    @Test
-    void audAbsent_401() {
-        Map<String, Object> claims = OidcTokenForge.validClaims();
-        claims.remove("aud");
-        assert401(bearerOf(claims), "aud absent");
+        switch (cas) {
+            case "exp -1h" -> claims.put("exp", JwtTestSupport.epochSecondsIn(Duration.ofHours(-1)));
+            case "exp -2 min" -> claims.put("exp", JwtTestSupport.epochSecondsIn(Duration.ofMinutes(-2)));
+            case "exp absent" -> claims.remove("exp");
+            case "aud inconnu" -> claims.put("aud", "autre-app.apps.googleusercontent.com");
+            case "aud absent" -> claims.remove("aud");
+            default -> throw new IllegalArgumentException("Cas inconnu : " + cas);
+        }
+        assert401(bearerOf(claims), cas);
     }
 
     // ---------- en-tête Authorization ----------

@@ -84,7 +84,7 @@ public abstract class AbstractAPIInterceptors {
     public void postMatchingFilter(ContainerResponseContext responseContext, SimpleResourceInfo resourceInfo) {
         try {
             if (httpMetrics != null) {
-                httpMetrics.record(resourceInfo, responseContext.getStatus());
+                httpMetrics.logMetric(resourceInfo, responseContext.getStatus());
             }
             BusinessTraceContext.getclear();
             LOG.debug("[HTTP] < [{} - {}]", responseContext.getStatus(), responseContext.getStatusInfo().getReasonPhrase());

@@ -40,7 +40,8 @@ class TestAbstractAPIInterceptors {
         when(requestContext.getHeaderString(anyString())).thenReturn(null);
 
         when(responseContext.getStatus()).thenReturn(200);
-        when(responseContext.getStatusInfo()).thenReturn(mock(jakarta.ws.rs.core.Response.StatusType.class));
+        jakarta.ws.rs.core.Response.StatusType status = mock(jakarta.ws.rs.core.Response.StatusType.class);
+        when(responseContext.getStatusInfo()).thenReturn(status);
     }
 
     @Test
