@@ -116,7 +116,7 @@ gestion-budget-serverless/
 │   │   │   │   ├── JwtRolesAugmentor.java         # Contrôle issuer, email, rôles applicatifs
 │   │   │   │   ├── InfoPublicTenantResolver.java  # Tenant OIDC /_info (ADR-008)
 │   │   │   │   ├── OidcIndisponibleFailureHandler.java # OIDC injoignable → 503 générique
-│   │   │   │   ├── OidcRequestTimeoutFilter.java  # Délai total par requête OIDC (budget.oidc.request-timeout)
+│   │   │   │   ├── OidcRequestTimeoutFilter.java  # Délais de connexion et d'inactivité OIDC (budget.oidc.request-timeout)
 │   │   │   │   ├── JwtSecurityContext.java        # Contexte mince alimenté par SecurityIdentity
 │   │   │   │   └── IJwtSecurityContext.java
 │   │   │   └── spi/codecs/
@@ -536,8 +536,8 @@ Configuration **commune** dans `communs/src/main/resources/META-INF/microprofile
 | `quarkus.oidc.token.issuer` | `any` | Google émet `accounts.google.com` **ou** `https://accounts.google.com`, alors que la discovery n'annonce que la seconde |
 | `quarkus.oidc.token.principal-claim` | `email` | Identité exposée |
 | `quarkus.oidc.connection-timeout` | `3S` | Établissement de la connexion TCP vers le fournisseur uniquement (ne borne pas l'attente de la réponse) |
-| `quarkus.oidc.connection-delay` | `4S` | Fenêtre de retry de la connexion initiale (pire cas à froid ~7 s, sous la limite Lambda de 15 s) |
-| `budget.oidc.request-timeout` | `3S` | Délai **total** par requête OIDC (discovery, JWKS), posé par `OidcRequestTimeoutFilter` ; propriété applicative, réglable sans recompiler |
+| `quarkus.oidc.connection-delay` | `4S` | Fenêtre de retry de la connexion initiale |
+| `budget.oidc.request-timeout` | `3S` | Délai de connexion et d'inactivité par requête OIDC (discovery, JWKS), posé par `OidcRequestTimeoutFilter` ; propriété applicative, réglable sans recompiler. Pas de délai total garanti si des données arrivent continuellement |
 
 La propriété `auth-server-url` est préfixée `%dev,prod.` : le profil de test utilise une clé publique locale (`quarkus.oidc.public-key`) et n'appelle pas Google.
 
@@ -562,7 +562,7 @@ Le code d'authentification maison (`JWTUtils`, `JwksKeyCache`, `IJwtSigningKeySe
 | Endpoint `@PermitAll` **sans** jeton | 200 |
 | Endpoint `@PermitAll` **avec** jeton invalide, hors `/_info` (ex. GET catégories de `parametrages`, authentification proactive) | **401** (inchangé) |
 | `/parametres/v2/categories/_info` (`@PermitAll`, chemin finissant par `/_info`) | **200** sans validation de jeton (figé par un test) |
-| JWKS / discovery Google injoignable ou plus lent que `budget.oidc.request-timeout` (3 s) | **503**, corps `text/plain` générique (voir [OIDC indisponible](#oidc-indisponible--503)) |
+| JWKS / discovery Google injoignable, connexion prolongée ou inactivité dépassant `budget.oidc.request-timeout` (3 s) | **503**, corps `text/plain` générique (voir [OIDC indisponible](#oidc-indisponible--503)) |
 
 Les endpoints protégés (`@RolesAllowed`) sont inchangés.
 
@@ -592,17 +592,17 @@ Avec l'authentification proactive de `quarkus-oidc`, tout jeton présent est val
 
 | Cas | Code | Corps |
 |---|---|---|
-| Fournisseur OIDC injoignable ou plus lent que `budget.oidc.request-timeout` (discovery ou JWKS) | **503** | `text/plain` : « Service d'authentification momentanément indisponible » (générique, aucun détail technique) |
+| Fournisseur OIDC injoignable, connexion prolongée ou inactivité dépassant `budget.oidc.request-timeout` (discovery ou JWKS) | **503** | `text/plain` : « Service d'authentification momentanément indisponible » (générique, aucun détail technique) |
 | Jeton forgé, expiré, non signé, issuer / audience / email refusé | **401** | inchangé |
 
 - Seuls les **noms de classes** des exceptions sont journalisés (WARN), jamais leur message, qui peut contenir le corps de la réponse du serveur OIDC. Aucune réflexion (sûr en natif).
-- **Pourquoi `OidcRequestTimeoutFilter`** : `quarkus.oidc.connection-timeout` ne borne que la connexion TCP. Un fournisseur qui accepte la connexion sans répondre bloquait l'authentification jusqu'au timeout de la Lambda (15 s, donc 504 de l'API Gateway). Le filtre (`OidcRequestFilter`, `@OidcEndpoint(ALL)`) pose un délai total par requête OIDC : `budget.oidc.request-timeout=3S` dans la configuration commune.
-- Pire cas à froid : ~7 s, sous la limite Lambda de 15 s.
+- **Pourquoi `OidcRequestTimeoutFilter`** : `quarkus.oidc.connection-timeout` ne borne que la connexion TCP. Un fournisseur qui accepte la connexion sans répondre bloquait l'authentification jusqu'au timeout de la Lambda (15 s, donc 504 de l'API Gateway). Le filtre (`OidcRequestFilter`, `@OidcEndpoint(ALL)`) configure avec `HttpRequest.timeout` un délai de connexion et d'inactivité par requête OIDC : `budget.oidc.request-timeout=3S` dans la configuration commune. Il ne garantit pas de délai total si des données arrivent continuellement.
+- L'estimation historique de ~7 s à froid concerne l'échec de connexion initiale et ses retries ; elle ne constitue pas une borne générale du démarrage à froid.
 - Le corps de ce 503 est en `text/plain` : l'IHM ne doit pas l'interpréter comme du JSON.
 
 ### Limites connues
 
-- **Google lent (> 3 s par requête OIDC) → 503** même si Google répond finalement : le délai est fixé par `budget.oidc.request-timeout` (3 s). À observer en QUA ; à relever par configuration si des 503 apparaissent à froid.
+- **Connexion prolongée ou inactivité OIDC > 3 s → 503** : le délai est fixé par `budget.oidc.request-timeout` (3 s). Une réponse durant plus de 3 s n'entraîne pas nécessairement un 503 si des données arrivent continuellement ; le timeout Lambda reste alors possible. À observer en QUA ; à relever par configuration si des 503 apparaissent à froid.
 - **`kid` inconnu** : non testable avec `public-key` en test, à vérifier en QUA avec le JWKS réel. Démarrage à froid, appel réel à Google et build natif : validation QUA requise.
 
 ### Logs : masquage du jeton

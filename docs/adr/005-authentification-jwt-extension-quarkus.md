@@ -117,7 +117,7 @@ L'authentification proactive renvoyait 401 sur `/_info` avec un jeton invalide. 
 
 - **Code maison retiré** (suppression faite par le 👤, commit 9ec230f, 23 fichiers) : `JWTUtils`, `JwksKeyCache`, `IJwtSigningKey*`, `JwksAuthKey(s)`, `JwtValidationParams`, `JwsSigningKeysDatabaseAdaptor` et `JwtReflectionConfig` ×4, modèles JWT maison. Le contexte de sécurité est un contexte mince alimenté par `SecurityIdentity`. Le refresh JWKS via `/_info` et la configuration `jwt-signing-key-service` sont retirés.
 - **Collection `jwks_auth_signing_keys`** : plus aucun usage dans le code. Le drop reste à faire par le 👤, en QUA puis en PROD, **après** déploiement du code, avec `mongoexport` préalable.
-- **OIDC injoignable → 503** (ancienne limite « JWKS injoignable → 500 » levée) : `OidcIndisponibleFailureHandler` renvoie un 503 `text/plain` au corps générique ; jeton invalide, forgé, expiré ou non signé : 401 inchangé. Un délai total par requête OIDC est posé par `OidcRequestTimeoutFilter` (`budget.oidc.request-timeout=3S`), car `quarkus.oidc.connection-timeout` ne borne que la connexion TCP. Détail : [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md#-sécurité).
+- **OIDC injoignable → 503** (ancienne limite « JWKS injoignable → 500 » levée) : `OidcIndisponibleFailureHandler` renvoie un 503 `text/plain` au corps générique ; jeton invalide, forgé, expiré ou non signé : 401 inchangé. `OidcRequestTimeoutFilter` configure un délai de connexion et d'inactivité par requête OIDC (`budget.oidc.request-timeout=3S`), car `quarkus.oidc.connection-timeout` ne borne que la connexion TCP. Ce délai ne garantit pas de durée totale maximale si des données arrivent continuellement. Détail : [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md#-sécurité).
 
 ### Points ouverts
 
