@@ -55,8 +55,8 @@ Pas de lint/format configuré (ni Checkstyle ni Spotless) : qualité contrôlée
 - Dates : injecter `Clock` (ADR-004), jamais `.now()` direct.
 - Ajout de champ dans `LigneOperation.Categorie` / `SsCategorie` → l'ajouter aussi dans
   `BudgetDataUtils.cloneOperationToMoisSuivant()`.
-- Migration Mongo : classe `V<NNN>_<Description>` implémentant `IMongoMigration` dans
-  `communs/.../migrations/scripts/`, idempotente (ADR-002).
+- Migration Mongo : classe `V<NNN><Description>` implémentant `IMongoMigration` dans
+  `communs/.../migrations/scripts/`, idempotente (ADR-002). V001 conserve son nom historique ; `version()` reste inchangée.
 - Jamais d'URL, clé ou secret en dur : variables d'environnement (`application.properties` dev/prod, paramètres SAM).
 
 ```java

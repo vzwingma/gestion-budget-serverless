@@ -15,7 +15,6 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -26,7 +25,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Tests unitaires (sans Mongo ni Docker) de {@link V003_InitVersionBudgets} : le client Mongo est mocké. Le comportement réel
+ * Tests unitaires (sans Mongo ni Docker) de {@link V003InitVersionBudgets} : le client Mongo est mocké. Le comportement réel
  * (documents sans {@code version}, document déjà à 5, idempotence, runner ADR-006) est couvert par {@code TestV003InitVersionBudgetsMongo}.
  *
  * @author QALvin
@@ -34,7 +33,7 @@ import static org.mockito.Mockito.when;
 class TestV003InitVersionBudgets {
 
     private ReactiveMongoCollection<Document> budgets;
-    private V003_InitVersionBudgets migration;
+    private V003InitVersionBudgets migration;
 
     @SuppressWarnings("unchecked")
     @BeforeEach
@@ -44,7 +43,7 @@ class TestV003InitVersionBudgets {
         budgets = mock(ReactiveMongoCollection.class);
         when(client.getDatabase("ma-base")).thenReturn(base);
         when(base.getCollection("budgets", Document.class)).thenReturn(budgets);
-        migration = new V003_InitVersionBudgets(client, "ma-base");
+        migration = new V003InitVersionBudgets(client, "ma-base");
     }
 
     private static String json(Bson bson) {
@@ -54,7 +53,7 @@ class TestV003InitVersionBudgets {
     @Test
     void identite_V003_avecDescription() {
         assertEquals("V003", migration.version());
-        assertFalse(migration.description().isBlank());
+        assertEquals("Initialisation du champ version (verrou optimiste) des budgets", migration.description());
     }
 
     @Test

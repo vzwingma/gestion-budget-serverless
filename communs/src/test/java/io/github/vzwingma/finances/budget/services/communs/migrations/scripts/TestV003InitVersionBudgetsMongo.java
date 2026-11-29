@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * AP004 T4.3 : {@link V003_InitVersionBudgets} contre un vrai MongoDB (Quarkus Dev Services, Docker requis : exécuté par la CI,
+ * AP004 T4.3 : {@link V003InitVersionBudgets} contre un vrai MongoDB (Quarkus Dev Services, Docker requis : exécuté par la CI,
  * exclu du profil {@code ci-sans-mongo}). Documents sans {@code version} initialisés à 0, document déjà à 5 conservé, rejeu sans
  * effet (idempotence), et exécution par le runner ADR-006 dans l'ordre V001 &lt; V002 &lt; V003.
  * <p>
@@ -41,7 +41,7 @@ class TestV003InitVersionBudgetsMongo {
     ReactiveMongoClient mongoClient;
 
     @Inject
-    V003_InitVersionBudgets migration;
+    V003InitVersionBudgets migration;
 
     @Inject
     MigrationRepository migrationRepository;

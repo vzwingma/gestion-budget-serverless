@@ -34,7 +34,7 @@ Lire `docs/ARCHITECTURE.md` et les ADR `docs/adr/` (001 modernisation stack, 002
 - **Sécurité** : surcharge `AbstractAPISecurityFilter` + `IJwtSecurityContext` par µService (JWT Google OIDC,
   JWKS en cache Mongo), `@RolesAllowed` avec constantes `*APIEnum` ; `X-Api-Key` validé par API Gateway.
 - **Migrations Mongo** : mécanisme maison `communs/.../migrations/` (`MongoMigrationRunner`, `IMongoMigration`,
-  `V<NNN>_<Description>`, idempotent, collection `_migrations`) — ADR-002.
+  `V<NNN><Description>` (V001 conserve son nom historique), idempotent, collection `_migrations`) — ADR-002.
 - **Bibliothèques autorisées** : plateforme Quarkus (BOM), Mutiny, MongoDB Panache, Lombok, MicroProfile OpenAPI ;
   tests JUnit 5 / Mockito / REST Assured / JaCoCo. Toute dépendance doit rester compatible GraalVM native-image ;
   nouvelle dépendance structurante = ADR.

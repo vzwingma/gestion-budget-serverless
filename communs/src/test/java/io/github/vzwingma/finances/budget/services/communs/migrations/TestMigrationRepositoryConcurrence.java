@@ -1,6 +1,6 @@
 package io.github.vzwingma.finances.budget.services.communs.migrations;
 
-import io.github.vzwingma.finances.budget.services.communs.migrations.scripts.V002_AjoutIndexBudgetsUtilisateurs;
+import io.github.vzwingma.finances.budget.services.communs.migrations.scripts.V002AjoutIndexBudgetsUtilisateurs;
 import io.quarkus.mongodb.reactive.ReactiveMongoClient;
 import io.quarkus.test.junit.QuarkusTest;
 import io.smallrye.mutiny.Uni;
@@ -33,7 +33,7 @@ import static org.mockito.Mockito.when;
 /**
  * Tests d'intégration contre un vrai MongoDB (Dev Services, Docker requis, donc exécutés par la CI) de la réservation
  * atomique des migrations (ADR-006) : concurrence de runners, reprise d'un bail périmé, ECHEC puis SUCCES, et création
- * réelle des index de {@link V002_AjoutIndexBudgetsUtilisateurs}.
+ * réelle des index de {@link V002AjoutIndexBudgetsUtilisateurs}.
  * <p>
  * Chaque test utilise des versions uniques ({@code TEST-CONC-<uuid>}) nettoyées par {@code deleteById} : jamais de
  * {@code deleteAll()}, la collection contient les migrations réelles du démarrage (V001, V002).
@@ -292,7 +292,7 @@ class TestMigrationRepositoryConcurrence {
     void testV002_creeLesIndexReels_deuxiemeExecutionOk_indexSousAutreNomIgnore() {
         // Base dédiée (jetable, portée par le conteneur Dev Services) : n'interfère pas avec la base de test
         String baseDediee = nomBase + "-v002-" + UUID.randomUUID().toString().substring(0, 8);
-        V002_AjoutIndexBudgetsUtilisateurs v002 = new V002_AjoutIndexBudgetsUtilisateurs(mongoClient, baseDediee);
+        V002AjoutIndexBudgetsUtilisateurs v002 = new V002AjoutIndexBudgetsUtilisateurs(mongoClient, baseDediee);
 
         // 'utilisateurs' : index {login:1} déjà présent sous un autre nom (créé manuellement)
         mongoClient.getDatabase(baseDediee).getCollection("utilisateurs")

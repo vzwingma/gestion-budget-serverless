@@ -690,7 +690,7 @@ Définis dans le bloc Mongo de la configuration commune (`communs/.../META-INF/m
 Mécanisme maison (module `communs`, package `migrations/`) — voir [ADR-002](./adr/002-migrations-mongodb-maison.md) pour le détail du choix (Mongock écarté : risque incompatibilité GraalVM native-image), complété par [ADR-006](./adr/006-reservation-atomique-migrations-mongodb.md) pour l'exécution concurrente (plusieurs Lambdas qui démarrent en même temps).
 
 - **Déclenchement** : automatique au démarrage de chaque microservice, via `MongoMigrationRunner` (`@ApplicationScoped`, `@Observes StartupEvent`). Migrations découvertes par injection CDI standard (`Instance<IMongoMigration>`), triées par version croissante, exécutées séquentiellement.
-- **Convention de nommage** : `V<numéro sur 3 chiffres>_<description courte>` (ex. `V001_InitMigrationsCollection`, `V002_AjoutIndexComptes`). Numéro unique, strictement croissant, jamais réutilisé ni modifié une fois publié.
+- **Convention de nommage** : `V<numéro sur 3 chiffres><DescriptionCourte>` (ex. `V002AjoutIndexBudgetsUtilisateurs`). La classe historique `V001_InitMigrationsCollection` conserve son nom ; la version persistée retournée par `version()` reste indépendante du nom de classe. Numéro unique, strictement croissant, jamais réutilisé ni modifié une fois publié.
 - **Où ajouter une migration** : nouvelle classe `@ApplicationScoped` implémentant `IMongoMigration` dans `communs/src/main/java/.../communs/migrations/scripts/`. `V001_InitMigrationsCollection.java` sert de gabarit.
 - **Idempotence** : obligatoire. Le runner garantit la non ré-exécution d'une migration déjà en statut `SUCCES` (suivi dans la collection `_migrations`), mais le code de chaque migration doit rester défensif (ex. vérifier l'existence d'un index avant de le créer).
 - **Traçabilité** : chaque exécution est enregistrée dans `_migrations` (`MigrationRecord` : version, description, date, statut, `owner`). Une migration en échec est journalisée en erreur et ne bloque pas le démarrage de l'application, mais **arrête la chaîne** (voir ci-dessous).
@@ -715,8 +715,8 @@ Les 4 services embarquent `communs` et lancent les migrations à chaque cold sta
 | Version | Contenu |
 |---|---|
 | `V001_InitMigrationsCollection` | No-op : valide le mécanisme et sert de gabarit |
-| `V002_AjoutIndexBudgetsUtilisateurs` | Index `budgets {idCompteBancaire, annee, mois}` et `utilisateurs {login}`, ce dernier **non unique** (un index unique ne sera ajouté qu'après contrôle des doublons en base) |
-| `V003_InitVersionBudgets` | Champ `version` = 0 sur les `budgets` qui n'en ont pas (verrou optimiste, ADR-011) ; idempotente |
+| `V002AjoutIndexBudgetsUtilisateurs` | Index `budgets {idCompteBancaire, annee, mois}` et `utilisateurs {login}`, ce dernier **non unique** (un index unique ne sera ajouté qu'après contrôle des doublons en base) |
+| `V003InitVersionBudgets` | Champ `version` = 0 sur les `budgets` qui n'en ont pas (verrou optimiste, ADR-011) ; idempotente |
 
 V002 liste d'abord les index existants et ne crée l'index que si aucun index de même clé (champs, ordre, sens) n'existe, quel que soit son nom : un index créé à la main sur Atlas est reconnu.
 

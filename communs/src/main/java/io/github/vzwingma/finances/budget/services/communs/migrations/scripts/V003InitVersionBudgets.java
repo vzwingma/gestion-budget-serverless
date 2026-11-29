@@ -24,9 +24,9 @@ import org.slf4j.LoggerFactory;
  * @author vzwingma
  */
 @ApplicationScoped
-public class V003_InitVersionBudgets implements IMongoMigration {
+public class V003InitVersionBudgets implements IMongoMigration {
 
-    private static final Logger LOG = LoggerFactory.getLogger(V003_InitVersionBudgets.class);
+    private static final Logger LOG = LoggerFactory.getLogger(V003InitVersionBudgets.class);
 
     static final String COLLECTION_BUDGETS = "budgets";
     static final String CHAMP_VERSION = "version";
@@ -39,8 +39,8 @@ public class V003_InitVersionBudgets implements IMongoMigration {
      * @param nomBase     nom de la base ({@code quarkus.mongodb.database})
      */
     @Inject
-    public V003_InitVersionBudgets(ReactiveMongoClient mongoClient,
-                                   @ConfigProperty(name = "quarkus.mongodb.database") String nomBase) {
+    public V003InitVersionBudgets(ReactiveMongoClient mongoClient,
+                                  @ConfigProperty(name = "quarkus.mongodb.database") String nomBase) {
         this.mongoClient = mongoClient;
         this.nomBase = nomBase;
     }

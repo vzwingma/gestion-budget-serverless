@@ -5,8 +5,9 @@ import io.smallrye.mutiny.Uni;
 /**
  * Port d'une migration de schéma MongoDB.
  * <p>
- * Convention de nommage des classes d'implémentation : {@code V<numéro incrémental sur 3 chiffres>_<description courte>}
- * (ex. {@code V001_InitMigrationsCollection}, {@code V002_AjoutIndexComptes}). Le numéro doit être unique,
+ * Convention de nommage des classes d'implémentation : {@code V<numéro incrémental sur 3 chiffres><DescriptionCourte>}
+ * (ex. {@code V002AjoutIndexBudgetsUtilisateurs}). La classe historique {@code V001_InitMigrationsCollection}
+ * conserve son nom. La version persistée est indépendante du nom de la classe. Le numéro doit être unique,
  * strictement croissant et jamais réutilisé/modifié une fois publié (une migration déjà exécutée en environnement
  * ne doit plus jamais changer de contenu : toute évolution ultérieure du schéma = nouvelle migration).
  * <p>

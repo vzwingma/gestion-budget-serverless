@@ -168,11 +168,12 @@ class OidcSecurityTest {
         assert401(bearerOf(claims), "iss=" + iss);
     }
 
-    @Test
-    void issuerAbsent_401() {
+    @ParameterizedTest
+    @ValueSource(strings = {"iss", "email", "email_verified"})
+    void claimAbsent_401(String claim) {
         Map<String, Object> claims = OidcTokenForge.validClaims();
-        claims.remove("iss");
-        assert401(bearerOf(claims), "iss absent");
+        claims.remove(claim);
+        assert401(bearerOf(claims), claim + " absent");
     }
 
     // ---------- exp / aud ----------
@@ -218,13 +219,6 @@ class OidcSecurityTest {
     // ---------- email / email_verified ----------
 
     @Test
-    void emailAbsent_401() {
-        Map<String, Object> claims = OidcTokenForge.validClaims();
-        claims.remove("email");
-        assert401(bearerOf(claims), "email absent");
-    }
-
-    @Test
     void emailBlanc_401() {
         Map<String, Object> claims = OidcTokenForge.validClaims();
         claims.put("email", "  ");
@@ -236,13 +230,6 @@ class OidcSecurityTest {
         Map<String, Object> claims = OidcTokenForge.validClaims();
         claims.put("email_verified", false);
         assert401(bearerOf(claims), "email_verified=false");
-    }
-
-    @Test
-    void emailVerifiedAbsent_401() {
-        Map<String, Object> claims = OidcTokenForge.validClaims();
-        claims.remove("email_verified");
-        assert401(bearerOf(claims), "email_verified absent");
     }
 
     @ParameterizedTest

@@ -4,6 +4,7 @@ import com.mongodb.MongoClientSettings;
 import com.mongodb.MongoTimeoutException;
 import com.mongodb.client.result.UpdateResult;
 import io.github.vzwingma.finances.budget.serverless.services.utilisateurs.business.model.Utilisateur;
+import io.github.vzwingma.finances.budget.serverless.services.utilisateurs.config.codec.UtilisateurPanacheCodec;
 import io.github.vzwingma.finances.budget.serverless.services.utilisateurs.data.MockDataUtilisateur;
 import io.github.vzwingma.finances.budget.services.communs.utils.data.BudgetDateTimeUtils;
 import io.quarkus.mongodb.panache.reactive.ReactivePanacheQuery;
@@ -11,6 +12,8 @@ import io.quarkus.mongodb.reactive.ReactiveMongoCollection;
 import io.smallrye.mutiny.Uni;
 import io.smallrye.mutiny.groups.UniAwait;
 import org.bson.BsonDocument;
+import org.bson.BsonDocumentWriter;
+import org.bson.codecs.EncoderContext;
 import org.bson.conversions.Bson;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -35,6 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
@@ -129,6 +133,42 @@ class UtilisateurDatabaseAdaptorTest {
         assertEquals(millisAttendues, millisEcrites, "Même conversion (fuseau Europe/Paris) que UtilisateurPanacheCodec");
         // Symétrie avec le decode du codec : aller-retour sans décalage
         assertEquals(DATE, BudgetDateTimeUtils.getLocalDateTimeFromMillisecond(millisEcrites));
+    }
+
+    @Test
+    void testMajDernierAcces_dateBsonIdentiqueAuCodecYComprisAuxChangementsDHeure() {
+        updateRepond(1);
+        List<LocalDateTime> dates = List.of(
+                LocalDateTime.of(2026, 1, 10, 10, 15, 30),
+                LocalDateTime.of(2026, 7, 10, 10, 15, 30, 123_456_789),
+                LocalDateTime.of(2026, 3, 29, 2, 30),
+                LocalDateTime.of(2026, 10, 25, 2, 30));
+        List<String> instantsAttendus = List.of(
+                "2026-01-10T09:15:30Z", "2026-07-10T08:15:30.123Z",
+                "2026-03-29T01:30:00Z", "2026-10-25T00:30:00Z");
+        UtilisateurPanacheCodec codec = new UtilisateurPanacheCodec();
+        Utilisateur utilisateur = MockDataUtilisateur.getTestUtilisateur();
+
+        for (int i = 0; i < dates.size(); i++) {
+            LocalDateTime date = dates.get(i);
+            utilisateur.setDernierAcces(date);
+            BsonDocument documentCodec = new BsonDocument();
+            codec.encode(new BsonDocumentWriter(documentCodec), utilisateur, EncoderContext.builder().build());
+
+            adaptor.majDernierAcces("Test", date).await().indefinitely();
+            ArgumentCaptor<Bson> miseAJour = ArgumentCaptor.forClass(Bson.class);
+            verify(collection).updateOne(any(Bson.class), miseAJour.capture());
+            BsonDocument documentSet = bson(miseAJour.getValue()).getDocument("$set");
+            assertEquals(documentCodec.getDateTime("dernierAcces"), documentSet.getDateTime("dernierAcces"), date.toString());
+            assertEquals(Instant.parse(instantsAttendus.get(i)).toEpochMilli(),
+                    documentSet.getDateTime("dernierAcces").getValue(), date.toString());
+            clearInvocations(collection);
+        }
+    }
+
+    @Test
+    void testMajDernierAcces_dateNulle_resteInvalide() {
+        assertThrows(NullPointerException.class, () -> adaptor.majDernierAcces("Test", null));
     }
 
     @Test

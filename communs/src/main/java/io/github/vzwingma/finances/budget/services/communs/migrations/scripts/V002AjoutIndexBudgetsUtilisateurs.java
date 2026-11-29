@@ -42,9 +42,9 @@ import java.util.Map;
  * @author vzwingma
  */
 @ApplicationScoped
-public class V002_AjoutIndexBudgetsUtilisateurs implements IMongoMigration {
+public class V002AjoutIndexBudgetsUtilisateurs implements IMongoMigration {
 
-    private static final Logger LOG = LoggerFactory.getLogger(V002_AjoutIndexBudgetsUtilisateurs.class);
+    private static final Logger LOG = LoggerFactory.getLogger(V002AjoutIndexBudgetsUtilisateurs.class);
 
     static final String COLLECTION_BUDGETS = "budgets";
     static final String COLLECTION_UTILISATEURS = "utilisateurs";
@@ -57,8 +57,8 @@ public class V002_AjoutIndexBudgetsUtilisateurs implements IMongoMigration {
      * @param nomBase     nom de la base ({@code quarkus.mongodb.database})
      */
     @Inject
-    public V002_AjoutIndexBudgetsUtilisateurs(ReactiveMongoClient mongoClient,
-                                              @ConfigProperty(name = "quarkus.mongodb.database") String nomBase) {
+    public V002AjoutIndexBudgetsUtilisateurs(ReactiveMongoClient mongoClient,
+                                             @ConfigProperty(name = "quarkus.mongodb.database") String nomBase) {
         this.mongoClient = mongoClient;
         this.nomBase = nomBase;
     }
@@ -94,7 +94,7 @@ public class V002_AjoutIndexBudgetsUtilisateurs implements IMongoMigration {
                     LOG.info("[MIGRATIONS] V002 : création de l'index {} sur {}", cleAttendue, nomCollection);
                     return collection.createIndex(cleIndex, new IndexOptions())
                             .replaceWithVoid()
-                            .onFailure(V002_AjoutIndexBudgetsUtilisateurs::estTimeoutLecture)
+                            .onFailure(V002AjoutIndexBudgetsUtilisateurs::estTimeoutLecture)
                             .transform(erreur -> {
                                 LOG.warn("[MIGRATIONS] V002 : timeout de lecture pendant la création de l'index {} sur {} : la construction se poursuit côté serveur, migration marquée ECHEC et rejouée au prochain démarrage",
                                         cleAttendue, nomCollection);

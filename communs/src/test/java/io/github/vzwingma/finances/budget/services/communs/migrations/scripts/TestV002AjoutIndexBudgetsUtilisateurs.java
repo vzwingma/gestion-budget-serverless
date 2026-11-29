@@ -37,7 +37,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Tests unitaires (sans Mongo ni Docker) de {@link V002_AjoutIndexBudgetsUtilisateurs} : le client Mongo est mocké.
+ * Tests unitaires (sans Mongo ni Docker) de {@link V002AjoutIndexBudgetsUtilisateurs} : le client Mongo est mocké.
  * La création réelle des index est couverte par {@code TestMigrationRepositoryConcurrence} (Dev Services, CI).
  *
  * @author QALvin
@@ -46,7 +46,7 @@ class TestV002AjoutIndexBudgetsUtilisateurs {
 
     private ReactiveMongoCollection<Document> budgets;
     private ReactiveMongoCollection<Document> utilisateurs;
-    private V002_AjoutIndexBudgetsUtilisateurs migration;
+    private V002AjoutIndexBudgetsUtilisateurs migration;
 
     @SuppressWarnings("unchecked")
     @BeforeEach
@@ -56,11 +56,11 @@ class TestV002AjoutIndexBudgetsUtilisateurs {
         budgets = mock(ReactiveMongoCollection.class);
         utilisateurs = mock(ReactiveMongoCollection.class);
         when(client.getDatabase("ma-base")).thenReturn(base);
-        when(base.getCollection(V002_AjoutIndexBudgetsUtilisateurs.COLLECTION_BUDGETS)).thenReturn(budgets);
-        when(base.getCollection(V002_AjoutIndexBudgetsUtilisateurs.COLLECTION_UTILISATEURS)).thenReturn(utilisateurs);
+        when(base.getCollection(V002AjoutIndexBudgetsUtilisateurs.COLLECTION_BUDGETS)).thenReturn(budgets);
+        when(base.getCollection(V002AjoutIndexBudgetsUtilisateurs.COLLECTION_UTILISATEURS)).thenReturn(utilisateurs);
         when(budgets.createIndex(any(Bson.class), any(IndexOptions.class))).thenReturn(Uni.createFrom().item("idx"));
         when(utilisateurs.createIndex(any(Bson.class), any(IndexOptions.class))).thenReturn(Uni.createFrom().item("idx"));
-        migration = new V002_AjoutIndexBudgetsUtilisateurs(client, "ma-base");
+        migration = new V002AjoutIndexBudgetsUtilisateurs(client, "ma-base");
     }
 
     /** Index {@code _id_} présent sur toute collection Mongo */
@@ -85,7 +85,7 @@ class TestV002AjoutIndexBudgetsUtilisateurs {
     @Test
     void testVersionEtDescription() {
         assertEquals("V002", migration.version());
-        assertTrue(migration.description().contains("budgets") && migration.description().contains("utilisateurs"));
+        assertEquals("Index budgets {idCompteBancaire, annee, mois} et utilisateurs {login} (non unique)", migration.description());
     }
 
     // ====== création ======
@@ -225,18 +225,18 @@ class TestV002AjoutIndexBudgetsUtilisateurs {
     void testMemeCle_documentCleAbsentOuNonDocument_false() {
         Map<String, Integer> attendue = new LinkedHashMap<>();
         attendue.put("login", 1);
-        assertFalse(V002_AjoutIndexBudgetsUtilisateurs.memeCle(new Document("name", "x"), attendue));
-        assertFalse(V002_AjoutIndexBudgetsUtilisateurs.memeCle(new Document("key", "pas un document"), attendue));
-        assertFalse(V002_AjoutIndexBudgetsUtilisateurs.memeCle(new Document("key", new Document("login", "text")), attendue),
+        assertFalse(V002AjoutIndexBudgetsUtilisateurs.memeCle(new Document("name", "x"), attendue));
+        assertFalse(V002AjoutIndexBudgetsUtilisateurs.memeCle(new Document("key", "pas un document"), attendue));
+        assertFalse(V002AjoutIndexBudgetsUtilisateurs.memeCle(new Document("key", new Document("login", "text")), attendue),
                 "Un index texte/hashé n'est pas un index croissant");
     }
 
     @Test
     void testEstTimeoutLecture() {
         MongoSocketReadTimeoutException timeout = new MongoSocketReadTimeoutException("t", new ServerAddress(), new RuntimeException());
-        assertTrue(V002_AjoutIndexBudgetsUtilisateurs.estTimeoutLecture(timeout));
-        assertTrue(V002_AjoutIndexBudgetsUtilisateurs.estTimeoutLecture(new RuntimeException(new RuntimeException(timeout))));
-        assertFalse(V002_AjoutIndexBudgetsUtilisateurs.estTimeoutLecture(new RuntimeException("autre")));
-        assertFalse(V002_AjoutIndexBudgetsUtilisateurs.estTimeoutLecture(new IllegalStateException()));
+        assertTrue(V002AjoutIndexBudgetsUtilisateurs.estTimeoutLecture(timeout));
+        assertTrue(V002AjoutIndexBudgetsUtilisateurs.estTimeoutLecture(new RuntimeException(new RuntimeException(timeout))));
+        assertFalse(V002AjoutIndexBudgetsUtilisateurs.estTimeoutLecture(new RuntimeException("autre")));
+        assertFalse(V002AjoutIndexBudgetsUtilisateurs.estTimeoutLecture(new IllegalStateException()));
     }
 }

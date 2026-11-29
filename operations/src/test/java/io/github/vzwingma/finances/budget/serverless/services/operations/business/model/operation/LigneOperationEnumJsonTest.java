@@ -79,8 +79,10 @@ class LigneOperationEnumJsonTest {
 
     @Test
     void sansCustomizer_leMemePayloadEchoueSurRealisee() {
+        JsonMapper mapper = legacyBuilder().build();
+
         InvalidFormatException erreur = assertThrows(InvalidFormatException.class,
-                () -> legacyBuilder().build().readValue(PAYLOAD, LigneOperation.class),
+                () -> mapper.readValue(PAYLOAD, LigneOperation.class),
                 "Le témoin sans customizer doit reproduire la régression HTTP");
 
         assertEquals(OperationEtatEnum.class, erreur.getTargetType());

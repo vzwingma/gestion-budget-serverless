@@ -9,12 +9,11 @@ import io.github.vzwingma.finances.budget.services.communs.utils.data.BudgetDate
 import io.smallrye.mutiny.Uni;
 import io.quarkus.mongodb.panache.reactive.ReactivePanacheMongoRepository;
 import jakarta.enterprise.context.ApplicationScoped;
+import org.bson.BsonDateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.time.Instant;
 import java.time.LocalDateTime;
-import java.util.Date;
 
 /**
  * Service Provider  données en MongoDB fournissant les infos des utilisateurs et comptes
@@ -51,8 +50,9 @@ public class UtilisateurDatabaseAdaptor implements IUtilisateursRepository, Reac
      * <p>
      * <b>Encodage de la date</b> : identique à {@code UtilisateurPanacheCodec#encode} (ancien chemin {@code update(entity)}) et
      * symétrique de son {@code decode}, qui relit la date via {@link BudgetDateTimeUtils#getLocalDateTimeFromMillisecond}
-     * (fuseau Europe/Paris). Conserver cette conversion garantit l'aller-retour (la valeur relue est égale à celle écrite)
-     * et la cohérence avec les documents déjà en base ; un encodage {@code ZoneOffset.UTC} décalerait de +1/+2 h la valeur
+     * (fuseau Europe/Paris). Conserver cette conversion garantit la cohérence avec les documents déjà en base ;
+     * BSON conserve les millisecondes et les heures inexistantes du changement d'heure sont normalisées par la zone.
+     * Un encodage {@code ZoneOffset.UTC} décalerait de +1/+2 h la valeur
      * relue par le codec. La date reçue est l'heure de l'horloge applicative UTC (ADR-004) : le décalage de l'instant
      * stocké par rapport à l'instant réel est un comportement hérité du codec, inchangé ici.
      *
@@ -63,7 +63,7 @@ public class UtilisateurDatabaseAdaptor implements IUtilisateursRepository, Reac
     @Override
     public Uni<Void> majDernierAcces(String login, LocalDateTime date) {
         LOGGER.info("Mise à jour de la date de dernier accès de l'utilisateur [{}]", login);
-        Date dateMongo = Date.from(Instant.ofEpochMilli(BudgetDateTimeUtils.getMillisecondsFromLocalDateTime(date)));
+        BsonDateTime dateMongo = new BsonDateTime(BudgetDateTimeUtils.getMillisecondsFromLocalDateTime(date));
         return mongoCollection()
                 .updateOne(Filters.eq("login", login), Updates.set("dernierAcces", dateMongo))
                 .invoke(result -> {
