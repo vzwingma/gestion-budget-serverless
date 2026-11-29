@@ -87,7 +87,7 @@ public class TraductionErreursServiceDistantInterceptor {
                     return new Cible(liaison.client(), liaison.method());
                 }
             }
-        } catch (RuntimeException | Error e) {
+        } catch (RuntimeException e) {
             rethrowSiFatale(e);
             LOG.debug("[REST-METRIC] liaison d'intercepteur illisible : libellé par défaut", e);
         }
@@ -117,7 +117,7 @@ public class TraductionErreursServiceDistantInterceptor {
                     LOG.debug("[CACHE] miss cache={} : appel du service distant {}", cache.cacheName(), cible.client());
                 }
             }
-        } catch (RuntimeException | Error e) {
+        } catch (RuntimeException e) {
             rethrowSiFatale(e);
         }
     }
