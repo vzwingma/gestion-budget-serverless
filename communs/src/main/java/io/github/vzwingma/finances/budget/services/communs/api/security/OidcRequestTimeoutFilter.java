@@ -41,7 +41,7 @@ public class OidcRequestTimeoutFilter implements OidcRequestFilter {
     public Uni<Void> filter(OidcRequestFilterContext context) {
         return Uni.createFrom().item(() -> {
             context.request().timeout(timeoutMs);
-            return (Void) null;
+            return null;
         });
     }
 }

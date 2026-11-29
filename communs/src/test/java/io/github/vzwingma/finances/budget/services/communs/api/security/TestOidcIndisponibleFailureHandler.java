@@ -182,10 +182,12 @@ class TestOidcIndisponibleFailureHandler {
 
             @Override
             public void flush() {
+                // La capture en mémoire ne nécessite pas de vidage.
             }
 
             @Override
             public void close() {
+                // Aucun périphérique à fermer pour cette capture.
             }
         };
         Logger logger = Logger.getLogger(OidcIndisponibleFailureHandler.class.getName());
