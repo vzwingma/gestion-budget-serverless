@@ -138,6 +138,11 @@ mvn clean package -Pnative -Dquarkus.native.container-build=true
 
 ## Tests
 
+Voir le [contrat API des enums](docs/ARCHITECTURE.md#contrat-api-des-enums) :
+noms symboliques en JSON, signes legacy acceptés uniquement en entrée.
+Déploiement coordonné recommandé **serveur puis IHM**.
+Les tests de régression du contrat sont dans `LigneOperationEnumJsonTest`.
+
 La CI JVM utilise explicitement le profil `ci-sans-mongo` :
 
 ```bash
