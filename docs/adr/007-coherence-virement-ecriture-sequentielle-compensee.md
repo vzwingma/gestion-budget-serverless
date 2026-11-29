@@ -82,6 +82,10 @@ Règles :
 - **Compte destination inconnu** — décision 👤 du 2026-10-29 (Gate #2, Phase 1, plan 004) : un 404 du client REST est traduit en `DataNotFoundException` (404).
 
 - **R2 bis — écriture concurrente sur M-1 lors de la clôture** — décision 👤 du 2026-10-29 (Gate #2, 6e passage, plan 004) : la clôture de M-1 relit le document juste avant de le clore, puis l'enregistre en entier (sans champ de version). Une écriture concurrente sur M-1 entre la relecture et l'enregistrement reste possible et serait écrasée. Fenêtre réduite, risque accepté. Correction prévue par un verrou optimiste en Phase 4 / T4.2.
+- **Mise à jour Phases 3+4 (plan 004, [ADR-011](./011-integrite-ecritures-budgets-verrou-optimiste.md), PR #244)** :
+  - **R2 bis fermé** : l'enregistrement de M-1 est désormais conditionné à la `version` lue (`replaceOne`) ; une écriture concurrente fait échouer l'écriture (409 « modification concurrente » après 2 relances du cas d'usage), elle n'est plus écrasée.
+  - **R2 détecté, non corrigé** : la compensation (`compenseOperation`) reste calculée sur l'instantané mémoire et incrémente `version` par `$inc` sans condition (elle doit aboutir). Une écriture concurrente lue avant la compensation est donc détectée à son enregistrement, mais les totaux écrits par la compensation peuvent ne pas intégrer l'opération concurrente jusqu'au prochain recalcul.
+  - **Limite ajoutée** : si l'écriture cible du virement est en conflit de version **et** que la compensation de la source échoue, le virement n'est pas relancé (la source reste enregistrée, une relance la dupliquerait). L'appelant reçoit tout de même le 409 au message générique « veuillez réessayer », trompeur dans ce cas. Risque connu et accepté, reprise manuelle ; échec de compensation loggé en ERROR.
 
 ### Neutres
 - Documentation mise à jour au Gate #4 : `docs/ARCHITECTURE.md` (section « Codes HTTP et gestion des erreurs ») et wiki serverless (`Conception-globale.md`).

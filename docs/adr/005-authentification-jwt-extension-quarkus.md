@@ -113,11 +113,17 @@ Précisions :
 
 L'authentification proactive renvoyait 401 sur `/_info` avec un jeton invalide. L'[ADR-008](./008-endpoint-info-public-tenant-oidc-desactive.md) y remédie (tenant OIDC `info-public` désactivé + `InfoPublicTenantResolver`) : `/_info` répond 200 quel que soit le jeton. Les endpoints protégés et les GET catégories `@PermitAll` sont inchangés (401 avec un jeton invalide).
 
+### Suite : nettoyage post-bascule et indisponibilité OIDC (Phases 3+4, plan 004, PR #244)
+
+- **Code maison retiré** (suppression faite par le 👤, commit 9ec230f, 23 fichiers) : `JWTUtils`, `JwksKeyCache`, `IJwtSigningKey*`, `JwksAuthKey(s)`, `JwtValidationParams`, `JwsSigningKeysDatabaseAdaptor` et `JwtReflectionConfig` ×4, modèles JWT maison. Le contexte de sécurité est un contexte mince alimenté par `SecurityIdentity`. Le refresh JWKS via `/_info` et la configuration `jwt-signing-key-service` sont retirés.
+- **Collection `jwks_auth_signing_keys`** : plus aucun usage dans le code. Le drop reste à faire par le 👤, en QUA puis en PROD, **après** déploiement du code, avec `mongoexport` préalable.
+- **OIDC injoignable → 503** (ancienne limite « JWKS injoignable → 500 » levée) : `OidcIndisponibleFailureHandler` renvoie un 503 `text/plain` au corps générique ; jeton invalide, forgé, expiré ou non signé : 401 inchangé. Un délai total par requête OIDC est posé par `OidcRequestTimeoutFilter` (`budget.oidc.request-timeout=3S`), car `quarkus.oidc.connection-timeout` ne borne que la connexion TCP. Détail : [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md#-sécurité).
+
 ### Points ouverts
 
 - ~~`quarkus-oidc` vs `smallrye-jwt`~~ : tranché en Phase 0 (`quarkus-oidc`).
 - ~~401 sur `/_info` avec un jeton invalide~~ : traité par l'[ADR-008](./008-endpoint-info-public-tenant-oidc-desactive.md).
-- Sort de la collection Mongo `jwks_auth_signing_keys` : conservée, décision ultérieure (aucun `drop`).
+- Sort de la collection Mongo `jwks_auth_signing_keys` : plus utilisée ; drop à exécuter par le 👤 après déploiement (voir ci-dessus). Aucun `drop` par un agent.
 - Alignement des codes 401/403 avec le comportement attendu par l'IHM.
 
 ---

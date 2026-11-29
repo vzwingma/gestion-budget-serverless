@@ -396,6 +396,7 @@ Regroupe 2 items sans lien fonctionnel entre eux, statuts de blocage différents
 - **Couvrir :** vérifier périodiquement release notes Quarkus 3.x (ou lors de tout upgrade version future) si PR #55278 backporté ; si oui, retirer `enable-reflection-free-serializers=false` des 8 fichiers, relancer `mvn clean test` (5 modules) pour confirmer `testForUtilisateurUnkown` toujours vert sans le workaround
 - **Acceptation :** workaround retiré, suite de tests complète verte, aucune régression
 - **Dépendance :** backport upstream Quarkus (bloquant, externe, sans date connue — revalider à chaque upgrade Quarkus futur, y compris Phase 5)
+- **✅ Clôturée (2026-11-29, plan 004 Phase 3, [ADR-010](../../docs/adr/010-observabilite-par-logs-retrait-opentelemetry.md)) :** bug corrigé en Quarkus 3.37.2, valeur par défaut `false` depuis 3.39. Décision : `enable-reflection-free-serializers=false` conservé **explicitement** (une seule fois, dans `communs/.../microprofile-config.properties`), pour ne pas dépendre d'un futur changement de défaut.
 
 #### T8.2 - Couverture réelle MigrationRepository ✅ complétée
 - **Agent :** DEVon (infra test) puis QALvin (tests)

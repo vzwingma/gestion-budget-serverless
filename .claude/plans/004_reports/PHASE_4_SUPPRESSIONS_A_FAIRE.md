@@ -1,5 +1,7 @@
 # Plan 004 — Phase 4 : suppressions à faire (par le 👤) — point d'arrêt n° 1 (T4.0-c)
 
+> **Statut (2026-11-29, DOCly)** : **section A réalisée** : 23 fichiers supprimés et commités par le 👤 (9ec230f, 2026-11-28), grep de contrôle (section B) vide. **Section C (drop de `jwks_auth_signing_keys`) NON réalisée** : à exécuter par le 👤 en QUA puis en PROD, après déploiement du code, avec `mongoexport` préalable.
+
 > Inventaire **vérifié sur disque** par 🔵 DEVon le 2026-11-28, après T4.0-a (retouches des modules) et T4.0-b/e (contexte
 > de sécurité mince J1, JWKS injoignable → 503). Remplace l'inventaire de MAINa du 2026-10-25 (périmé).
 > **Aucun agent ne supprime rien** (règle absolue). Le 👤 supprime les fichiers ci-dessous et exécute lui-même les drops Mongo.

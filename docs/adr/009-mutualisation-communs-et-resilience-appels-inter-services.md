@@ -46,7 +46,7 @@ Restent dans chaque module :
 - `RootAPIResource` : chemin lié à `tenant-paths` ([ADR-008](./008-endpoint-info-public-tenant-oidc-desactive.md)) ;
 - `OpenAPIConfig` : titre propre à chaque service, version alignée sur celle de l'application.
 
-Le code JWT maison mort (`JwtReflectionConfig`, `JwsSigningKeysDatabaseAdaptor`) relève de la tâche T4.0 du plan 004.
+Le code JWT maison mort (`JwtReflectionConfig`, `JwsSigningKeysDatabaseAdaptor`) relevait de la tâche T4.0 du plan 004 : **supprimé en Phase 4** (suppressions par le 👤, commit 9ec230f). Complément Phase 3 : OpenTelemetry est retiré et la corrélation des logs passe par `X-Amzn-Trace-Id` ([ADR-010](./010-observabilite-par-logs-retrait-opentelemetry.md)) ; les lignes `[HTTP-METRIC]` / `[REST-METRIC]` de ce plan deviennent la source unique d'observabilité.
 
 ### 2. Configuration (B1 + B2)
 

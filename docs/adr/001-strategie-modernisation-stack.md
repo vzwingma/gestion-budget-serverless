@@ -56,6 +56,8 @@ Une décision cadre était nécessaire pour séquencer ces 4 axes de manière ma
 
 Le développeur a choisi de reporter cet axe à une initiative future, distincte de ce plan. Backend pré-choisi si l'axe est repris : AWS X-Ray, cohérent avec la stack AWS existante.
 
+> **Mise à jour (plan 004, Phase 3, [ADR-010](./010-observabilite-par-logs-retrait-opentelemetry.md), 2026-11-28)** : l'axe a été repris et tranché autrement. `quarkus-opentelemetry` est retiré, X-Ray n'est pas retenu ; les logs CloudWatch sont la source unique d'observabilité, avec une corrélation inter-Lambdas par `X-Amzn-Trace-Id` (MDC `awsTraceId`).
+
 ---
 
 ## Conséquences

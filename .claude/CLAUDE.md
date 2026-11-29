@@ -198,7 +198,8 @@ Partagé tous microservices :
 - `api/security/AbstractAPISecurityFilter` + `JwtSecurityFilter` – identité validée par `quarkus-oidc` (provider concret mutualisé)
 - `api/APIExceptionsHandler`, `spi/SPIExceptionsHandler`, `api/APITraceFilters` – providers concrets mutualisés (exceptions → HTTP, trace + `[HTTP-METRIC]`)
 - `META-INF/microprofile-config.properties` – configuration commune aux 4 services
-- `utils/security/JWTUtils`, `SecurityUtils` – parsing JWT, sanitation entrées
+- `api/security/OidcIndisponibleFailureHandler`, `OidcRequestTimeoutFilter` – OIDC injoignable ou lent → 503 générique (`budget.oidc.request-timeout`)
+- `utils/security/SecurityUtils` – sanitation entrées (le code JWT maison a été supprimé, authentification par `quarkus-oidc`)
 - `utils/exceptions/` – exceptions typées (`DataNotFoundException`, `UserNotAuthorizedException`, etc.)
 - `data/trace/BusinessTraceContext` – contexte traçage style MDC réinitialisé après chaque réponse
 - `aws-deploy/` – templates AWS SAM + config API Gateway
