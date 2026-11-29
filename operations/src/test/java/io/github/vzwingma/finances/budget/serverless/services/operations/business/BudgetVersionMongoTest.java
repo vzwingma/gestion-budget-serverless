@@ -52,7 +52,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -295,12 +294,10 @@ class BudgetVersionMongoTest {
         final Map<String, AtomicInteger> appels = new ConcurrentHashMap<>();
         private final AtomicInteger lecturesBarrage = new AtomicInteger();
         private final CompletableFuture<Void> barrageLeve = new CompletableFuture<Void>().orTimeout(20, TimeUnit.SECONDS);
-        private final int lecturesAChevaucher;
         final IOperationsRepository depot;
 
         @SuppressWarnings("unchecked")
         DepotInstrumente(OperationDatabaseAdaptor reel, int lecturesAChevaucher) {
-            this.lecturesAChevaucher = lecturesAChevaucher;
             this.depot = (IOperationsRepository) Proxy.newProxyInstance(IOperationsRepository.class.getClassLoader(), new Class<?>[]{IOperationsRepository.class},
                     (proxy, methode, args) -> {
                         appels.computeIfAbsent(methode.getName(), k -> new AtomicInteger()).incrementAndGet();

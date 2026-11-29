@@ -22,7 +22,6 @@ import tools.jackson.databind.ObjectMapper;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Month;
-import java.util.HashMap;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -123,6 +122,30 @@ class BudgetsResourceTest {
                 .then()
                 .statusCode(200)
                 .body(Matchers.containsString("false"));
+    }
+
+    @Test
+    void testIsActifParametreAbsent_estRefuse() {
+        String url = OperationsAPIEnum.BUDGET_BASE
+                + OperationsAPIEnum.BUDGET_ETAT.replace(OperationsAPIEnum.PARAM_ID_BUDGET, "1");
+
+        given()
+                .header(HttpHeaders.AUTHORIZATION, getTestJWTAuthHeader())
+                .header(AbstractAPISecurityFilter.HTTP_HEADER_API_KEY, "123")
+                .when().get(url)
+                .then().statusCode(400);
+    }
+
+    @Test
+    void testIsActifParametreFalse_estRefuse() {
+        String url = OperationsAPIEnum.BUDGET_BASE
+                + OperationsAPIEnum.BUDGET_ETAT.replace(OperationsAPIEnum.PARAM_ID_BUDGET, "1") + "?actif=false";
+
+        given()
+                .header(HttpHeaders.AUTHORIZATION, getTestJWTAuthHeader())
+                .header(AbstractAPISecurityFilter.HTTP_HEADER_API_KEY, "123")
+                .when().get(url)
+                .then().statusCode(400);
     }
 
     @Test

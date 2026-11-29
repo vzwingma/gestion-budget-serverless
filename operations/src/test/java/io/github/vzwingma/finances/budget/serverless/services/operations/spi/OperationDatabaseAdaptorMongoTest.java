@@ -21,7 +21,6 @@ import io.quarkus.test.junit.QuarkusTestProfile;
 import io.quarkus.test.junit.TestProfile;
 import io.smallrye.mutiny.Uni;
 import jakarta.inject.Inject;
-import org.bson.Document;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -437,10 +436,6 @@ class OperationDatabaseAdaptorMongoTest {
     }
 
     // ====== agrégation des libellés ======
-
-    private static String cle(Document id) {
-        return id.getString("libelle") + "|" + id.getString("categorieId") + "|" + id.getString("ssCategorieId");
-    }
 
     /** Répartit les opérations brutes sur trois budgets du compte (une opération sur trois par mois) */
     private void sauvegardeJeuDeDonnees(String idCompte, List<OperationBrute> brutes) {

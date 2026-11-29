@@ -6,6 +6,7 @@ import io.github.vzwingma.finances.budget.services.communs.migrations.MigrationR
 import io.quarkus.mongodb.reactive.ReactiveMongoClient;
 import io.quarkus.mongodb.reactive.ReactiveMongoCollection;
 import io.quarkus.test.junit.QuarkusTest;
+import io.smallrye.mutiny.Multi;
 import jakarta.inject.Inject;
 import org.bson.Document;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
@@ -13,6 +14,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -119,14 +121,12 @@ class TestV003InitVersionBudgetsMongo {
     }
 
     @Test
-    void runnerAdr006_appliqueV001V002V003_dansLOrdre() throws InterruptedException {
+    void runnerAdr006_appliqueV001V002V003_dansLOrdre() {
         // Le runner s'exécute de façon asynchrone au démarrage : attente (bornée) de la finalisation de V003
-        long limite = System.nanoTime() + 20_000_000_000L;
-        List<String> versions = migrationRepository.listerVersionsAppliquees().await().indefinitely();
-        while (!versions.contains("V003") && System.nanoTime() < limite) {
-            Thread.sleep(200);
-            versions = migrationRepository.listerVersionsAppliquees().await().indefinitely();
-        }
+        List<String> versions = Multi.createFrom().ticks().every(Duration.ofMillis(200))
+                .onItem().transformToUniAndConcatenate(tick -> migrationRepository.listerVersionsAppliquees())
+                .filter(appliquees -> appliquees.contains("V003"))
+                .collect().first().await().atMost(Duration.ofSeconds(20));
         assertTrue(versions.containsAll(List.of("V001", "V002", "V003")), "versions appliquées : " + versions);
 
         MigrationRecord v1 = migrationRepository.findById("V001").await().indefinitely();

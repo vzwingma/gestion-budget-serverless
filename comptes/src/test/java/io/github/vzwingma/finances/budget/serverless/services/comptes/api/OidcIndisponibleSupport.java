@@ -78,8 +78,8 @@ final class OidcIndisponibleSupport {
         }
 
         @Override
-        public void publish(LogRecord record) {
-            if (record instanceof ExtLogRecord ext) {
+        public void publish(LogRecord logRecord) {
+            if (logRecord instanceof ExtLogRecord ext) {
                 // CopyOnWriteArrayList accepte null : l'absence de MDC est une valeur significative
                 mdcDesTraces.add(ext.getMdc(AbstractAPIInterceptors.MDC_AWS_TRACE_ID));
             }

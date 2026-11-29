@@ -936,7 +936,7 @@ public class BudgetService implements IBudgetAppProvider {
                             return compenserVirementSource(budgetSourceSauvegarde, idOperation, operationOriginale, rangOriginal, idCompteSource, compteDestination.getId())
                                     // Conflit sur la cible avec compensation échouée : l'écriture source reste enregistrée, relancer le virement la dupliquerait
                                     .chain(compensee -> Uni.createFrom().<BudgetMensuel>failure(
-                                            !compensee && erreur instanceof ModificationConcurrenteException ? new ConflitNonRelancable() : erreur));
+                                            !Objects.requireNonNull(compensee).booleanValue() && erreur instanceof ModificationConcurrenteException ? new ConflitNonRelancable() : erreur));
                         }));
     }
 

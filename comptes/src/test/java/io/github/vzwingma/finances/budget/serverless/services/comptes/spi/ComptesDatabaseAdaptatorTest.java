@@ -17,7 +17,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
@@ -77,14 +76,14 @@ class ComptesDatabaseAdaptatorTest {
     void chargeCompteParId_nominal() {
         ReactivePanacheQuery<CompteBancaire> query = mock(ReactivePanacheQuery.class);
         when(query.singleResult()).thenReturn(Uni.createFrom().item(compte("C1", true)));
-        doReturn(query).when(adaptor).find(eq("_id"), eq("C1"));
+        doReturn(query).when(adaptor).find("_id", "C1");
 
         assertEquals("C1", adaptor.chargeCompteParId("C1", "user").await().indefinitely().getId());
     }
 
     @Test
     void chargeCompteParId_erreurDeConnexion_dataNotFound() {
-        doThrow(new IllegalStateException("base indisponible")).when(adaptor).find(eq("_id"), eq("C1"));
+        doThrow(new IllegalStateException("base indisponible")).when(adaptor).find("_id", "C1");
 
         Throwable erreur = assertThrows(Throwable.class, () -> adaptor.chargeCompteParId("C1", "user").await().indefinitely());
 
@@ -96,7 +95,7 @@ class ComptesDatabaseAdaptatorTest {
     void isCompteActif_comptePresent_actif() {
         ReactivePanacheQuery<CompteBancaire> query = mock(ReactivePanacheQuery.class);
         when(query.singleResultOptional()).thenReturn(Uni.createFrom().item(Optional.of(compte("C1", true))));
-        doReturn(query).when(adaptor).find(eq("id = ?1 and actif = ?2"), eq("C1"), eq(true));
+        doReturn(query).when(adaptor).find("id = ?1 and actif = ?2", "C1", true);
 
         assertTrue(adaptor.isCompteActif("C1").await().indefinitely());
     }
@@ -106,14 +105,14 @@ class ComptesDatabaseAdaptatorTest {
     void isCompteActif_compteAbsent_inactif() {
         ReactivePanacheQuery<CompteBancaire> query = mock(ReactivePanacheQuery.class);
         when(query.singleResultOptional()).thenReturn(Uni.createFrom().item(Optional.empty()));
-        doReturn(query).when(adaptor).find(eq("id = ?1 and actif = ?2"), eq("C9"), eq(true));
+        doReturn(query).when(adaptor).find("id = ?1 and actif = ?2", "C9", true);
 
         assertFalse(adaptor.isCompteActif("C9").await().indefinitely());
     }
 
     @Test
     void isCompteActif_erreurDeConnexion_dataNotFound() {
-        doThrow(new IllegalStateException("base indisponible")).when(adaptor).find(eq("id = ?1 and actif = ?2"), eq("C1"), eq(true));
+        doThrow(new IllegalStateException("base indisponible")).when(adaptor).find("id = ?1 and actif = ?2", "C1", true);
 
         Throwable erreur = assertThrows(Throwable.class, () -> adaptor.isCompteActif("C1").await().indefinitely());
 

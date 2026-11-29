@@ -95,6 +95,10 @@ class TestBusinessExceptions {
         assertEquals(ModificationConcurrenteException.MESSAGE, ex.getLibelle());
         // distinct du doublon d'identifiant d'opération, sans identifiant ni version
         assertNotEquals(new ConflictException("doublon").getLibelle(), ex.getLibelle());
-        assertFalse(ex.getLibelle().matches(".*[0-9].*"), "le message ne doit exposer ni identifiant ni numéro de version : " + ex.getLibelle());
+        String libelle = ex.getLibelle();
+        // Équivalent à matches(".*[0-9].*") : un chiffre ASCII et aucun séparateur de ligne reconnu par '.'.
+        boolean chiffre = libelle.codePoints().anyMatch(c -> c >= '0' && c <= '9');
+        boolean separateur = libelle.codePoints().anyMatch(c -> c == '\n' || c == '\r' || c == 0x85 || c == 0x2028 || c == 0x2029);
+        assertFalse(chiffre && !separateur, "le message ne doit exposer ni identifiant ni numéro de version : " + libelle);
     }
 }

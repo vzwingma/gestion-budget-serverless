@@ -6,20 +6,27 @@ import io.vertx.core.http.HttpServerResponse;
 import io.vertx.ext.web.Route;
 import io.vertx.ext.web.Router;
 import io.vertx.ext.web.RoutingContext;
+import org.jboss.logmanager.ExtLogRecord;
 import org.junit.jupiter.api.Test;
 import org.mockito.Answers;
 
 import java.net.ConnectException;
 import java.net.SocketTimeoutException;
 import java.net.UnknownHostException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.TimeoutException;
+import java.util.logging.Handler;
+import java.util.logging.Level;
+import java.util.logging.LogRecord;
+import java.util.logging.Logger;
+import java.util.logging.SimpleFormatter;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -159,8 +166,44 @@ class TestOidcIndisponibleFailureHandler {
         verify(ctx.response()).setStatusCode(503);
         verify(ctx.response()).end("Service d'authentification momentanément indisponible");
         // aucun message d'exception, aucune URL dans le corps
-        verify(ctx.response(), never()).end(eq("discovery http://secret.interne:8080 corps={\"error\":\"x\"}"));
+        verify(ctx.response(), never()).end("discovery http://secret.interne:8080 corps={\"error\":\"x\"}");
         verify(ctx, never()).next();
+    }
+
+    @Test
+    void traite_oidcIndisponible_logClassesSansMessagesDesCauses() {
+        List<String> messages = new ArrayList<>();
+        Handler capture = new Handler() {
+            @Override
+            public void publish(LogRecord logRecord) {
+                messages.add(logRecord instanceof ExtLogRecord ext
+                        ? ext.getFormattedMessage() : new SimpleFormatter().formatMessage(logRecord));
+            }
+
+            @Override
+            public void flush() {
+            }
+
+            @Override
+            public void close() {
+            }
+        };
+        Logger logger = Logger.getLogger(OidcIndisponibleFailureHandler.class.getName());
+        Level niveauInitial = logger.getLevel();
+        logger.setLevel(Level.ALL);
+        logger.addHandler(capture);
+        try {
+            Throwable echec = new IllegalStateException("secret-cause", new OIDCException("secret-discovery"));
+            OidcIndisponibleFailureHandler.traite(contexte(echec, false, false));
+        } finally {
+            logger.removeHandler(capture);
+            logger.setLevel(niveauInitial);
+        }
+
+        assertTrue(messages.stream().anyMatch(message -> message.contains(OIDCException.class.getName())
+                && message.contains(IllegalStateException.class.getName())), "les classes des causes doivent être journalisées");
+        assertTrue(messages.stream().noneMatch(message -> message.contains("secret-discovery") || message.contains("secret-cause")),
+                "les messages techniques ne doivent pas apparaître dans les logs");
     }
 
     @Test

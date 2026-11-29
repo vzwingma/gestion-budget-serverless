@@ -48,7 +48,9 @@ public class OidcIndisponibleFailureHandler {
     static void traite(RoutingContext ctx) {
         Throwable echec = ctx.failure();
         if (isOidcIndisponible(echec) && !ctx.response().ended() && !ctx.response().headWritten()) {
-            LOG.warn("Fournisseur OIDC indisponible (discovery ou JWKS) : réponse 503 [{}]", classes(echec));
+            if (LOG.isWarnEnabled()) {
+                LOG.warn("Fournisseur OIDC indisponible (discovery ou JWKS) : réponse 503 [{}]", classes(echec));
+            }
             ctx.response()
                     .setStatusCode(503)
                     .putHeader("Content-Type", "text/plain;charset=UTF-8")

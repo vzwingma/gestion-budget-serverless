@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * AP004 T4.2-P (T4.3, ADR-010 / P2) : les ports de {@code business/ports} du module {@code communs} sont purs. Aucun n'importe ni ne

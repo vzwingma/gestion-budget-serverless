@@ -144,7 +144,7 @@ class BudgetServiceVersionTest {
 
         budgetService.addOrUpdateOperationInBudget(idBudgetC1(), operation("op-neuve"), "user").await().indefinitely();
 
-        assertEquals(BudgetService.MAX_RELANCES_CONFLIT, 2);
+        assertEquals(2, BudgetService.MAX_RELANCES_CONFLIT);
         verify(repository, times(3)).chargeBudgetMensuel(idBudgetC1());
         verify(repository, times(3)).sauvegardeBudgetMensuel(any(BudgetMensuel.class));
     }
@@ -393,7 +393,7 @@ class BudgetServiceVersionTest {
     @Test
     void get_nouveauBudget_ecritureParInsertion() {
         when(repository.chargeBudgetMensuel(any(CompteBancaire.class), eq(Month.JANUARY), eq(2022))).thenReturn(Uni.createFrom().failure(new BudgetNotFoundException("absent")));
-        when(repository.chargeDernierBudgetAvant(eq("C1"), eq(Month.DECEMBER), eq(2021))).thenReturn(Uni.createFrom().item(precedentSansOperations()));
+        when(repository.chargeDernierBudgetAvant("C1", Month.DECEMBER, 2021)).thenReturn(Uni.createFrom().item(precedentSansOperations()));
         when(repository.sauvegardeBudgetMensuel(any(BudgetMensuel.class))).thenAnswer(inv -> Uni.createFrom().item(inv.<BudgetMensuel>getArgument(0)));
 
         BudgetMensuel resultat = budgetService.getBudgetMensuel("C1", Month.JANUARY, 2022).await().indefinitely();
@@ -449,7 +449,7 @@ class BudgetServiceVersionTest {
     @Test
     void get_creationConcurrente_insertDejaPresent_budgetRelu_serviSansErreur() {
         when(repository.chargeBudgetMensuel(any(CompteBancaire.class), eq(Month.JANUARY), eq(2022))).thenReturn(Uni.createFrom().failure(new BudgetNotFoundException("absent")));
-        when(repository.chargeDernierBudgetAvant(eq("C1"), eq(Month.DECEMBER), eq(2021))).thenReturn(Uni.createFrom().item(precedentSansOperations()));
+        when(repository.chargeDernierBudgetAvant("C1", Month.DECEMBER, 2021)).thenReturn(Uni.createFrom().item(precedentSansOperations()));
         BudgetMensuel cree = MockDataBudgets.getBudgetActifCompteC1et1operationPrevue();
         when(repository.sauvegardeBudgetMensuel(any(BudgetMensuel.class))).thenReturn(Uni.createFrom().failure(new ModificationConcurrenteException()));
         when(repository.chargeBudgetMensuel(idBudgetC1())).thenReturn(Uni.createFrom().item(cree));

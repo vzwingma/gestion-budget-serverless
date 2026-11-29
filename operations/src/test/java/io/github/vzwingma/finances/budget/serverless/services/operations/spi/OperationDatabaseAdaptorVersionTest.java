@@ -348,7 +348,7 @@ class OperationDatabaseAdaptorVersionTest {
             restantes.add(Uni.createFrom().item(b));
         }
         when(query.firstResult()).thenReturn(Uni.createFrom().item(premiere), restantes.toArray(new Uni[0]));
-        doReturn(query).when(adaptor).find(eq("_id=?1"), eq(idBudget));
+        doReturn(query).when(adaptor).find("_id=?1", idBudget);
     }
 
     private static List<LibelleAvantApres> xVersXx() {
@@ -440,7 +440,7 @@ class OperationDatabaseAdaptorVersionTest {
         @SuppressWarnings("unchecked")
         ReactivePanacheQuery<BudgetMensuel> vide = mock(ReactivePanacheQuery.class);
         when(vide.firstResult()).thenReturn(Uni.createFrom().nullItem());
-        doReturn(vide).when(adaptor).find(eq("_id=?1"), eq(lu.getId()));
+        doReturn(vide).when(adaptor).find("_id=?1", lu.getId());
         when(collection.replaceOne(any(Bson.class), any(BudgetMensuel.class))).thenReturn(Uni.createFrom().item(correspondances(0)));
 
         Throwable erreur = erreur(adaptor.overrideLibellesOperations("C1", xVersXx()).collect().asList());

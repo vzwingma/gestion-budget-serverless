@@ -3,7 +3,7 @@ package io.github.vzwingma.finances.budget.services.communs.api.security;
 import io.quarkus.arc.Unremovable;
 import io.quarkus.oidc.common.OidcEndpoint;
 import io.quarkus.oidc.common.OidcRequestFilter;
-import jakarta.inject.Singleton;
+import jakarta.enterprise.context.ApplicationScoped;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 import java.time.Duration;
@@ -22,7 +22,7 @@ import java.time.Duration;
  * {@code @Unremovable} : le bean n'est injecté nulle part ({@code quarkus-oidc} le retrouve par {@code Arc.container().listAll}), ArC le supprimerait sinon.
  * Aucune réflexion (bean CDI découvert à la construction), aucun log, aucun accès au corps de la requête ou de la réponse.
  */
-@Singleton
+@ApplicationScoped
 @Unremovable
 @OidcEndpoint(OidcEndpoint.Type.ALL)
 public class OidcRequestTimeoutFilter implements OidcRequestFilter {
