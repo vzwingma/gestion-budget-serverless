@@ -7,6 +7,8 @@ import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -21,7 +23,7 @@ import static org.mockito.Mockito.when;
  */
 class HttpMetricsRecorderTest {
 
-    private static final Pattern LINE = Pattern.compile("^\\[HTTP-METRIC] op=\\S+ status=\\d{3} durationMs=-?\\d+ cold=(true|false)$");
+    private static final Pattern LINE = Pattern.compile("^\\[HTTP-METRIC] op=\\S+ status=\\d{3} durationMs=(-?\\d+) cold=(true|false)$");
 
     /** Ressource factice dont le nom de classe et de méthode apparaissent dans {@code op} */
     public static class FakeResource {
@@ -35,7 +37,7 @@ class HttpMetricsRecorderTest {
     private SimpleResourceInfo info;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         recorder = new HttpMetricsRecorder();
         Map<String, Object> properties = new HashMap<>();
         request = mock(ContainerRequestContext.class);
@@ -68,11 +70,13 @@ class HttpMetricsRecorderTest {
     }
 
     @Test
-    void record_dureePositive() throws Exception {
-        recorder.start(request);
-        Thread.sleep(15);
+    void record_dureePositive() {
+        when(request.getProperty(HttpMetricsRecorder.START_PROPERTY)).thenReturn(
+                new HttpMetricsRecorder.Start(System.nanoTime() - TimeUnit.MILLISECONDS.toNanos(15), true));
         String line = recorder.record(request, info, 200);
-        long duration = Long.parseLong(line.replaceAll(".*durationMs=(-?\\d+).*", "$1"));
+        Matcher matcher = LINE.matcher(line);
+        assertTrue(matcher.matches(), line);
+        long duration = Long.parseLong(matcher.group(1));
         assertTrue(duration >= 10, line);
     }
 

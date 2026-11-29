@@ -5,6 +5,7 @@ import io.github.vzwingma.finances.budget.serverless.services.utilisateurs.busin
 import io.github.vzwingma.finances.budget.serverless.services.utilisateurs.data.MockDataUtilisateur;
 import io.github.vzwingma.finances.budget.services.communs.utils.exceptions.DataNotFoundException;
 import io.smallrye.mutiny.Uni;
+import io.smallrye.mutiny.groups.UniAwait;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -54,7 +55,8 @@ class UtilisateursServiceDernierAccesTest {
     }
 
     private static Throwable erreur(Uni<?> uni) {
-        Throwable erreur = assertThrows(Throwable.class, () -> uni.await().indefinitely());
+        UniAwait<?> attente = uni.await();
+        Throwable erreur = assertThrows(Throwable.class, attente::indefinitely);
         return erreur instanceof CompletionException && erreur.getCause() != null ? erreur.getCause() : erreur;
     }
 
@@ -98,8 +100,8 @@ class UtilisateursServiceDernierAccesTest {
         final List<LogRecord> logs = new ArrayList<>();
         final Handler capture = new Handler() {
             @Override
-            public void publish(LogRecord record) {
-                logs.add(record);
+            public void publish(LogRecord logRecord) {
+                logs.add(logRecord);
             }
 
             @Override

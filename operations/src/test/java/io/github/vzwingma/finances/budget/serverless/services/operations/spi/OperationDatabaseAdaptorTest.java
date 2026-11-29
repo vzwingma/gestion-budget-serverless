@@ -36,6 +36,7 @@ import java.util.concurrent.CompletionException;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -213,7 +214,8 @@ class OperationDatabaseAdaptorTest {
 
         Uni<Void> compensation = adaptor.compenseOperation(budgetRecalcule(), ID_OPERATION, operationOriginale(), 1);
 
-        IllegalStateException erreur = assertThrows(IllegalStateException.class, () -> compensation.await().indefinitely());
+        var attente = compensation.await();
+        IllegalStateException erreur = assertThrows(IllegalStateException.class, attente::indefinitely);
         assertTrue(erreur.getMessage().contains(ID_OPERATION), erreur.getMessage());
         verify(collection, times(2)).updateOne(any(Bson.class), any(Bson.class), any(UpdateOptions.class));
     }
@@ -224,7 +226,8 @@ class OperationDatabaseAdaptorTest {
     void testCompense_idNull_refuseAvantToutEcriture() {
         Uni<Void> compensation = adaptor.compenseOperation(budgetRecalcule(), null, null, -1);
 
-        assertInstanceOf(IllegalArgumentException.class, assertThrows(RuntimeException.class, () -> compensation.await().indefinitely()));
+        var attente = compensation.await();
+        assertInstanceOf(IllegalArgumentException.class, assertThrows(RuntimeException.class, attente::indefinitely));
         verifyNoInteractions(collection);
     }
 
@@ -232,7 +235,8 @@ class OperationDatabaseAdaptorTest {
     void testCompense_idVide_refuseAvantToutEcriture() {
         Uni<Void> compensation = adaptor.compenseOperation(budgetRecalcule(), "  ", operationOriginale(), 0);
 
-        assertInstanceOf(IllegalArgumentException.class, assertThrows(RuntimeException.class, () -> compensation.await().indefinitely()));
+        var attente = compensation.await();
+        assertInstanceOf(IllegalArgumentException.class, assertThrows(RuntimeException.class, attente::indefinitely));
         verifyNoInteractions(collection);
     }
 
@@ -252,7 +256,8 @@ class OperationDatabaseAdaptorTest {
 
         Uni<Void> compensation = adaptor.compenseOperation(budgetRecalcule(), ID_OPERATION, null, -1);
 
-        assertSame(timeout, assertThrows(MongoTimeoutException.class, () -> compensation.await().indefinitely()));
+        var attente = compensation.await();
+        assertSame(timeout, assertThrows(MongoTimeoutException.class, attente::indefinitely));
     }
 
     // ====== tri _id ======
@@ -335,7 +340,7 @@ class OperationDatabaseAdaptorTest {
                 && "a_1_2026_01".compareTo(pourA[0].get("_id", Document.class).getString("$gte")) >= 0,
                 "Illustration : la borne d'_id seule ne suffit pas à isoler le compte 'a'");
         // ... c'est l'égalité sur idCompteBancaire qui l'exclut
-        assertFalse("a_1".equals(pourA[0].get("idCompteBancaire")));
+        assertNotEquals("a_1", pourA[0].get("idCompteBancaire"));
     }
 
     // ====== lecture par id : absence vs erreur technique (R5) ======
@@ -363,7 +368,8 @@ class OperationDatabaseAdaptorTest {
 
         Uni<BudgetMensuel> chargement = adaptor.chargeBudgetMensuel("C1_2026_03");
 
-        assertSame(timeout, assertThrows(MongoTimeoutException.class, () -> chargement.await().indefinitely()));
+        var attente = chargement.await();
+        assertSame(timeout, assertThrows(MongoTimeoutException.class, attente::indefinitely));
     }
 
     @Test
@@ -374,8 +380,8 @@ class OperationDatabaseAdaptorTest {
 
         MongoTimeoutException timeout = new MongoTimeoutException("timeout");
         stubFindParId(Uni.createFrom().failure(timeout));
-        assertSame(timeout, assertThrows(MongoTimeoutException.class,
-                () -> adaptor.chargeBudgetMensuel(compte, Month.MARCH, 2026).await().indefinitely()));
+        var attente = adaptor.chargeBudgetMensuel(compte, Month.MARCH, 2026).await();
+        assertSame(timeout, assertThrows(MongoTimeoutException.class, attente::indefinitely));
     }
 
     @Test
@@ -450,7 +456,8 @@ class OperationDatabaseAdaptorTest {
 
         Multi<ProjectionBudgetSoldes> soldes = adaptor.chargeSoldesBudgetMensuel("C1", null, 2026);
 
-        assertSame(timeout, assertThrows(MongoTimeoutException.class, () -> soldes.collect().asList().await().indefinitely()),
+        var attente = soldes.collect().asList().await();
+        assertSame(timeout, assertThrows(MongoTimeoutException.class, attente::indefinitely),
                 "L'erreur Mongo remonte telle quelle (503), jamais convertie en BudgetNotFoundException (404)");
     }
 
@@ -486,7 +493,8 @@ class OperationDatabaseAdaptorTest {
 
         Uni<Instant[]> intervalle = adaptor.chargeIntervalleBudgets("C1");
 
-        assertSame(timeout, assertThrows(MongoTimeoutException.class, () -> intervalle.await().indefinitely()),
+        var attente = intervalle.await();
+        assertSame(timeout, assertThrows(MongoTimeoutException.class, attente::indefinitely),
                 "L'erreur Mongo remonte telle quelle (503), jamais convertie en BudgetNotFoundException (404)");
     }
 }

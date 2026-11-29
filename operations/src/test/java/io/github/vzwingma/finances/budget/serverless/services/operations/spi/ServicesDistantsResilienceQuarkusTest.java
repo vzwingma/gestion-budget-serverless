@@ -95,8 +95,8 @@ class ServicesDistantsResilienceQuarkusTest {
         loggerInterceptor.setLevel(Level.ALL);
         handlerLog = new Handler() {
             @Override
-            public void publish(LogRecord record) {
-                metriques.add(record.getMessage());
+            public void publish(LogRecord logRecord) {
+                metriques.add(logRecord.getMessage());
             }
 
             @Override
@@ -281,7 +281,7 @@ class ServicesDistantsResilienceQuarkusTest {
                 } else {
                     exchange.sendResponseHeaders(code, -1);
                 }
-            } catch (InterruptedException | IOException e) {
+            } catch (InterruptedException | IOException _) {
                 Thread.currentThread().interrupt();
             } finally {
                 exchange.close();

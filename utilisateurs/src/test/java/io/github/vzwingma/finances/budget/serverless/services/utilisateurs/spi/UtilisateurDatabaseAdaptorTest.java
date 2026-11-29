@@ -9,6 +9,7 @@ import io.github.vzwingma.finances.budget.services.communs.utils.data.BudgetDate
 import io.quarkus.mongodb.panache.reactive.ReactivePanacheQuery;
 import io.quarkus.mongodb.reactive.ReactiveMongoCollection;
 import io.smallrye.mutiny.Uni;
+import io.smallrye.mutiny.groups.UniAwait;
 import org.bson.BsonDocument;
 import org.bson.conversions.Bson;
 import org.junit.jupiter.api.BeforeEach;
@@ -70,8 +71,8 @@ class UtilisateurDatabaseAdaptorTest {
         final List<LogRecord> logs = new ArrayList<>();
         final Handler capture = new Handler() {
             @Override
-            public void publish(LogRecord record) {
-                logs.add(record);
+            public void publish(LogRecord logRecord) {
+                logs.add(logRecord);
             }
 
             @Override
@@ -157,8 +158,9 @@ class UtilisateurDatabaseAdaptorTest {
         when(collection.updateOne(any(Bson.class), any(Bson.class))).thenReturn(Uni.createFrom().failure(timeout));
 
         Uni<Void> maj = adaptor.majDernierAcces("Test", DATE);
+        UniAwait<Void> attente = maj.await();
 
-        assertSame(timeout, assertThrows(MongoTimeoutException.class, () -> maj.await().indefinitely()));
+        assertSame(timeout, assertThrows(MongoTimeoutException.class, attente::indefinitely));
     }
 
     // ====== chargeUtilisateur ======

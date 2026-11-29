@@ -50,13 +50,16 @@ public class EffectiveConfigLogger {
     private static final Pattern CLE_TIMEOUT_CLIENT_REST = Pattern.compile("^quarkus\\.rest-client\\..+-(timeout|delay)$");
 
     /** URL avec identifiants ({@code scheme://user:mdp@hote}) */
-    private static final Pattern URL_AVEC_IDENTIFIANTS = Pattern.compile(".*://[^/\\s]*@.*");
+    private static final Pattern URL_AVEC_IDENTIFIANTS = Pattern.compile("://[^/\\s]*@");
+    private static final Pattern SANS_FIN_DE_LIGNE = Pattern.compile("[^\\r\\n\\u0085\\u2028\\u2029]*");
 
     static final String VALEUR_MASQUEE = "<masquée>";
     static final String VALEUR_NON_RESOLUE = "<non résolue>";
 
     void onStart(@Observes StartupEvent event) {
-        LOG.info(decrire(ConfigProvider.getConfig(), ConfigUtils.getProfiles()));
+        if (LOG.isInfoEnabled()) {
+            LOG.info(decrire(ConfigProvider.getConfig(), ConfigUtils.getProfiles()));
+        }
     }
 
     /**
@@ -87,8 +90,10 @@ public class EffectiveConfigLogger {
             if (valeur.isEmpty()) {
                 return "<absente>";
             }
-            return URL_AVEC_IDENTIFIANTS.matcher(valeur.get()).matches() ? VALEUR_MASQUEE : valeur.get();
-        } catch (RuntimeException e) {
+            String texte = valeur.get();
+            return SANS_FIN_DE_LIGNE.matcher(texte).matches() && URL_AVEC_IDENTIFIANTS.matcher(texte).find()
+                    ? VALEUR_MASQUEE : texte;
+        } catch (RuntimeException _) {
             return VALEUR_NON_RESOLUE;
         }
     }

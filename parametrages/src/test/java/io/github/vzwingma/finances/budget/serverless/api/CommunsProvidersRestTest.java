@@ -30,7 +30,6 @@ import java.util.logging.Logger;
 import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.reset;
@@ -147,8 +146,8 @@ class CommunsProvidersRestTest {
         Logger jul = Logger.getLogger(MetricsLog.CATEGORIE);
         Handler handler = new Handler() {
             @Override
-            public void publish(LogRecord record) {
-                lignes.add(record.getMessage());
+            public void publish(LogRecord logRecord) {
+                lignes.add(logRecord.getMessage());
             }
 
             @Override

@@ -74,8 +74,8 @@ class ServicesDistantsTimeoutsReelsQuarkusTest {
         cacheCategories.invalidateAll().await().indefinitely();
         handlerMetriques = new Handler() {
             @Override
-            public void publish(LogRecord record) {
-                metriques.add(record.getMessage());
+            public void publish(LogRecord logRecord) {
+                metriques.add(logRecord.getMessage());
             }
 
             @Override

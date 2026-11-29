@@ -10,6 +10,7 @@ import io.quarkus.mongodb.reactive.ReactiveMongoCollection;
 import io.quarkus.mongodb.reactive.ReactiveMongoDatabase;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
+import io.smallrye.mutiny.groups.UniAwait;
 import org.bson.BsonDocument;
 import org.bson.BsonInt32;
 import org.bson.BsonString;
@@ -177,8 +178,8 @@ class TestV002AjoutIndexBudgetsUtilisateurs {
         when(budgets.listIndexes()).thenReturn(Multi.createFrom().item(indexId()));
         when(budgets.createIndex(any(Bson.class), any(IndexOptions.class))).thenReturn(Uni.createFrom().failure(timeout));
 
-        Uni<Void> execution = migration.migrate();
-        IllegalStateException erreur = assertThrows(IllegalStateException.class, () -> execution.await().indefinitely());
+        UniAwait<Void> execution = migration.migrate().await();
+        IllegalStateException erreur = assertThrows(IllegalStateException.class, execution::indefinitely);
 
         assertSame(timeout, erreur.getCause(), "L'erreur d'origine est conservée en cause");
         assertTrue(erreur.getMessage().contains("Timeout de lecture") && erreur.getMessage().contains("budgets"), erreur.getMessage());
@@ -193,8 +194,8 @@ class TestV002AjoutIndexBudgetsUtilisateurs {
         when(budgets.createIndex(any(Bson.class), any(IndexOptions.class)))
                 .thenReturn(Uni.createFrom().failure(new RuntimeException("enveloppe", timeout)));
 
-        Uni<Void> execution = migration.migrate();
-        assertInstanceOf(IllegalStateException.class, assertThrows(RuntimeException.class, () -> execution.await().indefinitely()));
+        UniAwait<Void> execution = migration.migrate().await();
+        assertInstanceOf(IllegalStateException.class, assertThrows(RuntimeException.class, execution::indefinitely));
     }
 
     @Test
@@ -205,16 +206,16 @@ class TestV002AjoutIndexBudgetsUtilisateurs {
         when(budgets.listIndexes()).thenReturn(Multi.createFrom().item(indexId()));
         when(budgets.createIndex(any(Bson.class), any(IndexOptions.class))).thenReturn(Uni.createFrom().failure(refus));
 
-        Uni<Void> execution = migration.migrate();
-        assertSame(refus, assertThrows(MongoCommandException.class, () -> execution.await().indefinitely()));
+        UniAwait<Void> execution = migration.migrate().await();
+        assertSame(refus, assertThrows(MongoCommandException.class, execution::indefinitely));
     }
 
     @Test
     void testErreurDeListIndexes_propagee_aucuneCreation() {
         when(budgets.listIndexes()).thenReturn(Multi.createFrom().failure(new IllegalStateException("listIndexes KO")));
 
-        Uni<Void> execution = migration.migrate();
-        assertThrows(IllegalStateException.class, () -> execution.await().indefinitely());
+        UniAwait<Void> execution = migration.migrate().await();
+        assertThrows(IllegalStateException.class, execution::indefinitely);
         verify(budgets, never()).createIndex(any(Bson.class), any(IndexOptions.class));
     }
 

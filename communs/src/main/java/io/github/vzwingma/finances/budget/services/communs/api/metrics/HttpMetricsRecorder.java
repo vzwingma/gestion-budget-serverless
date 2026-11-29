@@ -84,9 +84,9 @@ public class HttpMetricsRecorder {
         }
         long durationMs = DURATION_UNKNOWN;
         boolean cold = false;
-        if (start instanceof Start s) {
-            durationMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - s.nanos());
-            cold = s.cold();
+        if (start instanceof Start(long nanos, boolean coldStart)) {
+            durationMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - nanos);
+            cold = coldStart;
         }
         String line = format(operation(info), status, durationMs, cold);
         MetricsLog.info(line);

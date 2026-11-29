@@ -257,7 +257,7 @@ public class BudgetService implements IBudgetAppProvider {
                 // Seule l'absence réelle du budget déclenche l'init d'un nouveau budget (Optional vide).
                 // Toute autre erreur (technique : Mongo, timeout...) remonte, sans jamais initialiser/écraser un budget vierge.
                 .onFailure(BudgetNotFoundException.class)
-                .recoverWithItem(() -> Optional.<BudgetMensuel>empty())
+                .recoverWithItem(Optional::empty)
                 .onItem()
                 .transformToUni(budgetExistant -> budgetExistant.isPresent()
                         // rechargement du solde mois précédent (s'il a changé), uniquement pour un budget existant

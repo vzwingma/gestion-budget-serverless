@@ -30,8 +30,8 @@ class RestClientMetricsQuarkusTest {
         Logger jul = Logger.getLogger(MetricsLog.CATEGORIE);
         Handler handler = new Handler() {
             @Override
-            public void publish(LogRecord record) {
-                lines.add(record.getMessage());
+            public void publish(LogRecord logRecord) {
+                lines.add(logRecord.getMessage());
             }
 
             @Override
@@ -57,7 +57,7 @@ class RestClientMetricsQuarkusTest {
                     .build(IComptesServiceProvider.class);
             try {
                 client.getCompteById("compte-secret-id").await().indefinitely();
-            } catch (RuntimeException e) {
+            } catch (RuntimeException _) {
                 // 404 attendu
             }
         } finally {

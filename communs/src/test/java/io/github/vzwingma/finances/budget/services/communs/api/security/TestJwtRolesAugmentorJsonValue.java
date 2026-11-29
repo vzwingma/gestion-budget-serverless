@@ -80,7 +80,8 @@ class TestJwtRolesAugmentorJsonValue {
     @ValueSource(strings = {"false", "TRUE", "True", "1", "yes", "", " true"})
     void emailVerifiedChaineNonTrue_refusee(String value) {
         assertThrows(AuthenticationFailedException.class, () -> augment("a@b.com", value), "String " + value);
-        assertThrows(AuthenticationFailedException.class, () -> augment("a@b.com", Json.createValue(value)), "JsonString " + value);
+        JsonValue jsonValue = Json.createValue(value);
+        assertThrows(AuthenticationFailedException.class, () -> augment("a@b.com", jsonValue), "JsonString " + value);
     }
 
     @Test
@@ -101,6 +102,7 @@ class TestJwtRolesAugmentorJsonValue {
     @ValueSource(strings = {"", " ", "   ", "	"})
     void emailVideOuBlanc_refuse(String value) {
         assertThrows(AuthenticationFailedException.class, () -> augment(value, true), "String [" + value + "]");
-        assertThrows(AuthenticationFailedException.class, () -> augment(Json.createValue(value), true), "JsonString [" + value + "]");
+        JsonValue jsonValue = Json.createValue(value);
+        assertThrows(AuthenticationFailedException.class, () -> augment(jsonValue, true), "JsonString [" + value + "]");
     }
 }

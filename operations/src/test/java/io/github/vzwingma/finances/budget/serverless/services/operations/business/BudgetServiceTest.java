@@ -190,7 +190,7 @@ class BudgetServiceTest {
         when(mockOperationDataProvider.chargeBudgetMensuel(any(CompteBancaire.class), any(Month.class), anyInt()))
                 .thenReturn(Uni.createFrom().failure(new BudgetNotFoundException("Budget introuvable")));
         // F4 : le dernier budget <= M-1 (avril) est le mois précédent exact
-        when(mockOperationDataProvider.chargeDernierBudgetAvant(eq("C1"), eq(Month.APRIL), eq(2022)))
+        when(mockOperationDataProvider.chargeDernierBudgetAvant("C1", Month.APRIL, 2022))
                 .thenReturn(Uni.createFrom().item(bcree));
         when(mockOperationDataProvider.chargeBudgetMensuel(anyString()))
                 .thenReturn(Uni.createFrom().item(bcree));
@@ -247,8 +247,8 @@ class BudgetServiceTest {
         when(mockOperationDataProvider.chargeDernierBudgetAvant(anyString(), any(Month.class), anyInt()))
                 .thenReturn(Uni.createFrom().nullItem());
 
-        CompletionException exception = assertThrows(CompletionException.class,
-                () -> budgetAppProvider.getBudgetMensuel("C1", Month.JANUARY, 2022).await().indefinitely());
+        var attente = budgetAppProvider.getBudgetMensuel("C1", Month.JANUARY, 2022).await();
+        CompletionException exception = assertThrows(CompletionException.class, attente::indefinitely);
         assertEquals(BudgetNotFoundException.class, exception.getCause().getClass());
         verify(mockOperationDataProvider, times(1)).chargeDernierBudgetAvant("C2", Month.JANUARY, 2022);
     }
@@ -329,8 +329,8 @@ class BudgetServiceTest {
         assertFalse(base.get("C1_2022_02").isActif());
         assertTrue(base.get("C1_2022_03").isActif());
         verify(mockOperationDataProvider, times(1)).chargeBudgetMensuel(any(CompteBancaire.class), any(Month.class), anyInt());
-        verify(mockOperationDataProvider, times(1)).chargeDernierBudgetAvant(eq("C1"), eq(Month.FEBRUARY), eq(2022));
-        verify(mockOperationDataProvider, times(1)).chargeBudgetMensuel(eq("C1_2022_01"));
+        verify(mockOperationDataProvider, times(1)).chargeDernierBudgetAvant("C1", Month.FEBRUARY, 2022);
+        verify(mockOperationDataProvider, times(1)).chargeBudgetMensuel("C1_2022_01");
         verify(mockOperationDataProvider, times(1)).chargeBudgetMensuel(anyString());
         verify(mockOperationDataProvider, times(3)).sauvegardeBudgetMensuel(any(BudgetMensuel.class));
     }
@@ -356,9 +356,9 @@ class BudgetServiceTest {
         assertFalse(base.get("C1_2022_04").isActif());
         assertTrue(base.get("C1_2022_05").isActif());
         verify(mockOperationDataProvider, times(1)).chargeBudgetMensuel(any(CompteBancaire.class), any(Month.class), anyInt());
-        verify(mockOperationDataProvider, times(1)).chargeDernierBudgetAvant(eq("C1"), eq(Month.APRIL), eq(2022));
+        verify(mockOperationDataProvider, times(1)).chargeDernierBudgetAvant("C1", Month.APRIL, 2022);
         // Une relecture par id : le dernier budget (janvier) est relu juste avant sa clôture
-        verify(mockOperationDataProvider, times(1)).chargeBudgetMensuel(eq("C1_2022_01"));
+        verify(mockOperationDataProvider, times(1)).chargeBudgetMensuel("C1_2022_01");
         verify(mockOperationDataProvider, times(1)).chargeBudgetMensuel(anyString());
         verify(mockOperationDataProvider, times(5)).sauvegardeBudgetMensuel(any(BudgetMensuel.class));
     }
@@ -381,8 +381,8 @@ class BudgetServiceTest {
         assertTrue(base.containsKey("C1_2022_01"));
         assertFalse(base.get("C1_2022_01").isActif());
         verify(mockOperationDataProvider, times(1)).chargeBudgetMensuel(any(CompteBancaire.class), any(Month.class), anyInt());
-        verify(mockOperationDataProvider, times(1)).chargeDernierBudgetAvant(eq("C1"), eq(Month.JANUARY), eq(2022));
-        verify(mockOperationDataProvider, times(1)).chargeBudgetMensuel(eq("C1_2020_01"));
+        verify(mockOperationDataProvider, times(1)).chargeDernierBudgetAvant("C1", Month.JANUARY, 2022);
+        verify(mockOperationDataProvider, times(1)).chargeBudgetMensuel("C1_2020_01");
         verify(mockOperationDataProvider, times(1)).chargeBudgetMensuel(anyString());
         // 1 clôture de janvier 2020 + 24 mois créés + 1 sauvegarde de M
         verify(mockOperationDataProvider, times(26)).sauvegardeBudgetMensuel(any(BudgetMensuel.class));
@@ -421,7 +421,8 @@ class BudgetServiceTest {
         when(mockOperationDataProvider.chargeBudgetMensuel(any(CompteBancaire.class), any(Month.class), anyInt()))
                 .thenReturn(Uni.createFrom().failure(new MongoTimeoutException("timeout")));
 
-        assertThrows(MongoTimeoutException.class, () -> budgetAppProvider.getBudgetMensuel("C1", Month.MARCH, 2022).await().indefinitely());
+        var attente = budgetAppProvider.getBudgetMensuel("C1", Month.MARCH, 2022).await();
+        assertThrows(MongoTimeoutException.class, attente::indefinitely);
 
         verify(mockOperationDataProvider, never()).chargeDernierBudgetAvant(anyString(), any(Month.class), anyInt());
         verify(mockOperationDataProvider, never()).sauvegardeBudgetMensuel(any(BudgetMensuel.class));
@@ -440,7 +441,8 @@ class BudgetServiceTest {
         when(mockOperationDataProvider.chargeDernierBudgetAvant(anyString(), any(Month.class), anyInt()))
                 .thenReturn(Uni.createFrom().failure(new MongoTimeoutException("timeout")));
 
-        assertThrows(MongoTimeoutException.class, () -> budgetAppProvider.getBudgetMensuel("C1", Month.MARCH, 2022).await().indefinitely());
+        var attente = budgetAppProvider.getBudgetMensuel("C1", Month.MARCH, 2022).await();
+        assertThrows(MongoTimeoutException.class, attente::indefinitely);
 
         verify(mockOperationDataProvider, never()).sauvegardeBudgetMensuel(any(BudgetMensuel.class));
     }
@@ -464,8 +466,8 @@ class BudgetServiceTest {
         final List<LogRecord> logs = new ArrayList<>();
         final Handler capture = new Handler() {
             @Override
-            public void publish(LogRecord record) {
-                logs.add(record);
+            public void publish(LogRecord logRecord) {
+                logs.add(logRecord);
             }
 
             @Override
@@ -511,8 +513,8 @@ class BudgetServiceTest {
         when(mockOperationDataProvider.chargeBudgetMensuel(any(CompteBancaire.class), eq(Month.JANUARY), eq(2022)))
                 .thenReturn(Uni.createFrom().item(sansMois));
 
-        CompletionException exception = assertThrows(CompletionException.class,
-                () -> budgetAppProvider.getBudgetMensuel("C1", Month.JANUARY, 2022).await().indefinitely());
+        var attente = budgetAppProvider.getBudgetMensuel("C1", Month.JANUARY, 2022).await();
+        CompletionException exception = assertThrows(CompletionException.class, attente::indefinitely);
         assertDonneeCorrompue500(exception.getCause());
         verify(mockOperationDataProvider, times(1)).chargeBudgetMensuel(any(CompteBancaire.class), any(Month.class), anyInt());
         verify(mockOperationDataProvider, never()).sauvegardeBudgetMensuel(any(BudgetMensuel.class));
@@ -533,8 +535,8 @@ class BudgetServiceTest {
         when(mockOperationDataProvider.chargeDernierBudgetAvant(anyString(), any(Month.class), anyInt()))
                 .thenReturn(Uni.createFrom().item(sansMois));
 
-        CompletionException exception = assertThrows(CompletionException.class,
-                () -> budgetAppProvider.getBudgetMensuel("C1", Month.MARCH, 2022).await().indefinitely());
+        var attente = budgetAppProvider.getBudgetMensuel("C1", Month.MARCH, 2022).await();
+        CompletionException exception = assertThrows(CompletionException.class, attente::indefinitely);
         assertDonneeCorrompue500(exception.getCause());
         assertTrue(((DonneeCorrompueException) exception.getCause()).getLibelle().contains("n'a pas de mois"));
         verify(mockOperationDataProvider, never()).chargeBudgetMensuel(anyString());
@@ -550,10 +552,10 @@ class BudgetServiceTest {
         initBaseBudgetsFictive(budgetC1(Month.JANUARY, 2022, true));
         BudgetMensuel reluSansMois = budgetC1(Month.JANUARY, 2022, true);
         reluSansMois.setMois(null);
-        when(mockOperationDataProvider.chargeBudgetMensuel(eq("C1_2022_01"))).thenReturn(Uni.createFrom().item(reluSansMois));
+        when(mockOperationDataProvider.chargeBudgetMensuel("C1_2022_01")).thenReturn(Uni.createFrom().item(reluSansMois));
 
-        CompletionException exception = assertThrows(CompletionException.class,
-                () -> budgetAppProvider.getBudgetMensuel("C1", Month.FEBRUARY, 2022).await().indefinitely());
+        var attente = budgetAppProvider.getBudgetMensuel("C1", Month.FEBRUARY, 2022).await();
+        CompletionException exception = assertThrows(CompletionException.class, attente::indefinitely);
         assertDonneeCorrompue500(exception.getCause());
         verify(mockOperationDataProvider, never()).sauvegardeBudgetMensuel(any(BudgetMensuel.class));
     }
@@ -567,11 +569,11 @@ class BudgetServiceTest {
         initBaseBudgetsFictive(budgetC1(Month.JANUARY, 2022, true));
         BudgetMensuel recluSansMois = budgetC1(Month.JANUARY, 2022, false);
         recluSansMois.setMois(null);
-        when(mockOperationDataProvider.chargeBudgetMensuel(eq("C1_2022_01"))).thenReturn(Uni.createFrom().item(recluSansMois));
+        when(mockOperationDataProvider.chargeBudgetMensuel("C1_2022_01")).thenReturn(Uni.createFrom().item(recluSansMois));
 
         // M-1 = février 2022 : écart de 1 mois avec janvier 2022, un mois intermédiaire à créer
-        CompletionException exception = assertThrows(CompletionException.class,
-                () -> budgetAppProvider.getBudgetMensuel("C1", Month.MARCH, 2022).await().indefinitely());
+        var attente = budgetAppProvider.getBudgetMensuel("C1", Month.MARCH, 2022).await();
+        CompletionException exception = assertThrows(CompletionException.class, attente::indefinitely);
         assertDonneeCorrompue500(exception.getCause());
         verify(mockOperationDataProvider, never()).sauvegardeBudgetMensuel(any(BudgetMensuel.class));
     }
@@ -588,7 +590,7 @@ class BudgetServiceTest {
         // Version en base au moment de la clôture : une opération prévue a été ajoutée depuis la lecture de l'instantané
         BudgetMensuel relu = MockDataBudgets.getBudgetActifCompteC1et1operationPrevue();
         assertTrue(instantane.getListeOperations().isEmpty());
-        when(mockOperationDataProvider.chargeBudgetMensuel(eq("C1_2022_01"))).thenReturn(Uni.createFrom().item(relu));
+        when(mockOperationDataProvider.chargeBudgetMensuel("C1_2022_01")).thenReturn(Uni.createFrom().item(relu));
 
         BudgetMensuel budgetCharge = budgetAppProvider.getBudgetMensuel("C1", Month.FEBRUARY, 2022)
                 .await().indefinitely();
@@ -602,7 +604,7 @@ class BudgetServiceTest {
         assertTrue(instantane.getListeOperations().isEmpty(), "L'instantané initial n'est pas enregistré");
         // L'opération reportée est bien reprise dans le nouveau budget
         assertEquals(1, budgetCharge.getListeOperations().size());
-        verify(mockOperationDataProvider, times(1)).chargeBudgetMensuel(eq("C1_2022_01"));
+        verify(mockOperationDataProvider, times(1)).chargeBudgetMensuel("C1_2022_01");
     }
 
     /**
@@ -613,7 +615,7 @@ class BudgetServiceTest {
 
         initBaseBudgetsFictive(budgetC1(Month.JANUARY, 2022, true));
         BudgetMensuel reluClos = budgetC1(Month.JANUARY, 2022, false);
-        when(mockOperationDataProvider.chargeBudgetMensuel(eq("C1_2022_01"))).thenReturn(Uni.createFrom().item(reluClos));
+        when(mockOperationDataProvider.chargeBudgetMensuel("C1_2022_01")).thenReturn(Uni.createFrom().item(reluClos));
 
         BudgetMensuel budgetCharge = budgetAppProvider.getBudgetMensuel("C1", Month.FEBRUARY, 2022)
                 .await().indefinitely();
@@ -632,8 +634,8 @@ class BudgetServiceTest {
         when(mockOperationDataProvider.chargeBudgetMensuel(anyString()))
                 .thenReturn(Uni.createFrom().failure(new BudgetNotFoundException("Budget introuvable")));
 
-        CompletionException exception = assertThrows(CompletionException.class,
-                () -> budgetAppProvider.getBudgetMensuel("C1_2022_01").await().indefinitely());
+        var attente = budgetAppProvider.getBudgetMensuel("C1_2022_01").await();
+        CompletionException exception = assertThrows(CompletionException.class, attente::indefinitely);
         assertInstanceOf(BudgetNotFoundException.class, exception.getCause());
         assertEquals(404, new APIExceptionsHandler().toResponse((BudgetNotFoundException) exception.getCause()).getStatus());
     }
@@ -646,7 +648,8 @@ class BudgetServiceTest {
         when(mockOperationDataProvider.chargeBudgetMensuel(anyString()))
                 .thenReturn(Uni.createFrom().failure(new MongoTimeoutException("timeout")));
 
-        assertThrows(MongoTimeoutException.class, () -> budgetAppProvider.getBudgetMensuel("C1_2022_01").await().indefinitely());
+        var attente = budgetAppProvider.getBudgetMensuel("C1_2022_01").await();
+        assertThrows(MongoTimeoutException.class, attente::indefinitely);
         try (Response response = new SPIExceptionsHandler().toResponse(new MongoTimeoutException("timeout"))) {
             assertEquals(503, response.getStatus());
         }
@@ -660,8 +663,8 @@ class BudgetServiceTest {
         when(mockOperationDataProvider.isBudgetActif(anyString()))
                 .thenReturn(Uni.createFrom().failure(new BudgetNotFoundException("Budget introuvable")));
 
-        CompletionException exception = assertThrows(CompletionException.class,
-                () -> budgetAppProvider.isBudgetMensuelActif("C1_2022_01").await().indefinitely());
+        var attente = budgetAppProvider.isBudgetMensuelActif("C1_2022_01").await();
+        CompletionException exception = assertThrows(CompletionException.class, attente::indefinitely);
         assertInstanceOf(BudgetNotFoundException.class, exception.getCause());
     }
 
@@ -673,7 +676,8 @@ class BudgetServiceTest {
         when(mockOperationDataProvider.isBudgetActif(anyString()))
                 .thenReturn(Uni.createFrom().failure(new MongoTimeoutException("timeout")));
 
-        assertThrows(MongoTimeoutException.class, () -> budgetAppProvider.isBudgetMensuelActif("C1_2022_01").await().indefinitely());
+        var attente = budgetAppProvider.isBudgetMensuelActif("C1_2022_01").await();
+        assertThrows(MongoTimeoutException.class, attente::indefinitely);
     }
 
     /**
@@ -684,7 +688,8 @@ class BudgetServiceTest {
         when(mockOperationDataProvider.chargeBudgetMensuel(anyString()))
                 .thenReturn(Uni.createFrom().failure(new MongoTimeoutException("timeout")));
 
-        assertThrows(MongoTimeoutException.class, () -> budgetAppProvider.setBudgetActif("C1_2022_01", false).await().indefinitely());
+        var attente = budgetAppProvider.setBudgetActif("C1_2022_01", false).await();
+        assertThrows(MongoTimeoutException.class, attente::indefinitely);
         verify(mockOperationDataProvider, never()).sauvegardeBudgetMensuel(any(BudgetMensuel.class));
     }
 
@@ -1087,7 +1092,8 @@ class BudgetServiceTest {
 
         Multi<ProjectionBudgetSoldes> soldes = budgetAppProvider.getSoldesBudgetMensuel("C1", Month.JANUARY, 2022);
 
-        assertSame(timeout, assertThrows(MongoTimeoutException.class, () -> soldes.collect().asList().await().indefinitely()));
+        var attente = soldes.collect().asList().await();
+        assertSame(timeout, assertThrows(MongoTimeoutException.class, attente::indefinitely));
     }
 
     @Test
@@ -1105,7 +1111,8 @@ class BudgetServiceTest {
 
         Uni<Instant[]> intervalle = budgetAppProvider.getiIntervalleBudgets("C1");
 
-        assertSame(timeout, assertThrows(MongoTimeoutException.class, () -> intervalle.await().indefinitely()));
+        var attente = intervalle.await();
+        assertSame(timeout, assertThrows(MongoTimeoutException.class, attente::indefinitely));
     }
 
     @Test
@@ -1126,7 +1133,8 @@ class BudgetServiceTest {
 
         Uni<BudgetMensuel> resultat = budgetAppProvider.createOperationsVirementInterne("C1_2022_1", operation, "C2", "userTest");
 
-        CompletionException erreur = assertThrows(CompletionException.class, () -> resultat.await().indefinitely());
+        var attente = resultat.await();
+        CompletionException erreur = assertThrows(CompletionException.class, attente::indefinitely);
         assertInstanceOf(BadParametersException.class, erreur.getCause());
         verify(mockCompteServiceProvider, never()).getCompteById(anyString());
         verify(mockOperationDataProvider, never()).sauvegardeBudgetMensuel(any(BudgetMensuel.class));
@@ -1156,8 +1164,8 @@ class BudgetServiceTest {
         LigneOperation virement = MockDataOperations.getOperationIntercompte();
         virement.setEtat(OperationEtatEnum.PREVUE);
 
-        MongoTimeoutException exception = assertThrows(MongoTimeoutException.class,
-                () -> budgetAppProvider.createOperationsVirementInterne(budgetSource.getId(), virement, "C2", "userTest").await().indefinitely());
+        var attente = budgetAppProvider.createOperationsVirementInterne(budgetSource.getId(), virement, "C2", "userTest").await();
+        MongoTimeoutException exception = assertThrows(MongoTimeoutException.class, attente::indefinitely);
 
         assertEquals(503, new SPIExceptionsHandler().toResponse(exception).getStatus());
         // Seule la source est enregistrée (écriture initiale) ; aucune sauvegarde du budget de la destination
@@ -1183,8 +1191,8 @@ class BudgetServiceTest {
         when(mockOperationDataProvider.chargeBudgetMensuel(any(CompteBancaire.class), eq(Month.DECEMBER), eq(2021)))
                 .thenReturn(Uni.createFrom().item(decembre));
 
-        CompletionException exception = assertThrows(CompletionException.class,
-                () -> budgetAppProvider.getBudgetMensuel("C1", Month.JANUARY, 2022).await().indefinitely());
+        var attente = budgetAppProvider.getBudgetMensuel("C1", Month.JANUARY, 2022).await();
+        CompletionException exception = assertThrows(CompletionException.class, attente::indefinitely);
 
         assertDonneeCorrompue500(exception.getCause());
         verify(mockOperationDataProvider, never()).sauvegardeBudgetMensuel(any(BudgetMensuel.class));
@@ -1203,7 +1211,8 @@ class BudgetServiceTest {
         when(mockOperationDataProvider.chargeBudgetMensuel(any(CompteBancaire.class), eq(Month.DECEMBER), eq(2021)))
                 .thenReturn(Uni.createFrom().failure(new NullPointerException("npe")));
 
-        assertThrows(NullPointerException.class, () -> budgetAppProvider.getBudgetMensuel("C1", Month.JANUARY, 2022).await().indefinitely());
+        var attente = budgetAppProvider.getBudgetMensuel("C1", Month.JANUARY, 2022).await();
+        assertThrows(NullPointerException.class, attente::indefinitely);
 
         verify(mockOperationDataProvider, never()).sauvegardeBudgetMensuel(any(BudgetMensuel.class));
     }

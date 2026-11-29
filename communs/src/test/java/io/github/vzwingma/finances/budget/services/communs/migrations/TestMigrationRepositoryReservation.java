@@ -10,6 +10,7 @@ import com.mongodb.client.model.ReturnDocument;
 import com.mongodb.client.result.UpdateResult;
 import io.quarkus.mongodb.reactive.ReactiveMongoCollection;
 import io.smallrye.mutiny.Uni;
+import io.smallrye.mutiny.groups.UniAwait;
 import org.bson.BsonDocument;
 import org.bson.BsonString;
 import org.bson.conversions.Bson;
@@ -22,6 +23,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -61,11 +63,11 @@ class TestMigrationRepositoryReservation {
     }
 
     private static MigrationRecord recordDetenuPar(String owner) {
-        MigrationRecord record = new MigrationRecord();
-        record.setVersion("V001");
-        record.setOwner(owner);
-        record.setStatut(MigrationRecord.MigrationStatutEnum.EN_COURS);
-        return record;
+        MigrationRecord migrationRecord = new MigrationRecord();
+        migrationRecord.setVersion("V001");
+        migrationRecord.setOwner(owner);
+        migrationRecord.setStatut(MigrationRecord.MigrationStatutEnum.EN_COURS);
+        return migrationRecord;
     }
 
     private static String json(Bson bson) {
@@ -124,8 +126,8 @@ class TestMigrationRepositoryReservation {
         when(collection.findOneAndUpdate(any(Bson.class), any(Bson.class), any(FindOneAndUpdateOptions.class)))
                 .thenReturn(Uni.createFrom().failure(timeout));
 
-        Uni<Boolean> reservation = repository.reserver("V001", "desc", OWNER);
-        MongoTimeoutException erreur = assertThrows(MongoTimeoutException.class, () -> reservation.await().indefinitely());
+        UniAwait<Boolean> reservation = repository.reserver("V001", "desc", OWNER).await();
+        MongoTimeoutException erreur = assertThrows(MongoTimeoutException.class, reservation::indefinitely);
         assertEquals("timeout", erreur.getMessage());
     }
 
@@ -138,9 +140,9 @@ class TestMigrationRepositoryReservation {
         when(collection.findOneAndUpdate(any(Bson.class), any(Bson.class), any(FindOneAndUpdateOptions.class)))
                 .thenReturn(Uni.createFrom().failure(commande));
 
-        Uni<Boolean> reservation = repository.reserver("V001", "desc", OWNER);
+        UniAwait<Boolean> reservation = repository.reserver("V001", "desc", OWNER).await();
         assertInstanceOf(MongoCommandException.class,
-                assertThrows(MongoException.class, () -> reservation.await().indefinitely()));
+                assertThrows(MongoException.class, reservation::indefinitely));
     }
 
     @Test
@@ -248,7 +250,8 @@ class TestMigrationRepositoryReservation {
         when(collection.updateOne(any(Bson.class), any(Bson.class)))
                 .thenReturn(Uni.createFrom().item(UpdateResult.acknowledged(0, 0L, null)));
 
-        repository.finaliserEchec("V001", OWNER).await().indefinitely();
+        UniAwait<Void> finalisation = repository.finaliserEchec("V001", OWNER).await();
+        assertDoesNotThrow(finalisation::indefinitely);
         // Pas d'exception : un simple WARN est émis (réservation reprise par un autre runner)
     }
 
@@ -257,7 +260,7 @@ class TestMigrationRepositoryReservation {
         when(collection.updateOne(any(Bson.class), any(Bson.class)))
                 .thenReturn(Uni.createFrom().failure(new MongoTimeoutException("timeout")));
 
-        Uni<Boolean> finalisation = repository.finaliserSucces("V001", OWNER);
-        assertThrows(MongoTimeoutException.class, () -> finalisation.await().indefinitely());
+        UniAwait<Boolean> finalisation = repository.finaliserSucces("V001", OWNER).await();
+        assertThrows(MongoTimeoutException.class, finalisation::indefinitely);
     }
 }

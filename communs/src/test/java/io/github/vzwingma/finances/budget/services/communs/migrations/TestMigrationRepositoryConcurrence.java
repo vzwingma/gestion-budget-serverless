@@ -24,6 +24,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
@@ -81,7 +82,7 @@ class TestMigrationRepositoryConcurrence {
                 reservations.add(CompletableFuture.supplyAsync(() -> {
                     try {
                         depart.await();
-                    } catch (InterruptedException e) {
+                    } catch (InterruptedException _) {
                         Thread.currentThread().interrupt();
                     }
                     return migrationRepository.reserver(version, "concurrence", owner).await().atMost(java.time.Duration.ofSeconds(DELAI_MAX_SECONDES));
@@ -99,8 +100,8 @@ class TestMigrationRepositoryConcurrence {
         } finally {
             executor.shutdownNow();
         }
-        MigrationRecord record = migrationRepository.findById(version).await().indefinitely();
-        assertEquals(MigrationRecord.MigrationStatutEnum.EN_COURS, record.getStatut());
+        MigrationRecord migrationRecord = migrationRepository.findById(version).await().indefinitely();
+        assertEquals(MigrationRecord.MigrationStatutEnum.EN_COURS, migrationRecord.getStatut());
     }
 
     @Test
@@ -150,15 +151,15 @@ class TestMigrationRepositoryConcurrence {
         // onStart est asynchrone (subscribe) : on attend l'état final SUCCES
         attendreSucces(version);
         assertEquals(1, executions.get(), "La migration ne doit être exécutée que par un seul des deux runners");
-        MigrationRecord record = migrationRepository.findById(version).await().indefinitely();
-        assertEquals(MigrationRecord.MigrationStatutEnum.SUCCES, record.getStatut());
-        assertNotNull(record.getOwner());
+        MigrationRecord migrationRecord = migrationRepository.findById(version).await().indefinitely();
+        assertEquals(MigrationRecord.MigrationStatutEnum.SUCCES, migrationRecord.getStatut());
+        assertNotNull(migrationRecord.getOwner());
     }
 
     private static void attendre(CountDownLatch depart) {
         try {
             depart.await();
-        } catch (InterruptedException e) {
+        } catch (InterruptedException _) {
             Thread.currentThread().interrupt();
         }
     }
@@ -224,9 +225,9 @@ class TestMigrationRepositoryConcurrence {
         assertTrue(migrationRepository.reserver(version, "d", "B").await().indefinitely(), "Une version en ECHEC doit être réservable");
         assertTrue(migrationRepository.finaliserSucces(version, "B").await().indefinitely());
 
-        MigrationRecord record = migrationRepository.findById(version).await().indefinitely();
-        assertEquals(MigrationRecord.MigrationStatutEnum.SUCCES, record.getStatut());
-        assertEquals("B", record.getOwner());
+        MigrationRecord migrationRecord = migrationRepository.findById(version).await().indefinitely();
+        assertEquals(MigrationRecord.MigrationStatutEnum.SUCCES, migrationRecord.getStatut());
+        assertEquals("B", migrationRecord.getOwner());
         assertTrue(migrationRepository.listerVersionsAppliquees().await().indefinitely().contains(version));
     }
 
@@ -265,8 +266,8 @@ class TestMigrationRepositoryConcurrence {
     }
 
     private MigrationRecord.MigrationStatutEnum statut(String version) {
-        MigrationRecord record = migrationRepository.findById(version).await().indefinitely();
-        return record == null ? null : record.getStatut();
+        MigrationRecord migrationRecord = migrationRepository.findById(version).await().indefinitely();
+        return migrationRecord == null ? null : migrationRecord.getStatut();
     }
 
     private static void assertTrueEventually(java.util.function.BooleanSupplier condition, String message) {
@@ -277,7 +278,7 @@ class TestMigrationRepositoryConcurrence {
             }
             try {
                 Thread.sleep(100);
-            } catch (InterruptedException e) {
+            } catch (InterruptedException _) {
                 Thread.currentThread().interrupt();
                 break;
             }
@@ -307,7 +308,7 @@ class TestMigrationRepositoryConcurrence {
                 .filter(index -> new Document("idCompteBancaire", 1).append("annee", 1).append("mois", 1).equals(normaliser(index.get("key", Document.class))))
                 .toList();
         assertEquals(1, indexBudgetsCle.size(), "Index budgets {idCompteBancaire, annee, mois} créé une seule fois : " + indexBudgets);
-        assertFalse(Boolean.TRUE.equals(indexBudgetsCle.getFirst().getBoolean("unique")));
+        assertNotEquals(Boolean.TRUE, indexBudgetsCle.getFirst().getBoolean("unique"));
 
         List<Document> indexUtilisateurs = mongoClient.getDatabase(baseDediee).getCollection("utilisateurs").listIndexes().collect().asList().await().indefinitely();
         List<Document> indexLogin = indexUtilisateurs.stream()
