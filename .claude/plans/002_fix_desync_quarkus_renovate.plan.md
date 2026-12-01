@@ -1,7 +1,7 @@
 # Plan d'Action 002 — Fix désync version Quarkus (pom.xml vs docs) sur PR Renovate
 
 **Date création :** 2026-07-08
-**Statut :** 🔵 En cours
+**Statut :** 🏁 Clôturé (2026-12-01, décision 👤) — `customManager` retiré (89ad412), contrôle CI de synchronisation des versions abandonné ; la vérification des versions documentaires reste manuelle (cf. `docs/ARCHITECTURE.md`, section « Renovate — synchronisation version Quarkus »)
 **Porteur :** ⚫ MAINa
 
 > ⚠️ **Note factuelle (MAINa, 2026-12-01, plan 004 Q-P5)** : le `customManager` de la Phase 1 a été ajouté
@@ -60,7 +60,7 @@ Ajouter un `customManager` regex Renovate suivant les 4 fichiers doc, avec le m�
 
 ---
 
-## Phase 2 — Vérification & déblocage PR en cours
+## Phase 2 — Vérification & déblocage PR en cours — non réalisée (abandonnée, plan clôturé)
 
 ### Contexte
 Une fois `renovate.json` mergé sur `master`, Renovate doit détecter le nouveau `customManager` au run suivant et regrouper les mises à jour doc avec le prochain bump `quarkus-bom`. Il faut vérifier que ça fonctionne réellement (regex Renovate valide, regroupement en une seule PR) et débloquer la PR Renovate actuellement désynchronisée si le fix n'arrive pas à temps pour l'amender automatiquement.
@@ -122,6 +122,14 @@ Documenter le mécanisme pour que les futurs contributeurs comprennent pourquoi 
 - [ ] `docs/ARCHITECTURE.md` documente le mécanisme
 - [ ] Pas d'ADR requis (fix outillage CI, pas décision architecturale majeure) — décision explicite tracée dans ce plan
 - [ ] Validation humaine obtenue à chaque gate avant transition
+
+---
+
+## 🚦 Journal des gates
+
+| Gate | Date | Objet | Décision | Notes |
+|---|---|---|---|---|
+| Clôture | 2026-12-01 | Clôture du plan 002 | 🏁 Clôturé (décision 👤) | customManager Renovate retiré par 89ad412 ; contrôle CI de synchronisation des versions abandonné ; note factuelle 17ffaad conservée ; renovate.json et workflows inchangés |
 
 ---
 
