@@ -11,8 +11,11 @@ import java.net.ConnectException;
 import java.net.SocketTimeoutException;
 import java.net.UnknownHostException;
 import java.util.concurrent.TimeoutException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import io.quarkus.arc.ArcInvocationContext;
+import io.quarkus.cache.CacheResult;
 import jakarta.interceptor.InvocationContext;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -116,6 +119,35 @@ class TraductionErreursServiceDistantInterceptorTest {
             throw new OutOfMemoryError("x");
         });
         assertThrows(OutOfMemoryError.class, () -> TraductionErreursServiceDistantInterceptor.cible(ctx));
+    }
+
+    @Test
+    void cible_neMasquePasUneErreurAssertion() {
+        ArcInvocationContext ctx = mock(ArcInvocationContext.class);
+        when(ctx.getInterceptorBinding(any())).thenAnswer(i -> {
+            throw new AssertionError("x");
+        });
+        assertThrows(AssertionError.class, () -> TraductionErreursServiceDistantInterceptor.cible(ctx));
+    }
+
+    @Test
+    void traceCacheMiss_neCassePasLAppel_siLiaisonIllisible() throws Exception {
+        Logger logger = Logger.getLogger(TraductionErreursServiceDistantInterceptor.class.getName());
+        Level niveauInitial = logger.getLevel();
+        logger.setLevel(Level.ALL);
+        try {
+            for (Throwable defaillance : new Throwable[]{new IllegalStateException("x"), new NoClassDefFoundError("x")}) {
+                ArcInvocationContext ctx = mock(ArcInvocationContext.class);
+                when(ctx.getInterceptorBinding(TraductionErreursServiceDistant.class)).thenReturn(liaison("comptes", "GET"));
+                when(ctx.getInterceptorBinding(CacheResult.class)).thenAnswer(i -> {
+                    throw defaillance;
+                });
+                when(ctx.proceed()).thenReturn("resultat");
+                assertEquals("resultat", new TraductionErreursServiceDistantInterceptor().traduire(ctx));
+            }
+        } finally {
+            logger.setLevel(niveauInitial);
+        }
     }
 
     private static TraductionErreursServiceDistant liaison(String client, String methode) {

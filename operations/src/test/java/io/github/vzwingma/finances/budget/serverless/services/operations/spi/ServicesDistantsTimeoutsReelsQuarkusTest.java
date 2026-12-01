@@ -160,14 +160,14 @@ class ServicesDistantsTimeoutsReelsQuarkusTest {
 
     @Test
     void parametrages_403_sansRetry_puis504_unRetry() throws IOException {
-        avalParametrages = FauxAval.demarrer(PORT_PARAMETRAGES, n -> 403, "", 0);
-        assertInstanceOf(ServiceDistantIndisponibleException.class, erreur(() -> parametrages.getCategories().await().indefinitely()));
+        avalParametrages = FauxAval.demarrer(PORT_PARAMETRAGES, n -> n == 1 ? 403 : 504, "", 0);
+        Throwable erreur403 = erreur(() -> parametrages.getCategories().await().indefinitely());
+        assertInstanceOf(ServiceDistantIndisponibleException.class, erreur403);
+        assertFalse(erreur403 instanceof ServiceDistantTransitoireException, "403 : pas de retry");
         assertEquals(1, avalParametrages.appels(), "403 : pas de retry");
-        avalParametrages.close();
 
-        avalParametrages = FauxAval.demarrer(PORT_PARAMETRAGES, n -> 504, "", 0);
-        assertInstanceOf(ServiceDistantIndisponibleException.class, erreur(() -> parametrages.getCategories().await().indefinitely()));
-        assertEquals(2, avalParametrages.appels(), "504 : 1 appel + 1 retry (l'erreur précédente n'a pas été mise en cache)");
+        assertInstanceOf(ServiceDistantTransitoireException.class, erreur(() -> parametrages.getCategories().await().indefinitely()));
+        assertEquals(3, avalParametrages.appels(), "403 puis 504 : 1 appel + 2 appels (l'erreur précédente n'a pas été mise en cache)");
     }
 
     // ====== utilitaires ======
