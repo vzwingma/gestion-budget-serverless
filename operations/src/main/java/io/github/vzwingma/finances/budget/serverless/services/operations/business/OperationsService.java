@@ -4,6 +4,7 @@ package io.github.vzwingma.finances.budget.serverless.services.operations.busine
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.IdsCategoriesEnum;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.budget.BudgetMensuel;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.budget.TotauxCategorie;
+import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.LibelleBrutOperations;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.LibelleCategorieOperation;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.LigneOperation;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.OperationEtatEnum;
@@ -13,6 +14,7 @@ import io.github.vzwingma.finances.budget.serverless.services.operations.busines
 import io.github.vzwingma.finances.budget.serverless.services.operations.spi.IParametragesServiceProvider;
 import io.github.vzwingma.finances.budget.serverless.services.operations.utils.BudgetDataUtils;
 import io.github.vzwingma.finances.budget.services.communs.data.model.CategorieOperationTypeEnum;
+import io.github.vzwingma.finances.budget.services.communs.data.model.CategorieOperations;
 import io.github.vzwingma.finances.budget.services.communs.data.model.SsCategorieOperations;
 import io.github.vzwingma.finances.budget.services.communs.data.trace.BusinessTraceContext;
 import io.github.vzwingma.finances.budget.services.communs.data.trace.BusinessTraceContextKeyEnum;
@@ -34,6 +36,8 @@ import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -49,6 +53,8 @@ public class OperationsService implements IOperationsAppProvider {
 
     // Logger
     private static final Logger LOGGER = LoggerFactory.getLogger(OperationsService.class);
+
+    private static final Pattern SEPARATEUR_COMMENTAIRE = Pattern.compile("\\s+-(\\s|$)");
 
     @Inject
     IOperationsRepository dataOperationsProvider;
@@ -382,57 +388,68 @@ public class OperationsService implements IOperationsAppProvider {
 
 
         LOGGER.debug("Récupération des libellés des opérations");
+        // Les deux sources sont chargées en parallèle ; l'agrégation nécessite la totalité des libellés
         return Uni.combine().all().unis(
                         parametragesService.getCategories(),
                         dataOperationsProvider.getLibellesOperations(idCompte).collect().asList())
-                .asTuple()
-                .onItem()
-                .transform(tuple -> {
-                    List<SsCategorieOperations> ssCategoriesParams = tuple.getItem1()
-                            .stream().flatMap(cat -> cat.getListeSSCategories().stream())
-                            .filter(SsCategorieOperations::isActif)
-                            .toList();
+                .with(OperationsService::agregerLibelles)
+                .onItem().transformToMulti(libelles -> Multi.createFrom().iterable(libelles));
+    }
 
-                    // Chaque élément est un groupe sur la valeur brute (libellé, catégorie, sous-catégorie) avec son compteur
-                    return tuple.getItem2().stream().map(brut -> {
-                        LibelleCategorieOperation libelleCategorieOperation = new LibelleCategorieOperation();
-                        if (brut.libelle() != null) {
-                            // Suppression des tags[Intercompte], et du commentaire - xxx
-                            libelleCategorieOperation.setLibelle(BudgetDataUtils.deleteTagFromString(brut.libelle()).split("-")[0].trim());
-                            String catId = brut.categorieId();
-                            String ssCatId = brut.ssCategorieId();
+    /**
+     * Agrégation des libellés bruts (groupés par libellé, catégorie, sous-catégorie) : normalisation des libellés,
+     * exclusion des sous-catégories inactives, somme des compteurs, conservation des libellés utilisés plus d'une fois
+     * et, pour chaque libellé, du couple (catégorie, sous-catégorie) le plus fréquent.
+     *
+     * @param categories    catégories paramétrées
+     * @param libellesBruts libellés bruts groupés avec leur compteur
+     * @return libellés triés par ordre alphabétique
+     */
+    static List<LibelleCategorieOperation> agregerLibelles(List<CategorieOperations> categories, List<LibelleBrutOperations> libellesBruts) {
+        Set<String> idsSsCategoriesActives = categories.stream()
+                .flatMap(cat -> cat.getListeSSCategories().stream())
+                .filter(SsCategorieOperations::isActif)
+                .map(SsCategorieOperations::getId)
+                .collect(Collectors.toSet());
 
-                            if(ssCategoriesParams.stream()
-                                    .anyMatch(ssCatParam -> ssCatParam.getId().equals(ssCatId))) {
-                                libelleCategorieOperation.setCategorieId(catId);
-                                libelleCategorieOperation.setSsCategorieId(ssCatId);
-                            }
-                            else{
-                                libelleCategorieOperation.setCategorieId(null);
-                                libelleCategorieOperation.setSsCategorieId(null);
-                            }
-                        }
-                        libelleCategorieOperation.setNbOccurrences(brut.n());
-                        return libelleCategorieOperation;
-                    })
-                    .filter(libelleCategorieOperation -> libelleCategorieOperation.getCategorieId() != null && libelleCategorieOperation.getSsCategorieId() != null)
-                    .collect(Collectors.toMap(
-                            l -> l.getLibelle() + "|" + l.getCategorieId() + "|" + l.getSsCategorieId(),
-                            l -> l,
-                            // Après normalisation, plusieurs groupes bruts peuvent donner le même libellé : on somme les compteurs
-                            (existing, replacement) -> { existing.setNbOccurrences(existing.getNbOccurrences() + replacement.getNbOccurrences()); return existing; }
-                    ))
-                    .values().stream()
-                    .filter(l -> l.getNbOccurrences() > 1)
-                    .collect(Collectors.toMap(
-                            LibelleCategorieOperation::getLibelle,
-                            l -> l,
-                            (a, b) -> a.getNbOccurrences() >= b.getNbOccurrences() ? a : b
-                    ))
-                    .values().stream()
-                    .sorted(Comparator.comparing(LibelleCategorieOperation::getLibelle))
-                    .toList();
-                }).onItem().transformToMulti(Multi.createFrom()::iterable);
+        return libellesBruts.stream()
+                .filter(brut -> brut.libelle() != null && brut.categorieId() != null && idsSsCategoriesActives.contains(brut.ssCategorieId()))
+                .map(brut -> {
+                    LibelleCategorieOperation libelleCategorieOperation = new LibelleCategorieOperation();
+                    libelleCategorieOperation.setLibelle(normaliserLibelle(brut.libelle()));
+                    libelleCategorieOperation.setCategorieId(brut.categorieId());
+                    libelleCategorieOperation.setSsCategorieId(brut.ssCategorieId());
+                    libelleCategorieOperation.setNbOccurrences(brut.n());
+                    return libelleCategorieOperation;
+                })
+                .collect(Collectors.toMap(
+                        l -> l.getLibelle() + "|" + l.getCategorieId() + "|" + l.getSsCategorieId(),
+                        l -> l,
+                        // Après normalisation, plusieurs groupes bruts peuvent donner le même libellé : on somme les compteurs
+                        (existing, replacement) -> {
+                            existing.setNbOccurrences(existing.getNbOccurrences() + replacement.getNbOccurrences());
+                            return existing;
+                        }))
+                .values().stream()
+                .filter(l -> l.getNbOccurrences() > 1)
+                .collect(Collectors.toMap(
+                        LibelleCategorieOperation::getLibelle,
+                        l -> l,
+                        (a, b) -> a.getNbOccurrences() >= b.getNbOccurrences() ? a : b))
+                .values().stream()
+                .sorted(Comparator.comparing(LibelleCategorieOperation::getLibelle))
+                .toList();
+    }
+
+    /**
+     * Suppression des tags [xxx] et du commentaire " - xxx". Seul un tiret précédé d'un espace sépare le commentaire :
+     * les tirets internes au libellé (ex. « Coca-Cola ») sont conservés.
+     *
+     * @param libelle libellé brut
+     * @return libellé normalisé
+     */
+    static String normaliserLibelle(String libelle) {
+        return SEPARATEUR_COMMENTAIRE.split(BudgetDataUtils.deleteTagFromString(libelle), 2)[0].trim();
     }
 
     /**
