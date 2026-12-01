@@ -237,6 +237,7 @@ Piste D : T1.2c
 ---
 
 ## Phase 2 — Mutualisation `communs` + appels inter-services (Lots 3 et 4) — ✅ clôturée (Gate #4 GO 2026-11-27 ; Gate #1 GO 2026-11-20, Gates #2 et #3 GO 2026-11-27)
+## Phase 2 — Mutualisation `communs` + appels inter-services (Lots 3 et 4) — ✅ clôturée (Gate #4 GO 2026-11-27 ; Gate #1 GO 2026-11-20, Gates #2 et #3 GO 2026-11-27)
 
 **ADR :** [ADR-009 — Mutualisation `communs` et résilience des appels inter-services](../../docs/adr/009-mutualisation-communs-et-resilience-appels-inter-services.md) (`Acceptée`)
 **Branche :** `docs/ap004-phase2` pour le plan et l'ADR, depuis master 5ee159e. **Une seule PR pour toute la Phase 2** (décision 👤) : l'implémentation se poursuit sur cette branche, ou sur `feat/ap004-phase2` qui la reprend (choix à faire au Gate #1).
@@ -681,6 +682,7 @@ Chaque phase : Gate #2 (code) → Gate #3 (tests) ; Gate #4 global en fin de pla
 
 - **Pire cas Mongo de 16 s accepté** (décision 👤, Q8) : il dépasse les 15 s de la Lambda ; hors périmètre de la Phase 2, aucun correctif prévu.
 - **Risque : ajout futur d'une méthode de client REST sans la liaison d'intercepteur.** Une méthode de `IComptesServiceProvider` / `IParametragesServiceProvider` sans `@TraductionErreursServiceDistant` n'a ni traduction des timeouts et connexions refusées (donc pas de 503 typé ni de retry ciblé), ni `[REST-METRIC]` d'échec de transport. Aucun garde-fou automatique (test ou règle de build) à date : documenté dans `ARCHITECTURE.md` (sections Appels inter-services et Conventions) et dans la note de mise en œuvre de l'ADR-009.
+- **Exclusion des `*MongoTest` du natif non retirée (décision actée au Gate #4, commit 4de9e84)** : le profil `ci-sans-mongo` est toujours utilisé par les builds natifs (master, tags) et exclut les 5 classes Mongo réelles ; Docker requis pour les `@QuarkusTest` hors `ci-sans-mongo` (Dev Services, décision 👤 Gate #2).
 - **Exclusion des `*MongoTest` du natif non retirée (décision actée au Gate #4, commit 4de9e84)** : le profil `ci-sans-mongo` est toujours utilisé par les builds natifs (master, tags) et exclut les 5 classes Mongo réelles ; Docker requis pour les `@QuarkusTest` hors `ci-sans-mongo` (Dev Services, décision 👤 Gate #2).
 
 - **`@OpenAPIDefinition` non appliquée au schéma généré** (tags, contact, licence absents de `/q/openapi`). Défaut **préexistant**, hors périmètre de la Phase 2 : à traiter dans un ticket séparé, ne pas corriger ici. Le test `OpenApiSchemaVersionTest` ne vérifie que `info.version`.
