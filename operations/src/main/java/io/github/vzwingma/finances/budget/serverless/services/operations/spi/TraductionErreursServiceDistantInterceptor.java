@@ -75,9 +75,9 @@ public class TraductionErreursServiceDistantInterceptor {
     }
 
     /**
-     * Lit client et méthode HTTP dans la liaison d'intercepteur (aucune réflexion). Toute défaillance, y compris une
-     * {@link Error} de réflexion/liaison (ex. {@code LinkageError}, {@code MissingReflectionRegistrationError} en natif),
-     * donne un libellé par défaut : la traduction des erreurs et l'appel ne sont jamais cassés par une trace.
+     * Lit client et méthode HTTP dans la liaison d'intercepteur (aucune réflexion). Une exception d'exécution ou une
+     * {@link LinkageError} donne un libellé par défaut : une liaison illisible ne casse pas l'appel.
+     * Les autres erreurs, notamment les erreurs fatales de la JVM, ne sont pas absorbées.
      */
     static Cible cible(InvocationContext ctx) {
         try {
@@ -87,18 +87,10 @@ public class TraductionErreursServiceDistantInterceptor {
                     return new Cible(liaison.client(), liaison.method());
                 }
             }
-        } catch (RuntimeException e) {
-            rethrowSiFatale(e);
+        } catch (RuntimeException | LinkageError e) {
             LOG.debug("[REST-METRIC] liaison d'intercepteur illisible : libellé par défaut", e);
         }
         return Cible.INCONNUE;
-    }
-
-    /** Une erreur fatale de la JVM n'est jamais absorbée */
-    private static void rethrowSiFatale(Throwable e) {
-        if (e instanceof VirtualMachineError fatale) {
-            throw fatale;
-        }
     }
 
     /**
@@ -117,8 +109,8 @@ public class TraductionErreursServiceDistantInterceptor {
                     LOG.debug("[CACHE] miss cache={} : appel du service distant {}", cache.cacheName(), cible.client());
                 }
             }
-        } catch (RuntimeException e) {
-            rethrowSiFatale(e);
+        } catch (RuntimeException | LinkageError e) {
+            LOG.debug("[CACHE] liaison d'intercepteur illisible : trace du miss indisponible", e);
         }
     }
 
