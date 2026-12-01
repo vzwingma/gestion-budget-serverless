@@ -10,13 +10,14 @@ Cet index est **synthétique** : liste des plans + statut global uniquement (pas
 
 ## 📂 Plans Actifs / En Cours
 
-- [`002_fix_desync_quarkus_renovate.plan.md`](./002_fix_desync_quarkus_renovate.plan.md) — 🔵 **En cours**. Fix désync version Quarkus (`pom.xml` vs README/ARCHITECTURE.md/instructions) sur PR Renovate — check CI "Check Quarkus version sync" cassait car Renovate ne suivait pas les fichiers doc. Phase 1 ✅ (`customManager` Renovate ajouté dans `renovate.json`) ; Phase 2 (vérification + déblocage PR en cours) et Phase 3 (doc) restantes.
+Aucun plan actif.
 
 ---
 
 ## 📋 Plans Archivés / Complétés
 
-- [`004_revue_architecture_backend.plan.md`](./004_revue_architecture_backend.plan.md) — 🏁 **Clôturé (2026-12-01)**. Revue architecture backend : Phases 0 à 5 livrées (OIDC, fiabilité Mongo, mutualisation `communs` et résilience, observabilité par logs, nettoyage JWT, ports purs, verrou optimiste, documentation alignée) et T4.6 (`ParametragesService` 88,9 % branches) ; ADR-005 à 011 `Acceptée`. Reste au 👤 : fusions, tags PROD `'*'` à confirmer, wikis à commiter, contrôles QUA et drop `jwks_auth_signing_keys`.
+- [`002_fix_desync_quarkus_renovate.plan.md`](./002_fix_desync_quarkus_renovate.plan.md) — 🏁 **Clôturé (2026-12-01, décision 👤)**. Fix désync version Quarkus (`pom.xml` vs docs) : `customManager` Renovate retiré (89ad412) et contrôle CI de synchronisation abandonné ; Phase 2 non réalisée ; vérification des versions documentaires manuelle.
+- [`004_revue_architecture_backend.plan.md`](./004_revue_architecture_backend.plan.md) — 🏁 **Clôturé (2026-12-01)**. Revue architecture backend : Phases 0 à 5 livrées (OIDC, fiabilité Mongo, mutualisation `communs` et résilience, observabilité par logs, nettoyage JWT, ports purs, verrou optimiste, documentation alignée) et T4.6 (`ParametragesService` 88,9 % branches) ; ADR-005 à 011 `Acceptée`. Points restants traités par le 👤 le 2026-12-01 (fusions, wikis, QUA, drop `jwks_auth_signing_keys`, tags PROD `'*'` voulus, plan 002 clôturé).
 - [`007_nettoyage_mutiny_cible.plan.md`](./007_nettoyage_mutiny_cible.plan.md) — 🏁 **Clôturé (Gate #4 GO, 2026-12-01)**. Lot B de la revue Mutiny livré : garde `ifNull()` redondante retirée, parcours de catégories simplifié en conservant la sélection ; 14 tests ciblés verts, couverture et détection de régression consignées ; aucune mise à jour documentaire applicative requise.
 - [`006_upgrade_quarkus4_jackson3.plan.md`](./006_upgrade_quarkus4_jackson3.plan.md) — 🏁 **Clôturé** (Gate #4 GO, 2026-11-23).
 - [`005_info_endpoint_public.plan.md`](./005_info_endpoint_public.plan.md) — 🏁 **Clôturé (Gate #4, 2026-11-04)**. `/_info` public sur les 4 services (lisible en 200 même avec un jeton invalide) : tenant OIDC `info-public` + `InfoPublicTenantResolver`, ADR-008 `Acceptée` ; PR #228 mergée (12c5525), déployé en QUA.
@@ -93,5 +94,5 @@ Pour contribuer ou modifier un plan existant :
 
 ---
 
-**Dernière mise à jour :** 2026-12-01 (plans 007 et 004 clôturés)
+**Dernière mise à jour :** 2026-12-01 (plans 007, 004 et 002 clôturés)
 **Gestionnaire des Plans :** ⚫ MAINa & 👤 Développeur humain

@@ -1,7 +1,7 @@
 # Plan d'Action 004 — Revue architecture backend : sécurisation, fiabilisation, modernisation Quarkus/Mongo
 
 **Date création :** 2026-10-25
-**Statut :** 🏁 Clôturé (2026-12-01, T5.4) — Phases 0 à 5 et T4.6 ✅ (Gate #4 Phase 5 GO et Gate #3 T4.6 GO le 2026-12-01). Branches `docs/ap004-phase5-cadrage`, `test/ap004-t46`, `docs/ap004-phase5` à pousser et fusionner par le 👤 ; reste à la charge du 👤 : voir « Clôture du plan 004 »
+**Statut :** 🏁 Clôturé (2026-12-01, T5.4) — Phases 0 à 5 et T4.6 ✅ (Gate #4 Phase 5 GO et Gate #3 T4.6 GO le 2026-12-01). Branches `docs/ap004-phase5-cadrage`, `test/ap004-t46`, `docs/ap004-phase5` fusionnées dans master ; points restants traités par le 👤 le 2026-12-01 : voir « Clôture du plan 004 »
 **Porteur :** ⚫ MAINa
 **ADR liés :** [ADR-005 — Authentification JWT via extension Quarkus](../../docs/adr/005-authentification-jwt-extension-quarkus.md) (`Acceptée` pour le principe ; choix final oidc / smallrye-jwt par essai Phase 0) · ADR-002 (migrations maison, maintenu) · ADR-004 (`Clock`, maintenu)
 
@@ -779,13 +779,9 @@ Chaque phase : Gate #2 (code) → Gate #3 (tests) ; Gate #4 global en fin de pla
 
 ---
 
-## Clôture du plan 004 (T5.4, 2026-12-01) — points restant à la charge du 👤
+## Clôture du plan 004 (T5.4, 2026-12-01) — points restants
 
-- **Fusion, dans l'ordre** : `docs/ap004-phase5-cadrage` → `test/ap004-t46` → `docs/ap004-phase5` (push et PR par le 👤 ; aucun agent ne pousse ni ne fusionne).
-- **Tags PROD** : `build-on-tags.yml` se déclenche sur tout tag (`tags: '*'`), pas seulement `v*` : à confirmer (voulu ou à restreindre).
-- **Plan 002** : décision sur son statut (clôturer, abandonner ou reprendre) ; `customManager` Renovate retiré par 89ad412 (note factuelle 17ffaad).
-- **Wikis** : commit du wiki backend (`Conception-globale`, `Conception-µS-Operations`, `Conception-µS-Utilisateurs`, `Opérations-sur-AWS`) et du wiki IHM (`Historique-de-l'Architecture.md`).
-- **Rappels des phases précédentes (hors agents)** : contrôles QUA (V003 avant trafic, corrélation `awsTraceId`, `kid` réel, cold start) ; drop `jwks_auth_signing_keys` QUA puis PROD après `mongoexport` ; plan IHM 010 (401) avant PROD ; textes 409 / 503 à reporter dans le plan IHM 011.
+Tous les points restants ont été traités par le 👤 le 2026-12-01 (fusions, wikis, QUA, drop, IHM ; tags PROD `'*'` voulus ; plan 002 clôturé).
 
 ## 🚦 Journal des gates
 
