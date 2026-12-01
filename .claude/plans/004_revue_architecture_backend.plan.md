@@ -1,7 +1,7 @@
 # Plan d'Action 004 — Revue architecture backend : sécurisation, fiabilisation, modernisation Quarkus/Mongo
 
 **Date création :** 2026-10-25
-**Statut :** 🔵 En cours — Phases 0 et 1 ✅ clôturées (PR #220, #224, #225, #226 mergées ; QUA déployé, contrôle QUA par le 👤) ; Phase 2 ✅ clôturée (Gate #4 GO 2026-11-27 ; #233-#235, #241 mergées) ; Phases 3 + 4 ✅ clôturées (Gate #4 GO déclaré par le 👤, consigné le 2026-12-01 ; PR #244 et #246 mergées le 2026-11-29 ; contrôles QUA et drop `jwks_auth_signing_keys` à la charge du 👤) ; **T4.6 (dette couverture `ParametragesService`) et Phase 5 (docs) : cadrées le 2026-12-01, Gate #1 en attente**
+**Statut :** 🔵 En cours — Phases 0 et 1 ✅ clôturées (PR #220, #224, #225, #226 mergées ; QUA déployé, contrôle QUA par le 👤) ; Phase 2 ✅ clôturée (Gate #4 GO 2026-11-27 ; #233-#235, #241 mergées) ; Phases 3 + 4 ✅ clôturées (Gate #4 GO déclaré par le 👤, consigné le 2026-12-01 ; PR #244 et #246 mergées le 2026-11-29 ; contrôles QUA et drop `jwks_auth_signing_keys` à la charge du 👤) ; **T4.6 (dette couverture `ParametragesService`) et Phase 5 (docs) : cadrées le 2026-12-01, Gate #1 GO 2026-12-01 (T-B) ; DEVon (T4.6a/c) et DOCly (Phase 5) en cours**
 **Porteur :** ⚫ MAINa
 **ADR liés :** [ADR-005 — Authentification JWT via extension Quarkus](../../docs/adr/005-authentification-jwt-extension-quarkus.md) (`Acceptée` pour le principe ; choix final oidc / smallrye-jwt par essai Phase 0) · ADR-002 (migrations maison, maintenu) · ADR-004 (`Clock`, maintenu)
 
@@ -633,6 +633,12 @@ appeler les méthodes privées par réflexion, à proscrire). Décision 👤 req
 
 #### T4.6b — Tests (QALvin) : périmètre ci-dessus. Rapport : `004_reports/T4_6_TESTS_REPORT.md`.
 
+#### T4.6c — Messages CI `ci-sans-mongo` (DEVon, Q-P5, même branche `test/ap004-t46`)
+- **Fichiers :** `.github/workflows/build-on-all.yml`, `build-on-master.yml`, `build-on-tags.yml` : lignes `echo "ci-sans-mongo: Surefire exclut …"` uniquement.
+- **Implémenter :** lister les **8** classes exclues par le profil `ci-sans-mongo` du `pom.xml` racine (l. 114-123), sans autre changement de workflow.
+- **Hors DEVon :** `renovate.json` inchangé (customManager retiré volontairement par le 👤, 89ad412) ; note factuelle dans le plan 002 par MAINa.
+- **Acceptation :** `git diff` limité aux lignes `echo` ; 8 noms identiques à ceux du pom.
+
 ---
 
 ## Organisation T4.6 + Phase 5 (proposition MAINa, Gate #1 en attente)
@@ -816,6 +822,7 @@ Chaque phase : Gate #2 (code) → Gate #3 (tests) ; Gate #4 global en fin de pla
 | T4.5 | 2026-11-29 | Documentation Phases 3 + 4 | ℹ️ Réalisée, **Gate #4 en attente** | `ARCHITECTURE.md` (409 verrou optimiste, V003, OIDC 503, corrélation `awsTraceId`, mentions Micrometer / JWT maison corrigées), ADR-011 aligné (corps « Acceptée » + note de mise en œuvre), notes ADR-001 / 003 / 005 / 007 / 009, `PHASE_4_SUPPRESSIONS_A_FAIRE.md` marqué, plan 001 T8.1 clôturé, `.claude/CLAUDE.md`, wiki backend (commit par le 👤). Reste hors gate (👤) : V003 en QUA avant trafic, contrôle QUA de la corrélation, drop `jwks_auth_signing_keys` QUA puis PROD, texte 409 dans le plan IHM 011 |
 | #4 (Phases 3 + 4) | 2026-12-01 (consigné) | Documentation + clôture Phases 3 + 4 | ✅ GO | Déclaré par le 👤 dans la demande de cadrage du 2026-12-01 (Gate #3 validé, Gate #4 clôturé, wiki commité). PR #244 / #246 mergées le 2026-11-29. Contrôles QUA et drop `jwks_auth_signing_keys` : 👤 uniquement, hors agents |
 | — | 2026-12-01 | Cadrage T4.6 + Phase 5 (MAINa) | ℹ️ Gate #1 en attente | Branche `docs/ap004-phase5-cadrage` depuis master 8197e02. T4.6 : `ParametragesService` 21/30 branches (70,0 %) en local, 8 branches manquées sur 9 inatteignables (gardes mortes) → plafond 73,3 % par les tests seuls ; options T-A / T-B (reco) / T-C. Phase 5 : 25 écarts vérifiés (E1-E25), dont verbes et chemins HTTP, structure, variables d'environnement, `ci-sans-mongo` (8 classes et non 5), lien cassé. Questions Q-T1, Q-P1 à Q-P5. Aucun agent lancé |
+| #1 (T4.6 + Phase 5) | 2026-12-01 | Validation du cadrage T4.6 + Phase 5 | ✅ GO | **Q-T1 = T-B** (DEVon retire les gardes mortes sans changer le comportement, ternaires de log conservés ; cible ≈ 88,9 % branches), puis QALvin. **Q-P1** : 2 branches parallèles `test/ap004-t46` et `docs/ap004-phase5`, créées depuis `docs/ap004-phase5-cadrage` (3385d7f + ce GO), le cadrage n'étant pas encore sur `master`. **Q-P2** : `README.md` inclus. **Q-P3** : wiki backend inclus (DOCly modifie, le 👤 commite). **Q-P4** : blocage Sonar / Dev Services (E22) n'est plus observé → paragraphe retiré. **Q-P5** : tâche DEVon **T4.6c** sur `test/ap004-t46` : `echo` des 3 workflows (8 classes) ; incohérence plan 002 / `renovate.json` constatée par MAINa : `customManager` ajouté (27d4d0e) puis **retiré par le 👤** (89ad412 « rollback renovate », 2026-07-08, avec le contrôle CI) → `renovate.json` non modifié, plan 002 corrigé factuellement (note), décision sur son statut au 👤 |
 
 ### ⚠️ Dette et limites connues (Phase 2)
 
