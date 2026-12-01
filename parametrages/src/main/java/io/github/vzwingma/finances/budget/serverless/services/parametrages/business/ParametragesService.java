@@ -14,7 +14,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.*;
-import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * Service fournissant les paramètres
@@ -75,23 +74,23 @@ public class ParametragesService implements IParametrageAppProvider {
 
         return getCategories()
                 .flatMap(categories -> {
-                    final AtomicReference<AbstractCategorieOperations> categorie = new AtomicReference<>();
-                    categories.forEach(c -> {
+                    AbstractCategorieOperations categorie = null;
+                    for (CategorieOperations c : categories) {
                         if (c.getId().equals(idCategorie)) {
-                            categorie.set(c);
+                            categorie = c;
                         }
-                        c.getListeSSCategories().forEach(s -> {
+                        for (SsCategorieOperations s : c.getListeSSCategories()) {
                             if (s.getId().equals(idCategorie)) {
                                 s.setCategorieParente(new SsCategorieOperations.CategorieParente(c.getId(), c.getLibelle()));
                                 LOGGER.info("Sous Catégorie trouvée : {}/{}", s.getCategorieParente(), s);
-                                categorie.set(s);
+                                categorie = s;
                             }
-                        });
-                    });
-                    if (categorie.get() == null) {
+                        }
+                    }
+                    if (categorie == null) {
                         return Uni.createFrom().failure(new DataNotFoundException("[idCategorie=" + idCategorie + "] (Ss)Categorie non trouvée"));
                     } else {
-                        return Uni.createFrom().item(categorie.get());
+                        return Uni.createFrom().item(categorie);
                     }
                 });
     }
