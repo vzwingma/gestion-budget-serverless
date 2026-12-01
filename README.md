@@ -30,9 +30,7 @@ forme de fonctions AWS Lambda natives.
 - Mutiny ([guide](https://quarkus.io/guides/mutiny)): A reactive programming framework for Java.
 - MongoDB with Panache ([guide](https://quarkus.io/guides/mongodb-panache)): Simplify your persistence code for MongoDB
   via the active record or the repository pattern
-- RESTEasy JAX-RS ([guide](https://quarkus.io/guides/rest-json)): REST endpoint framework implementing JAX-RS and more
-- Micrometer metrics ([guide](https://quarkus.io/guides/micrometer)): Instrument the runtime and your application with
-  dimensional metrics using Micrometer.
+- Quarkus REST ([guide](https://quarkus.io/guides/rest-json)): REST endpoint framework implementing JAX-RS and more
 
 ---
 
@@ -44,8 +42,8 @@ Projet Maven multi-modules :
 |-----------------|-----------------------------------------|----------|
 | `communs`       | Bibliothèque partagée (modèles, sécurité, exceptions) | –    |
 | `parametrages`  | Paramètres système → `/parametres/v2/`  | 8091     |
-| `utilisateurs`  | Auth / profils utilisateur → `/utilisateurs/v2/` | 8092 |
-| `comptes`       | Comptes bancaires → `/comptes/v2/`      | 8093     |
+| `utilisateurs`  | Auth / profils utilisateur → `/utilisateurs/v2/` | 8093 |
+| `comptes`       | Comptes bancaires → `/comptes/v2/`      | 8092     |
 | `operations`    | Budgets et opérations → `/budgets/v2/`  | 8094     |
 
 ---
@@ -150,31 +148,29 @@ mvn clean install -B -Pci-sans-mongo --file communs/pom.xml
 mvn clean install -B -Pci-sans-mongo --file pom.xml
 ```
 
-Surefire exclut cinq classes : `TestMigrationRepository`, `TestMigrationRepositoryConcurrence`,
-`TestMigrationRepositoryPersistence`, `UtilisateurDatabaseAdaptorMongoTest` et
-`OperationDatabaseAdaptorMongoTest`. Il définit aussi la propriété système
+Surefire exclut huit classes : `TestMigrationRepository`, `TestMigrationRepositoryConcurrence`,
+`TestMigrationRepositoryPersistence`, `TestV003InitVersionBudgetsMongo`,
+`UtilisateurDatabaseAdaptorMongoTest`, `OperationDatabaseAdaptorMongoTest`, `BudgetVersionMongoTest` et
+`BudgetRestVersionMongoTest`. Il définit aussi la propriété système
 `quarkus.mongodb.devservices.enabled=false` pendant les tests. Sans `ci-sans-mongo`, le comportement par
-défaut reste inchangé. Cette CI ne valide pas l'atomicité, la persistance ni les index MongoDB.
+défaut reste inchangé. Cette CI ne valide pas l'atomicité, la persistance, les index MongoDB ni le verrou
+optimiste des budgets.
 
-Ce réglage répond à un run Sonar où le runner CI a effectivement lancé MongoDB Dev Services, puis où le
-job est resté bloqué lors de la fermeture du client MongoDB. Le lien causal n'est pas établi.
-La disparition du blocage doit être confirmée par un run CI complet avec Docker.
-
-Pour exécuter séparément ces tests **sans** `ci-sans-mongo`, avec Java 25 et Maven depuis la racine,
-utiliser les commandes proposées ci-dessous (non exécutées lors de l'upgrade) :
+Pour exécuter séparément ces tests **sans** `ci-sans-mongo`, avec Java 25 et Maven depuis la racine
+(Docker requis), utiliser les commandes ci-dessous :
 
 ```bash
 # Installer communs pour les modules dépendants
 mvn install -B -DskipTests --file communs/pom.xml
-mvn test -B --file communs/pom.xml -Dtest=TestMigrationRepository,TestMigrationRepositoryConcurrence,TestMigrationRepositoryPersistence
+mvn test -B --file communs/pom.xml -Dtest=TestMigrationRepository,TestMigrationRepositoryConcurrence,TestMigrationRepositoryPersistence,TestV003InitVersionBudgetsMongo
 mvn test -B --file utilisateurs/pom.xml -Dtest=UtilisateurDatabaseAdaptorMongoTest
-mvn test -B --file operations/pom.xml -Dtest=OperationDatabaseAdaptorMongoTest
+mvn test -B --file operations/pom.xml -Dtest=OperationDatabaseAdaptorMongoTest,BudgetVersionMongoTest,BudgetRestVersionMongoTest
 ```
 
-Les deux tests d'adaptateurs démarrent un MongoDB `mongo:7.0` via Testcontainers et Docker. Pour les
-trois tests de `communs`, prévoir un MongoDB de test joignable ou Dev Services avec Docker, et vérifier
-la configuration de connexion effective : une chaîne configurée peut empêcher Dev Services de démarrer.
-Utiliser une base de test isolée. Ces tests Mongo réels n'ont pas été validés lors de l'upgrade.
+Les quatre tests `*MongoTest` d'`operations` et `utilisateurs` démarrent un MongoDB `mongo:7.0` via
+Testcontainers et Docker. Pour les quatre tests de `communs` (migrations et V003), prévoir un MongoDB de test
+joignable ou Dev Services avec Docker, et vérifier la configuration de connexion effective : une chaîne
+configurée peut empêcher Dev Services de démarrer. Utiliser une base de test isolée.
 
 ```bash
 # Tous les tests, y compris Mongo réel : prérequis ci-dessus

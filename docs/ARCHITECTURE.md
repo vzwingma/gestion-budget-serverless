@@ -59,19 +59,18 @@ api/
   ├── XxxResource.java          ← Contrôleur JAX-RS (@Path, @GET, @RolesAllowed)
   ├── override/
   │   └── RootAPIResource.java  ← Endpoint /_info (propre à chaque module)
-  ├── enums/
-  │   └── XxxAPIEnum.java       ← Constantes de routes et rôles (source de vérité)
-  └── spi/codecs/               ← Codecs Panache si nécessaire
+  └── enums/
+      └── XxxAPIEnum.java       ← Constantes de routes et rôles (source de vérité)
 
 business/
   ├── ports/
   │   ├── IXxxAppProvider.java  ← Interface injectée dans la ressource REST
-  │   └── IXxxRepository.java   ← Interface injectée dans le service
+  │   └── IXxxRepository.java   ← Interface injectée dans le service (port pur, sans type Panache ni BSON)
   ├── model/                    ← Modèles métier (POJO)
   └── XxxService.java           ← Implémentation @ApplicationScoped
 
 spi/
-  ├── XxxDatabaseAdaptor.java   ← Implémentation repository MongoDB Panache
+  ├── XxxDatabaseAdaptor.java   ← Implémentation repository MongoDB Panache (`implements IXxxRepository, ReactivePanacheMongoRepository<X>`)
   ├── IYyyServiceProvider.java  ← Interface appel inter-µService (REST client)
   └── RequestJWTHeaderFactory.java ← Propagation JWT + X-Amzn-Trace-Id vers les µServices appelés (`operations` uniquement)
 
@@ -93,6 +92,16 @@ api/XxxResource
             spi/XxxDatabaseAdaptor    (MongoDB Panache)
 ```
 
+### Ports purs (option P2, plan 004 Phase 4)
+
+Les ports de `business/ports` ne dépendent d'aucun type de persistance :
+
+- les interfaces `IXxxRepository` **n'étendent plus** `ReactivePanacheMongoRepository` ; c'est l'adaptateur `spi` qui déclare `implements IXxxRepository, ReactivePanacheMongoRepository<X>` ;
+- aucun port n'importe ni ne cite `io.quarkus.mongodb`, `org.bson` ni `com.mongodb`. Le résultat brut de l'agrégation des libellés de `operations` est le record `LibelleBrutOperations` (`business/model/operation/`), et non un `org.bson.Document` ;
+- la règle est verrouillée par un `PortsPursArchitectureTest` par module (×5 ; lecture des sources de `business/ports`, sans ArchUnit). Le test de `communs` est un garde-fou : `communs` ne porte aucun port, il est ignoré tant qu'aucun port n'y est ajouté.
+
+Option P2 = ports purs **partiels** (pas de mappers entité ↔ domaine : les modèles existants restent les types échangés par les ports) ; pas d'ADR dédié (voir `.claude/plans/004_revue_architecture_backend.plan.md`, Phase 4).
+
 ---
 
 ## 📂 Structure détaillée des dossiers
@@ -102,7 +111,7 @@ gestion-budget-serverless/
 ├── communs/
 │   ├── src/main/java/...communs/
 │   │   ├── api/
-│   │   │   ├── AbstractAPIResource.java          # Endpoint GET /info
+│   │   │   ├── AbstractAPIResource.java          # Logique de l'endpoint GET <base>/_info (exposé par RootAPIResource de chaque module)
 │   │   │   ├── AbstractAPIInterceptors.java       # Logs requête/réponse + [HTTP-METRIC]
 │   │   │   ├── AbstractAPIExceptionsHandler.java  # Mapper exceptions → HTTP (logique)
 │   │   │   ├── APIExceptionsHandler.java          # @Provider concret (Jandex), mutualisé ×4
@@ -119,18 +128,27 @@ gestion-budget-serverless/
 │   │   │   │   ├── OidcRequestTimeoutFilter.java  # Délais de connexion et d'inactivité OIDC (budget.oidc.request-timeout)
 │   │   │   │   ├── JwtSecurityContext.java        # Contexte mince alimenté par SecurityIdentity
 │   │   │   │   └── IJwtSecurityContext.java
-│   │   │   └── spi/codecs/
-│   │   │       └── ComptePanacheCodec.java
 │   │   ├── data/
+│   │   │   ├── abstrait/                         # Classes de base des modèles (AbstractAPIObjectModel, AbstractCategorieOperations)
 │   │   │   ├── model/                            # Modèles partagés (CompteBancaire, etc.)
 │   │   │   └── trace/
 │   │   │       ├── BusinessTraceContext.java      # MDC réinitialisé après chaque réponse
 │   │   │       └── BusinessTraceContextKeyEnum.java
 │   │   ├── config/
+│   │   │   ├── ApiEnumJsonCustomizer.java        # Jackson : enums par nom symbolique (contrat API des enums)
+│   │   │   ├── ClockConfig.java                  # Producteur de Clock (ADR-004)
 │   │   │   └── EffectiveConfigLogger.java        # Log [CONFIG] au démarrage
+│   │   ├── migrations/                           # Migrations MongoDB maison (ADR-002, ADR-006)
+│   │   │   ├── MongoMigrationRunner.java         # Exécution au démarrage, réservation par version
+│   │   │   ├── MigrationRepository.java          # Accès à la collection _migrations
+│   │   │   ├── MigrationRecord.java              # Document de suivi
+│   │   │   ├── MigrationReflectionConfig.java    # Réflexion native du suivi
+│   │   │   └── scripts/                          # V001_InitMigrationsCollection, V002AjoutIndexBudgetsUtilisateurs, V003InitVersionBudgets
 │   │   ├── spi/
 │   │   │   ├── AbstractBDDExceptionsHandler.java
-│   │   │   └── SPIExceptionsHandler.java          # @Provider concret (MongoException → 503), mutualisé ×4
+│   │   │   ├── SPIExceptionsHandler.java          # @Provider concret (MongoException → 503), mutualisé ×4
+│   │   │   └── codecs/
+│   │   │       └── ComptePanacheCodec.java        # Codec Panache du compte (enregistré par comptes)
 │   │   └── utils/
 │   │       ├── security/
 │   │       │   └── SecurityUtils.java            # Sanitisation des inputs
@@ -151,30 +169,42 @@ gestion-budget-serverless/
 ├── utilisateurs/src/main/java/...utilisateurs/
 │   ├── api/UtilisateursResource.java
 │   ├── business/UtilisateursService.java
-│   └── spi/UtilisateursDatabaseAdaptor.java
+│   ├── config/codec/                             # RegisterPanacheCodecs, UtilisateurPanacheCodec
+│   └── spi/UtilisateurDatabaseAdaptor.java
 │
 ├── comptes/src/main/java/...comptes/
 │   ├── api/ComptesResource.java
-│   ├── business/ComptesService.java
-│   └── spi/ComptesDatabaseAdaptor.java
+│   ├── business/
+│   │   ├── ComptesService.java
+│   │   └── model/RegisterPanacheCodecs.java      # Enregistre ComptePanacheCodec (défini dans communs)
+│   └── spi/ComptesDatabaseAdaptator.java         # (orthographe du nom de classe : « Adaptator »)
 │
 ├── operations/src/main/java/...operations/
 │   ├── api/
 │   │   ├── BudgetsResource.java                  # Endpoints budget & opérations
-│   │   └── AdminBudgetResource.java              # Endpoints administration
+│   │   ├── AdminBudgetResource.java              # Endpoints administration
+│   │   └── enums/
+│   │       ├── OperationsAPIEnum.java            # Routes et rôle du module
+│   │       ├── ComptesApiUrlEnum.java            # Constantes d'URL du client REST comptes
+│   │       └── ParametragesApiUrlEnum.java       # Constantes d'URL du client REST parametrages
 │   ├── business/
 │   │   ├── BudgetService.java
 │   │   ├── OperationsService.java
 │   │   ├── BudgetAdminService.java
-│   │   └── model/budget/
-│   │       └── ProjectionBudgetSoldes.java       # Projection métier des soldes de budget
+│   │   └── model/
+│   │       ├── budget/
+│   │       │   └── ProjectionBudgetSoldes.java   # Projection métier des soldes de budget
+│   │       └── operation/
+│   │           └── LibelleBrutOperations.java    # Record : résultat brut de l'agrégation des libellés (port pur)
 │   ├── spi/
 │   │   ├── IComptesServiceProvider.java          # Client REST → µService comptes (@Retry, intercepteur de traduction)
 │   │   ├── IParametragesServiceProvider.java     # Client REST → µService parametrages (+ cache des catégories)
 │   │   ├── ServicesDistantsResponseExceptionMapper.java      # Réponse HTTP en erreur → exception typée
 │   │   ├── TraductionErreursServiceDistant*.java             # Liaison + intercepteur CDI : échecs de transport → exception typée
 │   │   ├── ServiceDistantTransitoireException.java           # Seul cas rejoué par @Retry
-│   │   └── AbstractRestClientMetricsFilter.java              # Ligne [REST-METRIC] (+ 2 filtres, un par client)
+│   │   ├── AbstractRestClientMetricsFilter.java              # Ligne [REST-METRIC] (réponses HTTP)
+│   │   ├── ComptesRestClientMetricsFilter.java               # Filtre du client comptes
+│   │   └── ParametragesRestClientMetricsFilter.java          # Filtre du client parametrages
 │   └── utils/
 │       └── BudgetDataUtils.java                  # Clonage opérations, calculs
 │
@@ -196,17 +226,23 @@ gestion-budget-serverless/
 | Langage | Java | **25** (Mandrel 25 en natif) | LTS, Records, Pattern Matching |
 | Réactif | SmallRye Mutiny | (via Quarkus BOM) | `Uni<T>` / `Multi<T>` |
 | Persistence | MongoDB Panache | (via Quarkus BOM) | Repository pattern |
-| API | RESTEasy Reactive (JAX-RS) | (via Quarkus BOM) | Endpoints REST |
+| API | Quarkus REST (`quarkus-rest`, JAX-RS) | (via Quarkus BOM) | Endpoints REST |
+| Sérialisation JSON | Jackson (`quarkus-rest-jackson`, `quarkus-rest-client-jackson`) | (via Quarkus BOM) | Corps JSON des endpoints et des clients REST inter-services |
+| Runtime Lambda | `quarkus-amazon-lambda-rest` | (via Quarkus BOM) | Exécution des endpoints JAX-RS derrière l'API Gateway |
 | OpenAPI | MicroProfile OpenAPI | (via Quarkus BOM) | Documentation Swagger |
 | Observabilité | Logs CloudWatch (`[HTTP-METRIC]`, `[REST-METRIC]`, `REPORT`) | — | Source unique ; OpenTelemetry retiré ([ADR-010](./adr/010-observabilite-par-logs-retrait-opentelemetry.md)), pas de Micrometer |
 | Résilience | SmallRye Fault Tolerance (`quarkus-smallrye-fault-tolerance`, `operations`) | (via Quarkus BOM) | `@Retry` ciblé des clients REST inter-services ([ADR-009](./adr/009-mutualisation-communs-et-resilience-appels-inter-services.md)) |
 | Cache | `quarkus-cache` (Caffeine, `operations`) | (via Quarkus BOM) | Cache des catégories, TTL 1 h |
 | Utilitaires | Lombok | **1.18.48** | `@Getter`, `@Setter`, etc. |
 | Tests | JUnit 5 + @QuarkusTest | (via Quarkus BOM) | Tests unitaires et intégration |
-| Tests | Mockito | **5.x** | Mocking |
+| Tests | Mockito (`mockito-core`) | **5.25.0** | Mocking |
 | Tests | REST Assured | (via Quarkus BOM) | Tests API |
-| Couverture | JaCoCo | **0.8.16** | Rapport couverture (SonarCloud) |
-| Réseau | Netty | (via Quarkus BOM) | Réseau |
+| Tests | `quarkus-test-security` | (via Quarkus BOM) | Identité simulée dans les tests de ressources |
+| Tests | Testcontainers MongoDB (`testcontainers-mongodb`, modules `operations` et `utilisateurs`) | (via Quarkus BOM) | MongoDB réel pour les tests `*MongoTest` |
+| Couverture | JaCoCo (`quarkus-jacoco` en test) | **0.8.16** | Rapport couverture (SonarCloud) |
+| Build | `maven-compiler-plugin` | **3.16.0** | Compilation (`-parameters`, Lombok en `annotationProcessorPaths`) |
+| Build | `maven-surefire-plugin` | **3.6.1** | Exécution des tests (profil `ci-sans-mongo` : exclusions) |
+| Build | `jandex-maven-plugin` | **1.2.3** | Index Jandex : découverte des providers mutualisés de `communs` |
 
 > ⚠️ Maintenir ce tableau à jour à chaque montée de version majeure (vérifier dans `pom.xml`).
 >
@@ -214,17 +250,18 @@ gestion-budget-serverless/
 
 ### Variables d'environnement
 
-| Variable | Description | Exemple |
+Variables d'environnement des fonctions Lambda, posées par le template SAM (`communs/src/aws-deploy/sam.native.template.yaml`, section `Globals.Function.Environment.Variables`, sauf mention) à partir des **paramètres SAM** (`DatabaseUrl`, `DatabaseName`, `AppConfigUrlIhm`, `AppConfigUrlBackends`, `OidcJwtIdAppUserContent`, `QuarkusLogLevel`, `MongodbLogLevel`, voir [Paramétrage SAM](#paramétrage-sam-parameters--parameter-overrides)). `DATABASE_URL` et `DATABASE_NAME` **ne sont pas** des variables d'environnement : ce sont les paramètres SAM `DatabaseUrl` et `DatabaseName`.
+
+| Variable | Description | Valeur posée par SAM / défaut applicatif |
 |---|---|---|
-| `QUARKUS_MONGODB_CONNECTION_STRING` | Chaîne de connexion MongoDB | `mongodb+srv://user:pwd@cluster.mongodb.net/` |
-| `QUARKUS_MONGODB_DATABASE` | Nom de la base de données | `v12-app-dev` (dev) / via SAM (prod) |
-| `DATABASE_URL` | URL MongoDB (déploiement SAM) | `mongodb+srv://...` |
-| `DATABASE_NAME` | Nom de la BDD (déploiement SAM) | `v12-app-prod` |
-| `OIDC_JWT_ID_APPUSERCONTENT` | ID client Google OAuth2 | `xxx.apps.googleusercontent.com` |
-| `APP_CONFIG_URL_IHM` | URL CORS autorisée (frontend) | `https://budget.example.com` |
-| `APP_CONFIG_URL_BACKENDS` | URLs internes inter-µServices | `https://api.example.com` |
-| `QUARKUS_LOG_LEVEL` | Niveau de log Quarkus | `INFO` |
-| `MONGODB_LOG_LEVEL` | Niveau de log MongoDB | `WARN` |
+| `QUARKUS_MONGODB_CONNECTION_STRING` | Chaîne de connexion MongoDB | `${DatabaseUrl}&ssl=true&authSource=admin&retryWrites=true&w=majority` (le paramètre `DatabaseUrl` ne porte pas ce suffixe). Défaut `%dev,prod` : `mongodb://localhost:27017` |
+| `QUARKUS_MONGODB_DATABASE` | Nom de la base de données | Paramètre `DatabaseName`. Défaut : `v12-app-dev` (hors `%prod`), `database` en `%prod` |
+| `OIDC_JWT_ID_APPUSERCONTENT` | ID client Google OAuth2 (préfixe de `<id>.apps.googleusercontent.com`) | Paramètre `OidcJwtIdAppUserContent` |
+| `APP_CONFIG_URL_IHM` | Origine CORS autorisée (frontend) | Paramètre `AppConfigUrlIhm`. Défaut `%dev,prod` : `http://localhost:3000` |
+| `APP_CONFIG_URL_BACKENDS` | URL des µServices appelés par `operations` (clients REST `comptes` et `parametrages`) | Paramètre `AppConfigUrlBackends`, posée **sur la fonction `operations` uniquement** |
+| `QUARKUS_LOG_LEVEL` | Niveau de log Quarkus | Paramètre `QuarkusLogLevel` (défaut SAM `INFO`) |
+| `MONGODB_LOG_LEVEL` | Niveau de log du driver MongoDB | Paramètre `MongodbLogLevel` (défaut SAM `INFO` ; défaut applicatif `WARN`) |
+| `DISABLE_SIGNAL_HANDLERS` | Variable fixe du template SAM (aucune valeur à fournir au déploiement) | `true` |
 
 > ⚠️ **Format des valeurs GitHub Actions (Secrets/Variables) depuis Phase 3** : saisir ces valeurs **littéralement**, sans échappement (`/` et `.` non préfixés d'un backslash). L'ancien pipeline `sed` pouvait tolérer/nécessiter des valeurs pré-échappées (`\/`, `\.`) selon le délimiteur utilisé ; ce n'est plus le cas depuis le passage aux `Parameters` SAM (`--parameter-overrides`, cf. section "Paramétrage SAM" plus bas) — la valeur GitHub est injectée telle quelle dans l'environnement Lambda, lue directement par Quarkus (ex. `quarkus.http.cors.origins`). Une valeur pré-échappée casse silencieusement la comparaison d'origine CORS (incident réel constaté sur QUA le 2026-07-07, cf. `.claude/plans/001_modernisation_stack.plan.md` Phase 3).
 
@@ -258,39 +295,42 @@ Le timeout MongoDB est indépendant et reste non résolu par ce correctif ; ce n
 |---|---|---|---|
 | `GET` | `/comptes/v2/tous` | Liste des comptes de l'utilisateur | `USER_COMPTES` |
 | `GET` | `/comptes/v2/{idCompte}` | Détail d'un compte | `USER_COMPTES` |
+| `GET` | `/comptes/v2/_info` | Nom et version du service | public (`@PermitAll`) |
 
 ### µService `operations` — `/budgets/v2`
 
 | Méthode | Chemin | Description | Rôle requis |
 |---|---|---|---|
 | `GET` | `/budgets/v2/query?idCompte&mois&annee` | Budget mensuel d'un compte | `USER_OPERATIONS` |
-| `GET` | `/budgets/v2/{idBudget}/soldes` | Soldes d'un budget | `USER_OPERATIONS` |
-| `GET` | `/budgets/v2/intervalles` | Intervalles de budgets disponibles | `USER_OPERATIONS` |
+| `GET` | `/budgets/v2/soldes?idCompte&mois&annee` | Soldes du budget d'un compte | `USER_OPERATIONS` |
+| `GET` | `/budgets/v2/intervalles?idCompte` | Intervalles de budgets disponibles | `USER_OPERATIONS` |
+| `GET` | `/budgets/v2/{idBudget}` | Chargement d'un budget par identifiant | `USER_OPERATIONS` |
+| `DELETE` | `/budgets/v2/{idBudget}` | Réinitialisation d'un budget | `USER_OPERATIONS` |
 | `GET` | `/budgets/v2/{idBudget}/etat` | État (actif/clôturé) d'un budget | `USER_OPERATIONS` |
-| `PUT` | `/budgets/v2/{idBudget}/etat` | Modifier l'état d'un budget | `USER_OPERATIONS` |
-| `GET` | `/budgets/v2/{idBudget}/operations/{idOperation}` | Détail d'une opération | `USER_OPERATIONS` |
+| `POST` | `/budgets/v2/{idBudget}/etat?actif=` | Modifier l'état d'un budget | `USER_OPERATIONS` |
 | `POST` | `/budgets/v2/{idBudget}/operations` | Créer une opération | `USER_OPERATIONS` |
-| `PUT` | `/budgets/v2/{idBudget}/operations/{idOperation}` | Modifier une opération | `USER_OPERATIONS` |
+| `POST` | `/budgets/v2/{idBudget}/operations/{idOperation}` | Modifier une opération | `USER_OPERATIONS` |
 | `DELETE` | `/budgets/v2/{idBudget}/operations/{idOperation}` | Supprimer une opération | `USER_OPERATIONS` |
 | `POST` | `/budgets/v2/{idBudget}/operations/versCompte/{idCompte}` | Opération intercompte | `USER_OPERATIONS` |
 | `GET` | `/budgets/v2/compte/{idCompte}/operations/libelles` | Libellés connus d'un compte | `USER_OPERATIONS` |
-| `POST` | `/budgets/v2/compte/{idCompte}/operations/libelles/override` | Surcharger un libellé | `USER_OPERATIONS` |
-| `POST` | `/budgets/v2/admin/{idCompte}/operations/libelles/override` | Consolidation en masse des libellés d'un compte (AdminBudgetResource) | `USER_OPERATIONS` |
+| `POST` | `/budgets/v2/admin/compte/{idCompte}/operations/libelles/override` | Consolidation en masse des libellés d'un compte (`AdminBudgetResource`) | `USER_OPERATIONS` |
+| `GET` | `/budgets/v2/_info` | Nom et version du service (voir [ADR-008](./adr/008-endpoint-info-public-tenant-oidc-desactive.md)) | public (`@PermitAll`) |
 
 ### µService `parametrages` — `/parametres/v2`
 
 | Méthode | Chemin | Description | Rôle requis |
 |---|---|---|---|
-| `GET` | `/parametres/v2/categories` | Liste des catégories d'opérations | – |
-| `GET` | `/parametres/v2/categories/{idCategorie}` | Détail d'une catégorie | – |
+| `GET` | `/parametres/v2/categories` | Liste des catégories d'opérations | public (`@PermitAll`) |
+| `GET` | `/parametres/v2/categories/{idCategorie}` | Détail d'une catégorie | public (`@PermitAll`) |
+| `GET` | `/parametres/v2/_info` | Nom et version du service | public (`@PermitAll`) |
 
 ### µService `utilisateurs` — `/utilisateurs/v2`
 
 | Méthode | Chemin | Description | Rôle requis |
 |---|---|---|---|
-| `GET` | `/utilisateurs/v2` | Profil de l'utilisateur connecté | `USER_UTILISATEURS` |
 | `GET` | `/utilisateurs/v2/lastaccessdate` | Date de dernier accès de l'utilisateur | `USER_UTILISATEURS` |
 | `GET` | `/utilisateurs/v2/preferences` | Préférences utilisateur | `USER_UTILISATEURS` |
+| `GET` | `/utilisateurs/v2/_info` | Nom et version du service | public (`@PermitAll`) |
 
 > Actuellement, l'API `utilisateurs` n'expose que ces lectures.
 
@@ -680,8 +720,8 @@ Définis dans le bloc Mongo de la configuration commune (`communs/.../META-INF/m
 | `quarkus.mongodb.min-pool-size` | `0` | Aucune connexion maintenue au repos |
 | `quarkus.mongodb.max-connection-idle-time` | `60S` | Fermeture des connexions inactives |
 
-- **`wait-queue-timeout` n'est pas disponible** dans `quarkus-mongodb-client` (Quarkus 3.40.1) : une clé inconnue produit un warning de configuration, elle n'est donc pas posée. Alternative éventuelle : l'option d'URI `waitQueueTimeoutMS` dans la chaîne de connexion (variable d'environnement, hors dépôt).
-- **L'agrégation des libellés n'est bornée que par le `read-timeout` client (8 s)** : aucune limite côté serveur. Un `maxTime` y avait été posé puis retiré : `io.quarkus.mongodb.AggregateOptions.maxTime` est appliqué par `quarkus-mongodb-client` 3.40.1 comme `maxAwaitTime` et n'envoie aucun `maxTimeMS` au serveur (limite inopérante).
+- **`wait-queue-timeout` n'est pas disponible** dans `quarkus-mongodb-client` : constaté en 3.40.1, **toujours absent en 4.0.1** (vérifié dans le modèle de configuration de `quarkus-mongodb-client-4.0.1.jar`, plan 004 Phase 5). Une clé inconnue produit un warning de configuration, elle n'est donc pas posée. Alternative éventuelle : l'option d'URI `waitQueueTimeoutMS` dans la chaîne de connexion (variable d'environnement, hors dépôt).
+- **L'agrégation des libellés n'est bornée que par le `read-timeout` client (8 s)** : aucune limite côté serveur. Un `maxTime` y avait été posé puis retiré : `io.quarkus.mongodb.AggregateOptions.maxTime` est appliqué par `quarkus-mongodb-client` comme `maxAwaitTime` et n'envoie aucun `maxTimeMS` au serveur (limite inopérante). Constaté en 3.40.1, **non revérifié en 4.0.1**.
 - Le tier du cluster Atlas n'est pas précisé : le pool de 10 connexions est une valeur prudente, non dimensionnée sur un tier.
 
 ---
@@ -734,8 +774,8 @@ V002 liste d'abord les index existants et ne crée l'index que si aucun index de
 |---|---|---|---|
 | Unitaires (service) | JUnit 5 + Mockito | `src/test/java/` | `mvn test` |
 | Intégration (REST) | @QuarkusTest + REST Assured | `src/test/java/` | `mvn test` |
-| Intégration Mongo (`*MongoTest`) | @QuarkusTest + MongoDB réel (Testcontainers `mongo:7.0`) | `operations`, `utilisateurs` (`src/test/java/`) | `mvn test` (Docker requis) |
-| Intégration Mongo (`communs`) | @QuarkusTest + MongoDB réel ou Dev Services | `communs/src/test/java/.../migrations/` | `mvn test` (MongoDB accessible ou Docker pour Dev Services) |
+| Intégration Mongo (`*MongoTest`) | @QuarkusTest + MongoDB réel (Testcontainers `mongo:7.0`) | `operations` (`OperationDatabaseAdaptorMongoTest`, `BudgetVersionMongoTest`, `BudgetRestVersionMongoTest`), `utilisateurs` (`UtilisateurDatabaseAdaptorMongoTest`) (`src/test/java/`) | `mvn test` (Docker requis) |
+| Intégration Mongo (`communs`) | @QuarkusTest + MongoDB réel ou Dev Services | `communs/src/test/java/.../migrations/` (`TestMigrationRepository*`) et `.../migrations/scripts/` (`TestV003InitVersionBudgetsMongo`) | `mvn test` (MongoDB accessible ou Docker pour Dev Services) |
 | Couverture | JaCoCo | `target/jacoco-report/` | `mvn verify -Psonar` |
 
 **Docker et MongoDB de test (depuis la Phase 2 du plan 004)** : la chaîne de connexion MongoDB est préfixée `%dev,prod.` dans `communs` ; en profil de test, **Quarkus Dev Services démarre donc un conteneur MongoDB** pour les `@QuarkusTest` de tous les modules, dont `parametrages` et `utilisateurs` qui n'avaient auparavant pas besoin de Docker (profil Maven `dev/` avec `localhost:27017`). **Docker est requis** pour ces tests (décision 👤 du Gate #2, 2026-11-22). Sans Docker, la Phase 2 a été validée localement avec 871 tests verts (journal de bruit `Could not find a valid Docker environment` puis `[MIGRATIONS] Echec inattendu ... MongoTimeoutException`), mais sans que MongoDB soit réellement exercé. Le profil `ci-sans-mongo` désactive Dev Services (voir ci-dessous).
@@ -746,33 +786,35 @@ Le scénario catégories `403` puis `504` utilise un seul faux serveur, avec un 
 Il évite ainsi la course entre le redémarrage du serveur et les connexions persistantes du client REST, tout en vérifiant
 l'absence de cache sur erreur et le retry ciblé (`1` appel pour `403`, puis `2` pour `504`).
 
-Le profil Maven `ci-sans-mongo` exclut exactement cinq classes Surefire :
+Le profil Maven `ci-sans-mongo` (pom racine) exclut exactement **huit** classes Surefire :
 `TestMigrationRepository`, `TestMigrationRepositoryConcurrence`, `TestMigrationRepositoryPersistence`,
-`UtilisateurDatabaseAdaptorMongoTest` et `OperationDatabaseAdaptorMongoTest`. Il configure aussi la propriété
+`TestV003InitVersionBudgetsMongo`, `UtilisateurDatabaseAdaptorMongoTest`, `OperationDatabaseAdaptorMongoTest`,
+`BudgetVersionMongoTest` et `BudgetRestVersionMongoTest`. Il configure aussi la propriété
 système Surefire `quarkus.mongodb.devservices.enabled=false` pendant les tests. Sans ce profil, le comportement
 par défaut reste inchangé. Les tests restants peuvent utiliser des mocks ; leur succès ne valide ni l'atomicité,
-ni la persistance, ni les index MongoDB.
+ni la persistance, ni les index MongoDB, ni le verrou optimiste (ADR-011).
 
-Lors d'un run Sonar, le runner CI a réellement lancé MongoDB Dev Services malgré les exclusions, puis le job
-est resté bloqué lors de la fermeture du client MongoDB. La causalité exacte n'est pas établie.
-La disparition du blocage doit être confirmée par un run CI complet avec Docker.
+Les quatre tests `*MongoTest` d'`operations` et `utilisateurs` utilisent `MongoDbTestResource` et Testcontainers
+(`mongo:7.0`) : Docker fonctionnel et accès à l'image sont requis ; Dev Services y est désactivé. Les quatre tests
+de `communs` (migrations et V003) nécessitent un MongoDB de test accessible ou Dev Services avec Docker ; vérifier la
+configuration effective, car une chaîne de connexion configurée peut empêcher le démarrage de Dev Services.
+Prévoir une base de test isolée.
 
-Les deux tests d'adaptateurs utilisent `MongoDbTestResource` et Testcontainers (`mongo:7.0`) : Docker
-fonctionnel et accès à l'image sont requis ; Dev Services y est désactivé. Les trois tests de migrations
-nécessitent un MongoDB de test accessible ou Dev Services avec Docker ; vérifier la configuration effective,
-car une chaîne de connexion configurée peut empêcher le démarrage de Dev Services. Prévoir une base de test isolée.
-Lors de l'upgrade, aucun Docker ou MongoDB local n'était disponible et ces cinq classes n'ont pas été validées.
+Validation locale : lors de l'upgrade Quarkus 4, aucun Docker ni MongoDB local n'était disponible et les cinq classes
+alors exclues n'ont pas été validées. Les **23 tests Mongo** des Phases 3 + 4 du plan 004 (4 de
+`TestV003InitVersionBudgetsMongo`, 17 de `BudgetVersionMongoTest`, 2 de `BudgetRestVersionMongoTest`) ont été exécutés
+**verts en local** avec Docker au Gate #3 (2026-11-29, journal du plan 004).
 
 ```bash
 # Commandes JVM CI depuis la racine
 mvn clean install -B -Pci-sans-mongo --file communs/pom.xml
 mvn clean install -B -Pci-sans-mongo --file pom.xml
 
-# Exécution séparée Mongo réel, sans le profil ci-sans-mongo : commandes proposées, non exécutées lors de l'upgrade
+# Exécution séparée Mongo réel, sans le profil ci-sans-mongo (Docker requis)
 mvn install -B -DskipTests --file communs/pom.xml
-mvn test -B --file communs/pom.xml -Dtest=TestMigrationRepository,TestMigrationRepositoryConcurrence,TestMigrationRepositoryPersistence
+mvn test -B --file communs/pom.xml -Dtest=TestMigrationRepository,TestMigrationRepositoryConcurrence,TestMigrationRepositoryPersistence,TestV003InitVersionBudgetsMongo
 mvn test -B --file utilisateurs/pom.xml -Dtest=UtilisateurDatabaseAdaptorMongoTest
-mvn test -B --file operations/pom.xml -Dtest=OperationDatabaseAdaptorMongoTest
+mvn test -B --file operations/pom.xml -Dtest=OperationDatabaseAdaptorMongoTest,BudgetVersionMongoTest,BudgetRestVersionMongoTest
 ```
 
 ```bash
@@ -786,7 +828,7 @@ mvn test -f operations/pom.xml
 mvn test -Dtest=BudgetServiceTest
 
 # Une méthode de test spécifique
-mvn test -Dtest=BudgetServiceTest#testGetBudget
+mvn test -Dtest=BudgetServiceTest#testGetBudgetActifSurCompteActif
 
 # Tests + rapport couverture JaCoCo (SonarCloud)
 mvn verify -Psonar -f operations/pom.xml
@@ -857,10 +899,11 @@ BusinessTraceContext.getclear()
 
 ## 🚀 Déploiement
 
-| Environnement | Déclencheur CI |
-|---|---|
-| QUA (staging) | Push / PR sur `master` |
-| PROD | Push d'un tag `v*` |
+| Cible | Workflow | Déclencheur CI |
+|---|---|---|
+| Build JVM seul (pas de déploiement) | `build-on-all.yml` | Push sur toute branche hors `master` et `v**` (`branches-ignore`) : `mvn clean install -Pci-sans-mongo` de `communs` puis du pom racine |
+| QUA (staging) | `build-on-master.yml` | Push / PR sur `master` (ou déclenchement manuel) |
+| PROD | `build-on-tags.yml` | Push d'un tag (motif `'*'`, tout tag) ou déclenchement manuel |
 
 ### Pipeline CI/CD (GitHub Actions)
 
@@ -874,8 +917,10 @@ BusinessTraceContext.getclear()
    ├── comptes         → mvn install -Pnative,ci-sans-mongo + build natif Docker
    └── operations      → mvn install -Pnative,ci-sans-mongo + build natif Docker
 5. Déploiement SAM      → sam deploy --parameter-overrides (Lambda + API Gateway)
-6. SonarCloud           → mvn verify -Psonar,ci-sans-mongo (workflow master, après build communs)
+6. SonarCloud           → mvn clean install -DskipTests (communs), puis mvn verify + sonar-maven-plugin -P sonar,ci-sans-mongo (workflow master, après build communs)
 ```
+
+Le pipeline ci-dessus décrit le workflow `build-on-master.yml` (QUA). Sur les autres branches, `build-on-all.yml` ne fait que le build JVM `-Pci-sans-mongo` (`communs`, puis les 4 modules via le pom racine), sans build natif, Sonar ni déploiement.
 
 Le workflow [`.github/workflows/build-on-master.yml`](../.github/workflows/build-on-master.yml) extrait le numéro majeur de la version effective du POM racine, puis forme une version d'affichage `majeur.yyyyMMdd-HHmm` avec l'horloge Europe/Paris. La valeur unique produite par `build-communs` est transmise aux builds natifs via `-Dquarkus.application.version` : l'endpoint `/_info` et `info.version` dans OpenAPI reflètent ainsi la même version. Ce paramètre de build n'altère pas la version ni les coordonnées Maven.
 
@@ -945,7 +990,7 @@ mvn clean package -Pnative -Dquarkus.native.container-build=true
 ## 🔗 Ressources
 
 - **README** : [`README.md`](../README.md)
-- **Instructions Copilot** : [`.github/copilot-instructions.md`](../.github/copilot-instructions.md)
+- **Instructions Claude** : [`.claude/CLAUDE.md`](../.claude/CLAUDE.md)
 - **ADRs** : [`docs/adr/`](./adr/)
 - **Wiki du projet** : [github.com/vzwingma/gestion-budget-serverless/wiki](https://github.com/vzwingma/gestion-budget-serverless/wiki)
 - **Conception globale** : [wiki/Conception-globale](https://github.com/vzwingma/gestion-budget-serverless/wiki/Conception-globale)
