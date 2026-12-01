@@ -1,7 +1,7 @@
 # Plan d'Action 004 — Revue architecture backend : sécurisation, fiabilisation, modernisation Quarkus/Mongo
 
 **Date création :** 2026-10-25
-**Statut :** 🔵 En cours — Phases 0 et 1 ✅ clôturées (PR #220, #224, #225, #226 mergées ; QUA déployé, contrôle QUA par le 👤) ; Phase 2 ✅ clôturée (Gate #4 GO 2026-11-27 ; #233-#235, #241 mergées) ; Phases 3 + 4 (PR unique #244, `feat/ap004-phase3-4`) : Gates #0, #1, #2 GO 2026-11-28, Gate #3 GO 2026-11-29, documentation T4.5 réalisée, Gate #4 en attente ; Phase 5 à venir
+**Statut :** 🔵 En cours — Phases 0 et 1 ✅ clôturées (PR #220, #224, #225, #226 mergées ; QUA déployé, contrôle QUA par le 👤) ; Phase 2 ✅ clôturée (Gate #4 GO 2026-11-27 ; #233-#235, #241 mergées) ; Phases 3 + 4 ✅ clôturées (Gate #4 GO déclaré par le 👤, consigné le 2026-12-01 ; PR #244 et #246 mergées le 2026-11-29 ; contrôles QUA et drop `jwks_auth_signing_keys` à la charge du 👤) ; **T4.6 (dette couverture `ParametragesService`) et Phase 5 (docs) : cadrées le 2026-12-01, Gate #1 GO 2026-12-01 (T-B) ; DEVon (T4.6a/c) et DOCly (Phase 5) en cours**
 **Porteur :** ⚫ MAINa
 **ADR liés :** [ADR-005 — Authentification JWT via extension Quarkus](../../docs/adr/005-authentification-jwt-extension-quarkus.md) (`Acceptée` pour le principe ; choix final oidc / smallrye-jwt par essai Phase 0) · ADR-002 (migrations maison, maintenu) · ADR-004 (`Clock`, maintenu)
 
@@ -547,6 +547,7 @@ db.getCollectionNames().includes("jwks_auth_signing_keys")   // attendu : false
 #### T4.6 — Dette : couverture `ParametragesService` (hors lot, tâche séparée, décision 👤 Q-E)
 - Couverture des branches à 65,4 %, sous le seuil de 80 %. Branches non couvertes : l. 58, 63-64, 104, 111, 135, toutes antérieures au plan et hors du diff P2.
 - Toléré pour la PR Phases 3+4. À traiter dans une initiative séparée (QALvin).
+- **Cadrage détaillé (2026-12-01) : voir la section « Lot T4.6 » ci-dessous.**
 
 #### T4.4 — Revue de sécurité ciblée (MAINa, avant Gate #2)
 - Aucune voie d'authentification hors `quarkus-oidc`.
@@ -590,12 +591,152 @@ Parallélisation limitée aux modules feuilles (`comptes`, `parametrages`, `util
 
 ---
 
-## Phase 5 — Documentation (Lot 9, DOCly)
+## Lot T4.6 — Dette de couverture `ParametragesService` (QALvin) — ⏳ cadré, Gate #1 en attente
 
-- `docs/ARCHITECTURE.md` (dérive D1 : versions, collections, verbes HTTP, ADR 003-005, Micrometer, clé API configurée console).
-- ADR-005 → `Acceptée` (au GO Gate #1 pour principe, choix technique final consigné après spike T4.1).
-- Wiki backend (`gestion-budget-serverless.wiki`) : historique architecture ; wiki IHM si impact codes 401/403.
-- Mise à jour au fil des phases (pas seulement en fin).
+### Mesure (MAINa, 2026-12-01, `master` 8197e02)
+- Commande : `mvn -B -Psonar,ci-sans-mongo clean verify -pl parametrages -am` → BUILD SUCCESS ; communs 289 tests (1 ignoré), parametrages 83 tests, 0 échec.
+- Rapport : `parametrages/target/jacoco-report/jacoco.xml`, classe `ParametragesService` :
+  **branches 21/30 = 70,0 %** (Sonar au Gate #3 Phases 3+4 : 65,4 %), lignes 53/55 = 96,4 %, méthodes 11/11.
+
+| Ligne | Code | Branches manquées | Atteignable par un test ? |
+|---|---|---|---|
+| 57 | `getListeSSCategories() != null && !isEmpty()` | 1/4 (cas `null`) | **Oui** : catégorie active avec liste `null` |
+| 62 | `c.isActif() ? "v" : "X"` (log) | 1/2 (`"X"`) | **Non** : filtre `isActif` l. 58 en amont |
+| 63 | `s.isActif() ? "v" : "X"` (log) | 1/2 (`"X"`) | **Non** : seules les sous-catégories actives sont clonées (l. 115) |
+| 103 | `categorie != null && categorie.isActif()` | 2/4 | **Non** : `map` ne reçoit jamais `null`, filtre `isActif` l. 58 |
+| 110 | liste `!= null && !isEmpty()` | 2/4 | **Non** : déjà garanti par le filtre l. 57 |
+| 126 | `return null` | (ligne) | **Non** : code mort |
+| 134 | `categorie != null && categorie.isActif()` | 2/4 | **Non** : filtre `isActif` l. 115 |
+| 143 | `return null` | (ligne) | **Non** : code mort |
+
+**Constat** : 8 des 9 branches manquées sont des gardes défensives **inatteignables** par l'API publique. Par les seuls tests,
+le plafond est **22/30 = 73,3 %** : l'objectif ≥ 80 % est **inatteignable sans toucher au code de production** (ou sans
+appeler les méthodes privées par réflexion, à proscrire). Décision 👤 requise (Q-T1).
+
+### Options (Q-T1)
+| Option | Contenu | Branches attendues | Agents | Effort / risque |
+|---|---|---|---|---|
+| **T-A** | Tests seuls (cas `null` l. 57 + nominal / erreurs / limites), dérogation documentée au seuil 80 % (code mort justifié) | 22/30 = 73,3 % | QALvin | XS / nul ; seuil non atteint |
+| **T-B** (reco) | DEVon retire les gardes mortes (l. 103, 110, 126, 134, 143) sans changer le comportement observable, puis QALvin complète les tests | ≈ 16/18 = 88,9 % (ternaires de log conservés) | DEVon → Gate #2 → QALvin → Gate #3 | S / faible : comportement inchangé, à prouver par les tests existants verts avant et après |
+| T-C | T-B + ternaires de log simplifiés (`"v"` constant ou log sans état) | ≈ 100 % | idem | S / faible ; modifie le format d'un log DEBUG |
+
+### Périmètre de tests (QALvin, quelle que soit l'option)
+- **Fichier :** `parametrages/src/test/java/io/github/vzwingma/finances/budget/serverless/business/ParametragesServiceTest.java` (complété, pas de nouvelle dépendance ; mocks Mockito du port `IParametragesRepository`).
+- **Nominal :** plusieurs catégories actives, mélange de sous-catégories actives / inactives (seules les actives clonées, parent réinjecté) ; `getCategorieById` sur une catégorie et sur une sous-catégorie ; clonage défensif (modifier le résultat ne modifie pas la source).
+- **Erreurs :** `chargeCategories()` en échec (`Multi` en erreur, ex. `MongoException`) → erreur propagée telle quelle par `getCategories` et `getCategorieById` (pas de `DataNotFoundException` à tort) ; id inconnu → `DataNotFoundException`.
+- **Limites :** liste de sous-catégories **`null`** (branche l. 57) ; liste vide ; dépôt vide → liste vide et `getCategorieById` → `DataNotFoundException` ; catégorie dont toutes les sous-catégories sont inactives (catégorie retournée avec liste vide : comportement actuel à figer) ; id `null` (comportement actuel à figer, sans le modifier).
+- **Acceptation :** tests verts (`mvn -B -Psonar,ci-sans-mongo clean verify -pl parametrages -am`) ; branches `ParametragesService` ≥ 80 % (T-B / T-C) ou 73,3 % + dérogation écrite (T-A) ; preuve de régression (ex. retrait du filtre `isActif` l. 58 → au moins un test rouge) ; aucun `@Disabled` ajouté.
+
+#### T4.6a — Retrait des gardes mortes (DEVon, seulement si T-B ou T-C)
+- **Fichier :** `parametrages/.../business/ParametragesService.java` uniquement (méthodes privées `cloneCategorie`, `cloneSsCategorie`, et ternaires de log si T-C).
+- **Acceptation :** comportement observable inchangé ; 83 tests `parametrages` verts avant QALvin ; build racine `-Pci-sans-mongo` vert ; `code-review` sans bloquant.
+
+#### T4.6b — Tests (QALvin) : périmètre ci-dessus. Rapport : `004_reports/T4_6_TESTS_REPORT.md`.
+
+#### T4.6c — Messages CI `ci-sans-mongo` (DEVon, Q-P5, même branche `test/ap004-t46`)
+- **Fichiers :** `.github/workflows/build-on-all.yml`, `build-on-master.yml`, `build-on-tags.yml` : lignes `echo "ci-sans-mongo: Surefire exclut …"` uniquement.
+- **Implémenter :** lister les **8** classes exclues par le profil `ci-sans-mongo` du `pom.xml` racine (l. 114-123), sans autre changement de workflow.
+- **Hors DEVon :** `renovate.json` inchangé (customManager retiré volontairement par le 👤, 89ad412) ; note factuelle dans le plan 002 par MAINa.
+- **Acceptation :** `git diff` limité aux lignes `echo` ; 8 noms identiques à ceux du pom.
+
+---
+
+## Organisation T4.6 + Phase 5 (proposition MAINa, Gate #1 en attente)
+
+| Lot | Branche (depuis `master`) | PR | Agents | Gates |
+|---|---|---|---|---|
+| Cadrage (ce commit) | `docs/ap004-phase5-cadrage` | à ouvrir par le 👤 (ou à fusionner dans le lot docs) | MAINa | #1 |
+| T4.6 | `test/ap004-t46` | 1 PR (code éventuel + tests) | DEVon (T-B/C) puis QALvin | #2 (si T-B/C), #3 |
+| Phase 5 | `docs/ap004-phase5` | 1 PR (docs seules) | DOCly | #4 Phase 5, puis clôture du plan |
+
+- **Parallélisation** : T4.6 et Phase 5 touchent des fichiers **disjoints** (`parametrages/src/**` vs `docs/ARCHITECTURE.md`, `README.md`) → exécution en parallèle possible après le GO du Gate #1, sur 2 branches. Aucune dépendance au SNAPSHOT `communs` (T4.6 ne modifie pas `communs`).
+- **Ordre de merge proposé** : PR T4.6 puis PR Phase 5 (si T4.6 change la structure décrite, DOCly ajuste ; sinon indifférent). La clôture du plan 004 (T5.4) se fait dans la PR Phase 5, après le merge de T4.6.
+- **Alternative** : une seule branche / PR pour les deux lots (moins de PR, mais gates mélangés code / docs).
+
+### Risques
+| # | Risque | Parade |
+|---|---|---|
+| R18 | T-B modifie le comportement (null / inactif) | Gardes inatteignables démontrées ci-dessus ; tests existants verts avant / après ; preuve de régression |
+| R19 | Écart JaCoCo local (70,0 %) vs Sonar (65,4 %) | Critère sur le rapport local **et** sur Sonar de la PR ; écart à expliquer au Gate #3 |
+| R20 | Docs re-dérivent pendant la Phase 5 (autre PR qui touche les endpoints) | Inventaire E1-E25 revérifié par DOCly sur le `master` du jour |
+| R21 | Correction des verbes HTTP mal comprise comme changement de contrat | Aucun changement de code : la doc s'aligne sur le code existant ; l'IHM appelle déjà les vrais verbes |
+
+### Questions ouvertes (Gate #1)
+- **Q-T1** : T-A, T-B (reco) ou T-C ?
+- **Q-P1** : branches et PR : 2 branches parallèles (reco) ou une seule ?
+- **Q-P2** : `README.md` inclus en Phase 5 (E25) ? (reco : oui)
+- **Q-P3** : wiki backend dans la Phase 5 (DOCly prépare, commit par le 👤) ou hors plan ?
+- **Q-P4** : blocage Sonar / Dev Services (E22) toujours observé ? (sinon retrait du paragraphe)
+- **Q-P5** : messages `echo` des workflows et incohérence plan 002 / `renovate.json` : tâche DEVon en Phase 5, ticket séparé, ou ignorés ?
+
+---
+
+## Phase 5 — Documentation : correction complète de la dérive d'`ARCHITECTURE.md` (Lot 9, DOCly) — ⏳ cadrée, Gate #1 en attente
+
+### Contexte (cadrage MAINa du 2026-12-01, sur `master` 8197e02)
+- Périmètre initial : dérive D1 (versions, collections, verbes HTTP, ADR 003-005, Micrometer, clé API console).
+  **Déjà traité** au fil des phases : collections (Phase 1), ADR 003-005 et ADR-005 `Acceptée` (Phase 0),
+  Micrometer et clé API console (T4.5), version Quarkus 4.0.1 (T2.11). **Reste** : verbes et chemins HTTP,
+  structure des dossiers, variables d'environnement, tests / CI, plus les dérives nouvelles listées ci-dessous.
+- Chaque écart ci-dessous a été vérifié dans le code, les `pom.xml`, le template SAM et les workflows (aucune version de mémoire).
+- **Hors périmètre** : wiki backend / IHM (sauf décision 👤, Q-P3), code de production, tests, workflows CI.
+
+### Inventaire des écarts (`docs/ARCHITECTURE.md`, sauf mention)
+| # | Section (ligne) | Écrit | Constaté (source) |
+|---|---|---|---|
+| E1 | Stack (l. 206) | Mockito `5.x` | `mockito-core` **5.25.0** (`pom.xml` racine l. 314) |
+| E2 | Stack (l. 192-209) | Tableau sans runtime Lambda ni Jackson ; ligne Netty | Dépendances directes du pom racine absentes : `quarkus-amazon-lambda-rest`, `quarkus-rest-jackson`, `quarkus-rest-client-jackson`, `quarkus-test-security`, `quarkus-jacoco` ; `testcontainers-mongodb` (`operations`, `utilisateurs`) ; plugins `jandex-maven-plugin` 1.2.3, surefire 3.6.1, compiler 3.16.0. Netty n'est pas une dépendance directe (transitive) |
+| E3 | Mongo (l. 683-684) | « Quarkus 3.40.1 » | `wait-queue-timeout` **toujours absent** en 4.0.1 (vérifié dans le modèle de configuration de `quarkus-mongodb-client-4.0.1.jar`) → libellé à actualiser ; `maxTime` → `maxAwaitTime` non revérifié en 4.0.1 → mention « constaté en 3.40.1, non revérifié en 4.0.1 » |
+| E4 | API `operations` (l. 266-278) | `GET /{idBudget}/soldes` | `GET /budgets/v2/soldes?idCompte&mois&annee` (`BudgetsResource` l. 108-115) |
+| E5 | idem | absents | `GET /budgets/v2/{idBudget}` (l. 185) et `DELETE /budgets/v2/{idBudget}` (réinitialisation, l. 216) |
+| E6 | idem | `PUT /{idBudget}/etat` | **`POST`** `/budgets/v2/{idBudget}/etat?actif=` (l. 284-290) |
+| E7 | idem | `GET /{idBudget}/operations/{idOperation}` | **inexistant** |
+| E8 | idem | `PUT /{idBudget}/operations/{idOperation}` | **`POST`** (l. 393-398) |
+| E9 | idem | `POST /compte/{idCompte}/operations/libelles/override` (ressource budgets) | **inexistant** : seul l'admin l'expose |
+| E10 | idem | `POST /budgets/v2/admin/{idCompte}/operations/libelles/override` | `/budgets/v2/admin/compte/{idCompte}/operations/libelles/override` (`OperationsAPIEnum.OPERATIONS_LIBELLES_OVERRIDE`) |
+| E11 | API `utilisateurs` (l. 291) | `GET /utilisateurs/v2` (profil) | **inexistant** : seuls `/lastaccessdate` et `/preferences` |
+| E12 | API (toutes) | `/_info` absent des tableaux ; rôle « – » pour `parametrages` | `GET <base>/_info` `@PermitAll` ×4 (`RootAPIResource`) ; catégories en `@PermitAll` explicite |
+| E13 | Structure (l. 154, 159) | `UtilisateursDatabaseAdaptor`, `ComptesDatabaseAdaptor` | `UtilisateurDatabaseAdaptor`, `ComptesDatabaseAdaptator` (nom réel, faute comprise) |
+| E14 | Structure (l. 105) | `AbstractAPIResource` « Endpoint GET /info » | `/_info` |
+| E15 | Structure (l. 64, 122) | `api/spi/codecs/ComptePanacheCodec` | `communs/.../spi/codecs/ComptePanacheCodec` ; codecs modules : `comptes/business/model/RegisterPanacheCodecs`, `utilisateurs/config/codec/` |
+| E16 | Structure `communs` | absents | `config/ApiEnumJsonCustomizer`, `config/ClockConfig` (ADR-004), package `migrations/` (`MongoMigrationRunner`, `MigrationRepository`, `MigrationRecord`, `MigrationReflectionConfig`, `scripts/V001…V003`), `data/abstrait/` |
+| E17 | Structure `operations` | absents | `api/enums/ComptesApiUrlEnum`, `ParametragesApiUrlEnum` ; record `business/model/operation/LibelleBrutOperations` (P2) ; filtres `ComptesRestClientMetricsFilter`, `ParametragesRestClientMetricsFilter` |
+| E18 | Hexagonal (l. 51-94) | Ports sans précision | **Ports purs P2** (ADR-011, Phase 4) non décrits : `IXxxRepository` n'étendent plus Panache, adaptateurs `implements IXxxRepository, ReactivePanacheMongoRepository<X>`, aucun `org.bson` / Panache dans `business/ports`, verrouillé par `PortsPursArchitectureTest` ×5 |
+| E19 | Variables d'env. (l. 217-227) | `DATABASE_URL`, `DATABASE_NAME` variables Lambda | Ce sont des **paramètres SAM** (`DatabaseUrl`, `DatabaseName`) → `QUARKUS_MONGODB_CONNECTION_STRING` (suffixe `&ssl=true&authSource=admin&retryWrites=true&w=majority`) et `QUARKUS_MONGODB_DATABASE` (`sam.native.template.yaml` l. 47-53) ; `APP_CONFIG_URL_BACKENDS` posé sur `operations` seulement (l. 117) ; `DISABLE_SIGNAL_HANDLERS` absent du tableau ; défaut `%prod` de la base = `database` |
+| E20 | Tests (l. 749-764, 771-775) | `ci-sans-mongo` exclut « exactement cinq classes » ; « ces cinq classes n'ont pas été validées » | **8 classes** (`pom.xml` l. 114-123 : + `TestV003InitVersionBudgetsMongo`, `BudgetVersionMongoTest`, `BudgetRestVersionMongoTest`) ; 23 tests Mongo verts en local au Gate #3 Phases 3+4 ; commandes Mongo réel à compléter |
+| E21 | Tests (l. 789) | `-Dtest=BudgetServiceTest#testGetBudget` | méthode inexistante (ex. réel : `testGetBudgetActifSurCompteActif`) |
+| E22 | Tests (l. 756-758) | blocage Sonar « à confirmer par un run CI complet avec Docker » | statut à confirmer par le 👤 (Q-P4) avant réécriture ou retrait |
+| E23 | Déploiement (l. 860-884) | QUA / PROD seulement | `build-on-all.yml` : build JVM `-Pci-sans-mongo` sur toute branche hors `master`/`v**` ; Sonar : `install communs -DskipTests` puis `verify -Psonar,ci-sans-mongo` |
+| E24 | Ressources (l. 948) | lien `.github/copilot-instructions.md` | **fichier absent** (`.github/` ne contient que `plans/`, `workflows/`) → lien cassé |
+| E25 | `README.md` l. 153 | « Surefire exclut cinq classes » | 8 classes (même source que E20) |
+
+**Sans écart (vérifié)** : Quarkus 4.0.1, Java 25 (`maven.compiler.release`), Mandrel `jdk-25` (workflows), version applicative 26.0.0-SNAPSHOT, Lombok 1.18.48, JaCoCo 0.8.16, `MemorySize` 256, `Timeout` 15, index ADR 001-011 (fichiers et statuts), `/_info` ADR-008, collections, timeouts Mongo, image `mongo:7.0`, base dev `v12-app-dev`, `renovate.json` sans `customManager` (le texte d'`ARCHITECTURE.md` est juste).
+
+**Hors DOCly, signalés** : messages `echo` « ci-sans-mongo: Surefire exclut … » des 3 workflows (`build-on-all`, `build-on-master`, `build-on-tags`) qui ne listent que 5 classes (E20) ; plan 002 indique un `customManager` Renovate ajouté, absent de `renovate.json` (Q-P5).
+
+### Critères de réussite
+1. E1 à E25 corrigés, ou explicitement écartés par le 👤 au Gate #1 (trace dans le journal).
+2. Chaque chemin et verbe HTTP d'`ARCHITECTURE.md` correspond à un `@Path` + verbe de `*Resource` / `*APIEnum` (contrôle croisé par MAINa au Gate #4).
+3. Aucune version citée sans source dans un `pom.xml` / workflow / template SAM.
+4. Liens relatifs d'`ARCHITECTURE.md` et `README.md` résolus (aucun fichier absent).
+5. Aucune modification de code, de test ni de workflow ; wiki selon Q-P3.
+
+### Tâches
+#### T5.1 — Corriger `docs/ARCHITECTURE.md` (DOCly)
+- **Fichier :** `docs/ARCHITECTURE.md` uniquement.
+- **Couvrir :** E1 à E24 ; réécriture ciblée des sections concernées, sans refonte du reste.
+- **Acceptation :** critères 1 à 4 ; diff limité aux sections listées.
+
+#### T5.2 — Corriger `README.md` (DOCly)
+- **Fichier :** `README.md` ; **Couvrir :** E25 et tout chemin / verbe HTTP éventuellement repris du tableau d'`ARCHITECTURE.md`.
+
+#### T5.3 — Wiki backend (DOCly, **seulement si Q-P3 = oui** ; commit par le 👤)
+- `gestion-budget-serverless.wiki` : pages citant les endpoints ou versions corrigés ; historique d'architecture (clôture plan 004).
+
+#### T5.4 — Clôture du plan 004 (MAINa, après Gate #4 Phase 5)
+- Statut du plan → 🏁 Clôturé, index `.claude/plans/README.md`, critère global 7 coché.
+
+> ADR-005 → `Acceptée` : **fait** (Phase 0, 896e0bd). Aucun nouvel ADR (aucune décision d'architecture).
 
 ---
 
@@ -611,7 +752,9 @@ Parallélisation limitée aux modules feuilles (`comptes`, `parametrages`, `util
 ## Dépendances
 
 ```
-Phase 0 (hotfix) ──► Phase 1 ──► Phase 2 ──► [Phase 3 + Phase 4 : PR unique] ──► Phase 5
+Phase 0 (hotfix) ──► Phase 1 ──► Phase 2 ──► [Phase 3 + Phase 4 : PR unique] ──► Gate #1 (T4.6 + Phase 5)
+                                                                                   ├──► T4.6 (DEVon si T-B/C → QALvin) ──┐
+                                                                                   └──► Phase 5 (DOCly) ─────────────────┴──► clôture plan 004
 ```
 Phases 3 et 4 dans une même PR, avec des gates communs (séquencement dans la section Phases 3 + 4).
 Chaque phase : Gate #2 (code) → Gate #3 (tests) ; Gate #4 global en fin de plan. Republier `communs` avant les modules.
@@ -677,6 +820,9 @@ Chaque phase : Gate #2 (code) → Gate #3 (tests) ; Gate #4 global en fin de pla
 | T4.3 | 2026-11-29 | Tests livrés (d01fcd7) | ℹ️ | 1002 tests, 0 échec (`-Pci-sans-mongo`), couverture ≥ 80 % en branches sur les classes touchées sauf `ParametragesService` (65 %, dette antérieure), régression prouvée. Tests Mongo non exécutés par QALvin en local (Docker absent) : branche poussée par le 👤 pour la CI. *(Décompte corrigé le 2026-11-29 : 23 tests Mongo, et non 25 : 4 V003 + 17 `BudgetVersionMongoTest` + 2 `BudgetRestVersionMongoTest`.)* Décisions 👤 : **Q-D** `BUG-AP004-T4.3-OIDC-TIMEOUT` corrigé dans ce lot (T4.3-bis) ; **Q-E** `ParametragesService` toléré, tâche séparée T4.6. Gate #3 après un run CI vert, natif et Mongo |
 | #3 (Phases 3 + 4) | 2026-11-29 | Validation tests T4.3 | ✅ GO | Gate #3 Phases 3+4 : GO du user (2026-11-29), 23 tests Mongo locaux verts, CI native + sans Mongo verte sur 2e1b8a9 (PR #244). Suite : T4.5 (DOCly), puis Gate #4 |
 | T4.5 | 2026-11-29 | Documentation Phases 3 + 4 | ℹ️ Réalisée, **Gate #4 en attente** | `ARCHITECTURE.md` (409 verrou optimiste, V003, OIDC 503, corrélation `awsTraceId`, mentions Micrometer / JWT maison corrigées), ADR-011 aligné (corps « Acceptée » + note de mise en œuvre), notes ADR-001 / 003 / 005 / 007 / 009, `PHASE_4_SUPPRESSIONS_A_FAIRE.md` marqué, plan 001 T8.1 clôturé, `.claude/CLAUDE.md`, wiki backend (commit par le 👤). Reste hors gate (👤) : V003 en QUA avant trafic, contrôle QUA de la corrélation, drop `jwks_auth_signing_keys` QUA puis PROD, texte 409 dans le plan IHM 011 |
+| #4 (Phases 3 + 4) | 2026-12-01 (consigné) | Documentation + clôture Phases 3 + 4 | ✅ GO | Déclaré par le 👤 dans la demande de cadrage du 2026-12-01 (Gate #3 validé, Gate #4 clôturé, wiki commité). PR #244 / #246 mergées le 2026-11-29. Contrôles QUA et drop `jwks_auth_signing_keys` : 👤 uniquement, hors agents |
+| — | 2026-12-01 | Cadrage T4.6 + Phase 5 (MAINa) | ℹ️ Gate #1 en attente | Branche `docs/ap004-phase5-cadrage` depuis master 8197e02. T4.6 : `ParametragesService` 21/30 branches (70,0 %) en local, 8 branches manquées sur 9 inatteignables (gardes mortes) → plafond 73,3 % par les tests seuls ; options T-A / T-B (reco) / T-C. Phase 5 : 25 écarts vérifiés (E1-E25), dont verbes et chemins HTTP, structure, variables d'environnement, `ci-sans-mongo` (8 classes et non 5), lien cassé. Questions Q-T1, Q-P1 à Q-P5. Aucun agent lancé |
+| #1 (T4.6 + Phase 5) | 2026-12-01 | Validation du cadrage T4.6 + Phase 5 | ✅ GO | **Q-T1 = T-B** (DEVon retire les gardes mortes sans changer le comportement, ternaires de log conservés ; cible ≈ 88,9 % branches), puis QALvin. **Q-P1** : 2 branches parallèles `test/ap004-t46` et `docs/ap004-phase5`, créées depuis `docs/ap004-phase5-cadrage` (3385d7f + ce GO), le cadrage n'étant pas encore sur `master`. **Q-P2** : `README.md` inclus. **Q-P3** : wiki backend inclus (DOCly modifie, le 👤 commite). **Q-P4** : blocage Sonar / Dev Services (E22) n'est plus observé → paragraphe retiré. **Q-P5** : tâche DEVon **T4.6c** sur `test/ap004-t46` : `echo` des 3 workflows (8 classes) ; incohérence plan 002 / `renovate.json` constatée par MAINa : `customManager` ajouté (27d4d0e) puis **retiré par le 👤** (89ad412 « rollback renovate », 2026-07-08, avec le contrôle CI) → `renovate.json` non modifié, plan 002 corrigé factuellement (note), décision sur son statut au 👤 |
 
 ### ⚠️ Dette et limites connues (Phase 2)
 
