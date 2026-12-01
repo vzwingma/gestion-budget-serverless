@@ -83,6 +83,42 @@ class ParametragesServiceTest {
 
 
     @Test
+    void testGetCategorieById_correspondanceSousCategorieUlterieureRemplaceCategorie() {
+        String idCommun = "id-commun";
+        CategorieOperations categorieCorrespondanceInitiale = new CategorieOperations();
+        categorieCorrespondanceInitiale.setId(idCommun);
+        categorieCorrespondanceInitiale.setActif(true);
+        categorieCorrespondanceInitiale.setLibelle("Correspondance catégorie initiale");
+        SsCategorieOperations sousCategorieTemoin = new SsCategorieOperations();
+        sousCategorieTemoin.setId("sous-categorie-temoin");
+        sousCategorieTemoin.setActif(true);
+        categorieCorrespondanceInitiale.setListeSSCategories(new HashSet<>(List.of(sousCategorieTemoin)));
+
+        CategorieOperations categorieParenteUlterieure = new CategorieOperations();
+        categorieParenteUlterieure.setId("parent-ulterieur");
+        categorieParenteUlterieure.setActif(true);
+        categorieParenteUlterieure.setLibelle("Parent ultérieur");
+        SsCategorieOperations sousCategorieCorrespondanceUlterieure = new SsCategorieOperations();
+        sousCategorieCorrespondanceUlterieure.setId(idCommun);
+        sousCategorieCorrespondanceUlterieure.setActif(true);
+        sousCategorieCorrespondanceUlterieure.setLibelle("Correspondance sous-catégorie ultérieure");
+        categorieParenteUlterieure.setListeSSCategories(new HashSet<>(List.of(sousCategorieCorrespondanceUlterieure)));
+
+        when(parametrageServiceProvider.chargeCategories())
+                .thenReturn(Multi.createFrom().items(categorieCorrespondanceInitiale, categorieParenteUlterieure));
+
+        AbstractCategorieOperations resultat = parametrageAppProvider.getCategorieById(idCommun).await().indefinitely();
+
+        assertInstanceOf(SsCategorieOperations.class, resultat);
+        SsCategorieOperations sousCategorie = (SsCategorieOperations) resultat;
+        assertEquals("Correspondance sous-catégorie ultérieure", sousCategorie.getLibelle());
+        assertNotNull(sousCategorie.getCategorieParente());
+        assertEquals("parent-ulterieur", sousCategorie.getCategorieParente().getId());
+        assertEquals("Parent ultérieur", sousCategorie.getCategorieParente().getLibelle());
+        verify(parametrageServiceProvider, times(1)).chargeCategories();
+    }
+
+    @Test
     void testGetNoCategorieById() {
         // Lancement du test
         CompletionException exception = assertThrows(CompletionException.class,

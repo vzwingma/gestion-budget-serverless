@@ -17,6 +17,7 @@ Cet index est **synthétique** : liste des plans + statut global uniquement (pas
 
 ## 📋 Plans Archivés / Complétés
 
+- [`007_nettoyage_mutiny_cible.plan.md`](./007_nettoyage_mutiny_cible.plan.md) — 🏁 **Clôturé (Gate #4 GO, 2026-12-01)**. Lot B de la revue Mutiny livré : garde `ifNull()` redondante retirée, parcours de catégories simplifié en conservant la sélection ; 14 tests ciblés verts, couverture et détection de régression consignées ; aucune mise à jour documentaire applicative requise.
 - [`006_upgrade_quarkus4_jackson3.plan.md`](./006_upgrade_quarkus4_jackson3.plan.md) — 🏁 **Clôturé** (Gate #4 GO, 2026-11-23).
 - [`005_info_endpoint_public.plan.md`](./005_info_endpoint_public.plan.md) — 🏁 **Clôturé (Gate #4, 2026-11-04)**. `/_info` public sur les 4 services (lisible en 200 même avec un jeton invalide) : tenant OIDC `info-public` + `InfoPublicTenantResolver`, ADR-008 `Acceptée` ; PR #228 mergée (12c5525), déployé en QUA.
 - [`003_remediation_sonar.plan.md`](./003_remediation_sonar.plan.md) — 🏁 **Clôturé (Phases A-E complétées, 2026-07-21)**. Remédiation 314 issues SonarCloud OPEN (`vzwingma_gestion-budget-serverless`) → 0 issue réelle traitable restante. Phase A (blocker + majeurs `MongoMigrationRunner.java`) ✅ 8/9 issues (S125 introuvable). Phase B (S8688 `.now()` UTC, 18 issues, [`docs/adr/004-clock-injection-convention.md`](../../docs/adr/004-clock-injection-convention.md)) ✅ 18/18, T B.1 `communs` + T B.2 `operations`/`utilisateurs`, vigilance clonage mois suivant validée QALvin. Phase C (S8924 imports statiques Mockito, mécanique) ✅ 267/267 en 4 lots. Phase D (reliquats S7467/S6213/S5778/S8700) ✅ ~17 issues. Phase E (2 reliquats post-merge scan PR#202) ✅ S5778 régression + S7467/bugfix logique réel `BudgetService.java` (propagation `DataNotFoundException`), conflit de merge Phase D/Phase E résolu manuellement, `operations` 92/92 + `utilisateurs` 36/36 verts, poussé branche `fix/sonar-phase-e` commit `a3ecbe6` (PR à ouvrir/merger par l'utilisateur pour scan Sonar final). Gates #2/#3 obtenues toutes phases. **3 points de suivi résiduel documentés en clôture** : (1) 4 issues hors-scope (S2259 x2, S101, S2143) suivies séparément via tâche spawnée `task_c58e6b55`, non traitée à date ; (2) 5 issues dette acceptée ADR-004 (S6813 x3 + S107 x2) à marquer "Won't Fix" par l'utilisateur ; (3) validation Mongo réelle `TestMigrationRepository`/`TestMigrationRepositoryPersistence` toujours différée (voir section "Action de clôture différée" du plan, non résolue).
@@ -92,5 +93,5 @@ Pour contribuer ou modifier un plan existant :
 
 ---
 
-**Dernière mise à jour :** 2026-11-29 (Plan 004 — Phases 3 + 4 : Gate #3 GO, documentation T4.5 réalisée, Gate #4 en attente)
+**Dernière mise à jour :** 2026-12-01 (Plan 007 clôturé au Gate #4)
 **Gestionnaire des Plans :** ⚫ MAINa & 👤 Développeur humain

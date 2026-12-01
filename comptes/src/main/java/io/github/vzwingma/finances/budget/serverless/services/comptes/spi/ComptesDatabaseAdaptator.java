@@ -74,9 +74,6 @@ public class ComptesDatabaseAdaptator implements IComptesRepository, ReactivePan
         try {
             return find("id = ?1 and actif = ?2", idCompte, true)
                     .singleResultOptional()
-                    .onItem()
-                    .ifNull()
-                    .failWith(new DataNotFoundException("Compte non trouvé"))
                     .map(compte -> compte.orElse(CompteBancaire.getCompteInactif()).getActif())
                     .invoke(compteActif -> LOGGER.info("Compte actif ? {}", compteActif));
         } catch (Exception e) {

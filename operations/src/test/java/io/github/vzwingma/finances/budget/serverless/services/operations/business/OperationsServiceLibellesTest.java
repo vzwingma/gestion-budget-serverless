@@ -103,4 +103,13 @@ class OperationsServiceLibellesTest {
         LibelleBrutOperations sansId = new LibelleBrutOperations(null, null, null, 5);
         assertTrue(nouvelAlgorithme(List.of(sansId)).isEmpty());
     }
+
+    @Test
+    void testNouvelAlgorithme_tiretInterneConserve_commentaireRetire() {
+        List<LibelleBrutOperations> groupes = List.of(
+                new LibelleBrutOperations("Coca-Cola", "c1", "s1", 2),
+                new LibelleBrutOperations("Coca-Cola - promo", "c1", "s1", 1),
+                new LibelleBrutOperations("[Auto] Coca-Cola -", "c1", "s1", 1));
+        assertEquals(List.of("Coca-Cola|c1|s1|4"), LibellesReference.resume(nouvelAlgorithme(groupes)));
+    }
 }
