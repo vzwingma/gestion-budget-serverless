@@ -1,7 +1,7 @@
 # Plan d'Action 007 — Nettoyage Mutiny ciblé
 
 **Date de création :** 2026-12-01
-**Statut :** 🔄 En cours — Phase 3
+**Statut :** ✅ Complété — Gate #4 GO
 **Objectif Prioritaire :** LOW
 **ADR associé :** aucun — simplifications internes sans décision structurante ni changement de contrat.
 
@@ -63,7 +63,7 @@ Le 2026-12-01, 👤 a choisi l'option B recommandée par ARCos : retirer le test
 - **Couvrir :** réutiliser les tests actuels des comptes actif/inactif et des catégories trouvées/non trouvées ; ajouter uniquement un cas manquant pour prouver le maintien de la sélection de la dernière correspondance.
 - **Acceptation :** tests ciblés verts ; résultat de la vérification de régression et couverture du code modifié rapportés, sans seuil de couverture artificiel pour la suppression d'une garde redondante.
 
-### Phase 3 — Vérification documentaire et clôture — 🔄 En cours
+### Phase 3 — Vérification documentaire et clôture — ✅ Complétée
 
 **Dépendance :** Phase 2 terminée et Gate #3 GO.
 **Responsable :** 🟣 DOCly.
@@ -118,4 +118,4 @@ Gate #0 GO → plan → Gate #1 → Phase 1 (code) → Gate #2
 | #1 | 2026-12-01 | Validation du plan | ✅ GO | Périmètre et critères acceptés ; démarrage de la phase 1. |
 | #2 | 2026-12-01 | Validation du code | ✅ GO | 13 tests ciblés verts ; diff limité aux deux classes prévues ; revue Copilot sans problème significatif. Démarrage de la phase 2. |
 | #3 | 2026-12-01 | Validation des tests | ✅ GO | 14 tests ciblés verts ; couverture et détection de régression consignées au rapport de phase 2. Démarrage de la phase 3. |
-| #4 | — | Clôture documentaire | ⏳ En attente | Évaluation documentaire préliminaire disponible, sans validation ni clôture présumée. |
+| #4 | 2026-12-01 | Clôture documentaire | ✅ GO | Phase 3 complétée ; aucun changement documentaire applicatif requis ; plan 007 clôturé. |
