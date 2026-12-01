@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * AP004 T4.2-P (T4.3, ADR-010 / P2) : les ports de {@code business/ports} du module {@code parametrages} sont purs. Aucun n'importe ni ne
+ * AP004 T4.2-P (T4.3, option P2 « ports purs partiels » du plan 004, Phase 4 ; pas d'ADR dédié) : les ports de {@code business/ports} du module {@code parametrages} sont purs. Aucun n'importe ni ne
  * cite {@code io.quarkus.mongodb.panache}, {@code org.bson} ni {@code com.mongodb} : la persistance reste un détail de
  * l'adaptateur {@code spi}. Pas d'ArchUnit dans le projet : lecture des sources (le test s'exécute depuis le répertoire du module).
  *

@@ -591,7 +591,7 @@ Parallélisation limitée aux modules feuilles (`comptes`, `parametrages`, `util
 
 ---
 
-## Lot T4.6 — Dette de couverture `ParametragesService` (QALvin) — ⏳ cadré, Gate #1 en attente
+## Lot T4.6 — Dette de couverture `ParametragesService` (QALvin) — ✅ terminé (Gate #1 GO, Gate #2 GO, Gate #3 GO 2026-12-01 ; branches 16/18 = 88,9 %, rapport [`T4_6_TESTS_REPORT.md`](./004_reports/T4_6_TESTS_REPORT.md))
 
 ### Mesure (MAINa, 2026-12-01, `master` 8197e02)
 - Commande : `mvn -B -Psonar,ci-sans-mongo clean verify -pl parametrages -am` → BUILD SUCCESS ; communs 289 tests (1 ignoré), parametrages 83 tests, 0 échec.

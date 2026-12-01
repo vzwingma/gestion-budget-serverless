@@ -12,8 +12,12 @@ import io.smallrye.mutiny.Multi;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import com.mongodb.MongoException;
+import io.github.vzwingma.finances.budget.services.communs.utils.exceptions.DataNotFoundException;
+
 import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CompletionException;
 
 import static org.mockito.Mockito.mock;
@@ -163,6 +167,193 @@ class ParametragesServiceTest {
                 .thenReturn(Multi.createFrom().item(catSansSsCat));
         List<CategorieOperations> liste = parametrageAppProvider.getCategories().await().indefinitely();
         assertTrue(liste.isEmpty());
+    }
+
+    // ---------- Helpers T4.6 ----------
+
+    private static SsCategorieOperations ssCat(String id, String libelle, boolean actif) {
+        SsCategorieOperations s = new SsCategorieOperations();
+        s.setId(id);
+        s.setLibelle(libelle);
+        s.setActif(actif);
+        return s;
+    }
+
+    private static CategorieOperations cat(String id, String libelle, boolean actif, Set<SsCategorieOperations> ssCats) {
+        CategorieOperations c = new CategorieOperations();
+        c.setId(id);
+        c.setLibelle(libelle);
+        c.setActif(actif);
+        c.setListeSSCategories(ssCats);
+        return c;
+    }
+
+    // ---------- Limites : liste de sous-catégories null / vide / toutes inactives ----------
+
+    @Test
+    void testGetCategoriesActiveAvecListeSsCategoriesNull() {
+        // Catégorie active mais listeSSCategories == null → filtrée (pas de NPE)
+        when(parametrageServiceProvider.chargeCategories())
+                .thenReturn(Multi.createFrom().item(cat("null-ss", "NullSs", true, null)));
+
+        List<CategorieOperations> liste = parametrageAppProvider.getCategories().await().indefinitely();
+
+        assertNotNull(liste);
+        assertTrue(liste.isEmpty(), "Une catégorie sans liste de sous-catégories (null) doit être filtrée");
+    }
+
+    @Test
+    void testGetCategoriesDepotVide() {
+        when(parametrageServiceProvider.chargeCategories()).thenReturn(Multi.createFrom().empty());
+
+        List<CategorieOperations> liste = parametrageAppProvider.getCategories().await().indefinitely();
+
+        assertNotNull(liste);
+        assertTrue(liste.isEmpty());
+    }
+
+    @Test
+    void testGetCategorieByIdDepotVideDataNotFound() {
+        when(parametrageServiceProvider.chargeCategories()).thenReturn(Multi.createFrom().empty());
+
+        CompletionException exception = assertThrows(CompletionException.class,
+                () -> parametrageAppProvider.getCategorieById("n-importe-quoi").await().indefinitely());
+
+        assertInstanceOf(DataNotFoundException.class, exception.getCause());
+    }
+
+    @Test
+    void testGetCategoriesToutesSsCategoriesInactivesRetourneCategorieAvecListeVide() {
+        // Comportement actuel figé : la catégorie (active, liste non vide) est retournée, ss-catégories inactives écartées
+        Set<SsCategorieOperations> ss = new HashSet<>(Set.of(ssCat("ss1", "Ss1", false), ssCat("ss2", "Ss2", false)));
+        when(parametrageServiceProvider.chargeCategories())
+                .thenReturn(Multi.createFrom().item(cat("c1", "C1", true, ss)));
+
+        List<CategorieOperations> liste = parametrageAppProvider.getCategories().await().indefinitely();
+
+        assertEquals(1, liste.size());
+        assertEquals("c1", liste.getFirst().getId());
+        assertNotNull(liste.getFirst().getListeSSCategories());
+        assertTrue(liste.getFirst().getListeSSCategories().isEmpty());
+    }
+
+    @Test
+    void testGetCategorieByIdNullDataNotFound() {
+        // Comportement actuel figé : id null → aucune correspondance → DataNotFoundException (pas de NPE)
+        CompletionException exception = assertThrows(CompletionException.class,
+                () -> parametrageAppProvider.getCategorieById(null).await().indefinitely());
+
+        assertInstanceOf(DataNotFoundException.class, exception.getCause());
+    }
+
+    // ---------- Nominal ----------
+
+    @Test
+    void testGetCategoriesPlusieursCategoriesActives() {
+        CategorieOperations c1 = cat("c1", "C1", true, new HashSet<>(Set.of(ssCat("s1", "S1", true))));
+        CategorieOperations c2 = cat("c2", "C2", true, new HashSet<>(Set.of(ssCat("s2", "S2", true), ssCat("s3", "S3", true))));
+        CategorieOperations inactive = cat("c3", "C3", false, new HashSet<>(Set.of(ssCat("s4", "S4", true))));
+        when(parametrageServiceProvider.chargeCategories())
+                .thenReturn(Multi.createFrom().items(c1, c2, inactive));
+
+        List<CategorieOperations> liste = parametrageAppProvider.getCategories().await().indefinitely();
+
+        assertEquals(2, liste.size());
+        assertEquals(List.of("c1", "c2"), liste.stream().map(CategorieOperations::getId).toList());
+        assertEquals(1, liste.get(0).getListeSSCategories().size());
+        assertEquals(2, liste.get(1).getListeSSCategories().size());
+    }
+
+    @Test
+    void testGetCategoriesMelangeSsCategoriesActivesInactives() {
+        CategorieOperations source = cat("c1", "Parent", true, new HashSet<>(Set.of(
+                ssCat("actif", "Actif", true), ssCat("inactif", "Inactif", false))));
+        when(parametrageServiceProvider.chargeCategories()).thenReturn(Multi.createFrom().item(source));
+
+        List<CategorieOperations> liste = parametrageAppProvider.getCategories().await().indefinitely();
+
+        assertEquals(1, liste.size());
+        Set<SsCategorieOperations> ss = liste.getFirst().getListeSSCategories();
+        assertEquals(1, ss.size(), "Seules les sous-catégories actives sont clonées");
+        SsCategorieOperations clone = ss.iterator().next();
+        assertEquals("actif", clone.getId());
+        assertTrue(clone.isActif());
+        // Parent réinjecté
+        assertNotNull(clone.getCategorieParente());
+        assertEquals("c1", clone.getCategorieParente().getId());
+        assertEquals("Parent", clone.getCategorieParente().getLibelle());
+    }
+
+    @Test
+    void testGetCategorieByIdSousCategorieAvecParent() {
+        CategorieOperations source = cat("c1", "Parent", true, new HashSet<>(Set.of(
+                ssCat("s1", "Sous 1", true), ssCat("s2", "Sous 2", true))));
+        when(parametrageServiceProvider.chargeCategories()).thenReturn(Multi.createFrom().item(source));
+
+        AbstractCategorieOperations res = parametrageAppProvider.getCategorieById("s2").await().indefinitely();
+
+        assertInstanceOf(SsCategorieOperations.class, res);
+        SsCategorieOperations ss = (SsCategorieOperations) res;
+        assertEquals("Sous 2", ss.getLibelle());
+        assertEquals("c1", ss.getCategorieParente().getId());
+        assertEquals("Parent", ss.getCategorieParente().getLibelle());
+    }
+
+    @Test
+    void testGetCategorieByIdSousCategorieInactiveNonTrouvee() {
+        // Une sous-catégorie inactive est absente du résultat de getCategories → introuvable
+        CategorieOperations source = cat("c1", "Parent", true, new HashSet<>(Set.of(
+                ssCat("actif", "Actif", true), ssCat("inactif", "Inactif", false))));
+        when(parametrageServiceProvider.chargeCategories()).thenReturn(Multi.createFrom().item(source));
+
+        CompletionException exception = assertThrows(CompletionException.class,
+                () -> parametrageAppProvider.getCategorieById("inactif").await().indefinitely());
+
+        assertInstanceOf(DataNotFoundException.class, exception.getCause());
+    }
+
+    @Test
+    void testGetCategoriesCopieDefensive() {
+        SsCategorieOperations ssSource = ssCat("s1", "Sous", true);
+        CategorieOperations source = cat("c1", "Parent", true, new HashSet<>(Set.of(ssSource)));
+        when(parametrageServiceProvider.chargeCategories()).thenReturn(Multi.createFrom().item(source));
+
+        List<CategorieOperations> liste = parametrageAppProvider.getCategories().await().indefinitely();
+        CategorieOperations resultat = liste.getFirst();
+        // Modification du résultat
+        resultat.setLibelle("MODIFIE");
+        resultat.setActif(false);
+        resultat.getListeSSCategories().clear();
+
+        assertNotSame(source, resultat, "Le résultat doit être une copie");
+        assertEquals("Parent", source.getLibelle());
+        assertTrue(source.isActif());
+        assertEquals(1, source.getListeSSCategories().size());
+        assertNull(ssSource.getCategorieParente(), "La source ne doit pas recevoir le parent réinjecté");
+    }
+
+    // ---------- Erreurs ----------
+
+    @Test
+    void testGetCategoriesErreurRepositoryPropagee() {
+        MongoException erreur = new MongoException("Mongo KO");
+        when(parametrageServiceProvider.chargeCategories()).thenReturn(Multi.createFrom().failure(erreur));
+
+        MongoException lancee = assertThrows(MongoException.class,
+                () -> parametrageAppProvider.getCategories().await().indefinitely());
+
+        assertSame(erreur, lancee, "L'erreur du repository doit être propagée telle quelle");
+    }
+
+    @Test
+    void testGetCategorieByIdErreurRepositoryPropageeSansDataNotFound() {
+        MongoException erreur = new MongoException("Mongo KO");
+        when(parametrageServiceProvider.chargeCategories()).thenReturn(Multi.createFrom().failure(erreur));
+
+        MongoException lancee = assertThrows(MongoException.class,
+                () -> parametrageAppProvider.getCategorieById("c1").await().indefinitely());
+
+        assertSame(erreur, lancee, "Pas de DataNotFoundException à tort : l'erreur technique est propagée");
     }
 
 }
