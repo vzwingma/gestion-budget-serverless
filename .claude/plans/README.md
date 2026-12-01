@@ -10,7 +10,7 @@ Cet index est **synthétique** : liste des plans + statut global uniquement (pas
 
 ## 📂 Plans Actifs / En Cours
 
-Aucun plan actif.
+- [`008_corrections_npe_openapi.plan.md`](./008_corrections_npe_openapi.plan.md) — 🔵 **En cours** (Gate #1 GO 2026-12-01). Correctifs hors plan : NPE d'une opération sans sous-catégorie (A1 : tolérance, 200) et `@OpenAPIDefinition` ignorée (B1 : propriétés `info-*` + `@Tag`). Volet IHM : plan IHM 013 (C1).
 
 ---
 
