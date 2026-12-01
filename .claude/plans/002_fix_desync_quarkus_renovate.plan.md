@@ -4,6 +4,12 @@
 **Statut :** 🔵 En cours
 **Porteur :** ⚫ MAINa
 
+> ⚠️ **Note factuelle (MAINa, 2026-12-01, plan 004 Q-P5)** : le `customManager` de la Phase 1 a été ajouté
+> (27d4d0e, 2026-07-08) puis **retiré par le 👤** le même jour (89ad412 « rollback renovate », qui retire aussi
+> l'étape CI « Check Quarkus version sync » de `build-on-master.yml`). À date, `renovate.json` ne contient aucun
+> `customManager` et aucun contrôle de synchronisation n'existe en CI : les statuts « ✅ complétée » des Phases 1 et 3
+> ci-dessous décrivent un état annulé. Statut du plan (clôture, abandon ou reprise) : décision 👤.
+
 ---
 
 ## Contexte
