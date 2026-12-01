@@ -53,7 +53,7 @@ jobs:
       # Runs the Build with Maven
       - name: Build Communs with Maven
         run: |
-          echo "ci-sans-mongo: Surefire exclut TestMigrationRepository, TestMigrationRepositoryConcurrence, TestMigrationRepositoryPersistence, UtilisateurDatabaseAdaptorMongoTest et OperationDatabaseAdaptorMongoTest"
+          echo "ci-sans-mongo: Surefire exclut TestMigrationRepository, TestMigrationRepositoryConcurrence, TestMigrationRepositoryPersistence, TestV003InitVersionBudgetsMongo, UtilisateurDatabaseAdaptorMongoTest, OperationDatabaseAdaptorMongoTest, BudgetVersionMongoTest et BudgetRestVersionMongoTest"
           mvn clean install -B -Pci-sans-mongo --file communs/pom.xml
       # Publish
       - name: Publish to GitHub Packages Apache Maven
@@ -123,7 +123,7 @@ jobs:
       # Runs a single command using the runners shell
       - name: Build ${{ matrix.display }} Native App with Maven
         run: |
-          echo "ci-sans-mongo: Surefire exclut TestMigrationRepository, TestMigrationRepositoryConcurrence, TestMigrationRepositoryPersistence, UtilisateurDatabaseAdaptorMongoTest et OperationDatabaseAdaptorMongoTest"
+          echo "ci-sans-mongo: Surefire exclut TestMigrationRepository, TestMigrationRepositoryConcurrence, TestMigrationRepositoryPersistence, TestV003InitVersionBudgetsMongo, UtilisateurDatabaseAdaptorMongoTest, OperationDatabaseAdaptorMongoTest, BudgetVersionMongoTest et BudgetRestVersionMongoTest"
           mvn install -B -P native,ci-sans-mongo -Dnative -Dquarkus.native.container-build=true -Dquarkus.native.builder-image=quay.io/quarkus/ubi-quarkus-mandrel-builder-image:jdk-25 --file ${{ matrix.module }}/pom.xml
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
