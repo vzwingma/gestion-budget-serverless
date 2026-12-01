@@ -1,7 +1,7 @@
 # Plan d'Action 004 — Revue architecture backend : sécurisation, fiabilisation, modernisation Quarkus/Mongo
 
 **Date création :** 2026-10-25
-**Statut :** 🔵 En cours — Phases 0 et 1 ✅ clôturées (PR #220, #224, #225, #226 mergées ; QUA déployé, contrôle QUA par le 👤) ; Phase 2 ✅ clôturée (Gate #4 GO 2026-11-27 ; #233-#235, #241 mergées) ; Phases 3 + 4 ✅ clôturées (Gate #4 GO déclaré par le 👤, consigné le 2026-12-01 ; PR #244 et #246 mergées le 2026-11-29 ; contrôles QUA et drop `jwks_auth_signing_keys` à la charge du 👤) ; **T4.6 (dette couverture `ParametragesService`) et Phase 5 (docs) : cadrées le 2026-12-01, Gate #1 GO 2026-12-01 (T-B) ; DEVon (T4.6a/c) et DOCly (Phase 5) en cours**
+**Statut :** 🏁 Clôturé (2026-12-01, T5.4) — Phases 0 à 5 et T4.6 ✅ (Gate #4 Phase 5 GO et Gate #3 T4.6 GO le 2026-12-01). Branches `docs/ap004-phase5-cadrage`, `test/ap004-t46`, `docs/ap004-phase5` à pousser et fusionner par le 👤 ; reste à la charge du 👤 : voir « Clôture du plan 004 »
 **Porteur :** ⚫ MAINa
 **ADR liés :** [ADR-005 — Authentification JWT via extension Quarkus](../../docs/adr/005-authentification-jwt-extension-quarkus.md) (`Acceptée` pour le principe ; choix final oidc / smallrye-jwt par essai Phase 0) · ADR-002 (migrations maison, maintenu) · ADR-004 (`Clock`, maintenu)
 
@@ -591,7 +591,7 @@ Parallélisation limitée aux modules feuilles (`comptes`, `parametrages`, `util
 
 ---
 
-## Lot T4.6 — Dette de couverture `ParametragesService` (QALvin) — ⏳ cadré, Gate #1 en attente
+## Lot T4.6 — Dette de couverture `ParametragesService` (QALvin) — ✅ terminé (Gate #1 GO, Gate #2 GO, Gate #3 GO 2026-12-01 ; branches 16/18 = 88,9 %, rapport [`T4_6_TESTS_REPORT.md`](./004_reports/T4_6_TESTS_REPORT.md))
 
 ### Mesure (MAINa, 2026-12-01, `master` 8197e02)
 - Commande : `mvn -B -Psonar,ci-sans-mongo clean verify -pl parametrages -am` → BUILD SUCCESS ; communs 289 tests (1 ignoré), parametrages 83 tests, 0 échec.
@@ -641,7 +641,7 @@ appeler les méthodes privées par réflexion, à proscrire). Décision 👤 req
 
 ---
 
-## Organisation T4.6 + Phase 5 (proposition MAINa, Gate #1 en attente)
+## Organisation T4.6 + Phase 5 (validée au Gate #1 du 2026-12-01)
 
 | Lot | Branche (depuis `master`) | PR | Agents | Gates |
 |---|---|---|---|---|
@@ -671,7 +671,7 @@ appeler les méthodes privées par réflexion, à proscrire). Décision 👤 req
 
 ---
 
-## Phase 5 — Documentation : correction complète de la dérive d'`ARCHITECTURE.md` (Lot 9, DOCly) — ⏳ cadrée, Gate #1 en attente
+## Phase 5 — Documentation : correction complète de la dérive d'`ARCHITECTURE.md` (Lot 9, DOCly) — ✅ terminée (Gate #4 GO 2026-12-01)
 
 ### Contexte (cadrage MAINa du 2026-12-01, sur `master` 8197e02)
 - Périmètre initial : dérive D1 (versions, collections, verbes HTTP, ADR 003-005, Micrometer, clé API console).
@@ -769,7 +769,7 @@ Chaque phase : Gate #2 (code) → Gate #3 (tests) ; Gate #4 global en fin de pla
 4. 0 classe dupliquée parmi les 7 listées.
 5. p95 création d'opération QUA mesuré avant/après Phase 2.
 6. Build natif + déploiement QUA verts à chaque phase ; contrat API inchangé.
-7. `docs/ARCHITECTURE.md` aligné avec le code ; ADR-005 statut final.
+7. ✅ `docs/ARCHITECTURE.md` aligné avec le code (Phase 5, E1-E25, Gate #4 GO 2026-12-01) ; ADR-005 `Acceptée` (statut final).
 
 ## Plan d'exécution
 
@@ -778,6 +778,14 @@ Chaque phase : Gate #2 (code) → Gate #3 (tests) ; Gate #4 global en fin de pla
 - Phases suivantes : après Gate #3 de la phase précédente.
 
 ---
+
+## Clôture du plan 004 (T5.4, 2026-12-01) — points restant à la charge du 👤
+
+- **Fusion, dans l'ordre** : `docs/ap004-phase5-cadrage` → `test/ap004-t46` → `docs/ap004-phase5` (push et PR par le 👤 ; aucun agent ne pousse ni ne fusionne).
+- **Tags PROD** : `build-on-tags.yml` se déclenche sur tout tag (`tags: '*'`), pas seulement `v*` : à confirmer (voulu ou à restreindre).
+- **Plan 002** : décision sur son statut (clôturer, abandonner ou reprendre) ; `customManager` Renovate retiré par 89ad412 (note factuelle 17ffaad).
+- **Wikis** : commit du wiki backend (`Conception-globale`, `Conception-µS-Operations`, `Conception-µS-Utilisateurs`, `Opérations-sur-AWS`) et du wiki IHM (`Historique-de-l'Architecture.md`).
+- **Rappels des phases précédentes (hors agents)** : contrôles QUA (V003 avant trafic, corrélation `awsTraceId`, `kid` réel, cold start) ; drop `jwks_auth_signing_keys` QUA puis PROD après `mongoexport` ; plan IHM 010 (401) avant PROD ; textes 409 / 503 à reporter dans le plan IHM 011.
 
 ## 🚦 Journal des gates
 
@@ -827,6 +835,8 @@ Chaque phase : Gate #2 (code) → Gate #3 (tests) ; Gate #4 global en fin de pla
 | #1 (T4.6 + Phase 5) | 2026-12-01 | Validation du cadrage T4.6 + Phase 5 | ✅ GO | **Q-T1 = T-B** (DEVon retire les gardes mortes sans changer le comportement, ternaires de log conservés ; cible ≈ 88,9 % branches), puis QALvin. **Q-P1** : 2 branches parallèles `test/ap004-t46` et `docs/ap004-phase5`, créées depuis `docs/ap004-phase5-cadrage` (3385d7f + ce GO), le cadrage n'étant pas encore sur `master`. **Q-P2** : `README.md` inclus. **Q-P3** : wiki backend inclus (DOCly modifie, le 👤 commite). **Q-P4** : blocage Sonar / Dev Services (E22) n'est plus observé → paragraphe retiré. **Q-P5** : tâche DEVon **T4.6c** sur `test/ap004-t46` : `echo` des 3 workflows (8 classes) ; incohérence plan 002 / `renovate.json` constatée par MAINa : `customManager` ajouté (27d4d0e) puis **retiré par le 👤** (89ad412 « rollback renovate », 2026-07-08, avec le contrôle CI) → `renovate.json` non modifié, plan 002 corrigé factuellement (note), décision sur son statut au 👤 |
 | #2 (T4.6) | 2026-12-01 | Validation code T4.6a + T4.6c | ✅ GO | `ParametragesService` : gardes mortes retirées (comportement inchangé), branches 21/30 → 15/18 ; `echo` des 3 workflows à 8 classes. `mvn -Pci-sans-mongo clean install` vert (communs 289, parametrages 83, utilisateurs 93, comptes 170, operations 394, 0 échec). Revue manuelle MAINa : 0 bloquant, sécurité sans objet. Commits 76c2199, 26581b9 (`test/ap004-t46`). **Q-D3** : Javadoc de `PortsPursArchitectureTest` ×5 (« ADR-010 / P2 » cité à tort) corrigée par DEVon sur la même branche, sans changement d'assertion. Suite : QALvin T4.6b |
 | #4 (Phase 5) | 2026-12-01 | Documentation Phase 5 (T5.1-T5.3) | ✅ GO | E1-E25 corrigés (`ARCHITECTURE.md`, `README.md`), endpoints recontrôlés par MAINa contre `*Resource` / `*APIEnum`. **Q-D1** : corrections hors inventaire de DOCly conservées (Quarkus REST, ports de dev, Micrometer retiré du README, wiki `Conception-µS-Operations`, `Opérations-sur-AWS`, `Conception-globale`). **Q-D2** : entrée « Historique de l'Architecture » dans le wiki IHM (DOCly modifie, le 👤 commite). Wiki backend commité par le 👤. **Point à confirmer par le 👤** : `build-on-tags.yml` se déclenche sur tout tag (`tags: '*'`), et non `v*` comme l'indiquait l'ancienne doc ; rien changé dans ces PR. T5.4 (clôture du plan) après le Gate #3 de T4.6 |
+| #3 (T4.6) | 2026-12-01 | Validation tests T4.6b | ✅ GO | `ParametragesServiceTest` 7 → 19 tests ; `parametrages` 95 tests, 0 échec ; `ParametragesService` branches **16/18 = 88,9 %**, lignes 50/50 (2 branches restantes = ternaires de log conservés, T-B) ; mutations `isActif` : 2 puis 5 tests rouges, code restauré ; `mvn -Pci-sans-mongo clean install` vert (communs 289, parametrages 95, utilisateurs 93, comptes 170, operations 394). Commits cdf01ae, ce233d3 (`test/ap004-t46`), rapport `004_reports/T4_6_TESTS_REPORT.md` |
+| T5.4 | 2026-12-01 | Clôture du plan 004 | 🏁 Clôturé | Statut, critère global 7 et index mis à jour. Reste au 👤 : voir « Clôture du plan 004 » |
 
 ### ⚠️ Dette et limites connues (Phase 2)
 
