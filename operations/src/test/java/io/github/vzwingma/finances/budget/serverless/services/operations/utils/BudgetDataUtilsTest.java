@@ -30,6 +30,25 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class BudgetDataUtilsTest {
 
+    /**
+     * AP008 TA.2 : {@code isSsCategorieRemboursable} tolère une sous-catégorie ou un id absent (false, pas de NPE).
+     */
+    @Test
+    void testIsSsCategorieRemboursable() {
+        assertFalse(BudgetDataUtils.isSsCategorieRemboursable(null), "Sous-catégorie null -> false");
+
+        LigneOperation.SsCategorie sansId = new LigneOperation.SsCategorie();
+        assertFalse(BudgetDataUtils.isSsCategorieRemboursable(sansId), "Id null -> false");
+
+        LigneOperation.SsCategorie remboursable = new LigneOperation.SsCategorie();
+        remboursable.setId(io.github.vzwingma.finances.budget.serverless.services.operations.business.model.IdsCategoriesEnum.SS_CAT_FRAIS_REMBOURSABLE_SANTE_PHARMACIE.getId());
+        assertTrue(BudgetDataUtils.isSsCategorieRemboursable(remboursable), "Id remboursable -> true");
+
+        LigneOperation.SsCategorie nonRemboursable = new LigneOperation.SsCategorie();
+        nonRemboursable.setId("b4827cca-bbb4-43af-89e1-4f2ced806343");
+        assertFalse(BudgetDataUtils.isSsCategorieRemboursable(nonRemboursable), "Id non remboursable -> false");
+    }
+
     @Test
     void testResoudreIdCreation() {
         String valide = "7f1c2a3e-1b2c-4d5e-8f90-a1b2c3d4e5f6";

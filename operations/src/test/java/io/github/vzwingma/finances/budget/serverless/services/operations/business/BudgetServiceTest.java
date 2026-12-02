@@ -1006,6 +1006,89 @@ class BudgetServiceTest {
         verify(mockOperationDataProvider, never()).sauvegardeBudgetMensuel(any(BudgetMensuel.class));
     }
 
+    /**
+     * Opération réalisée de 50 € (dépense) avec catégorie mais SANS sous-catégorie (AP008 - A1).
+     */
+    private static LigneOperation operationSansSsCategorie(String id) {
+        LigneOperation.Categorie categorie = new LigneOperation.Categorie();
+        categorie.setId("CAT-SANS-SSCAT");
+        categorie.setLibelle("Catégorie sans sous-catégorie");
+        LigneOperation operation = new LigneOperation(categorie, null, "SansSsCategorie",
+                io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.OperationTypeEnum.DEPENSE,
+                50D, OperationEtatEnum.REALISEE, null);
+        operation.setId(id);
+        return operation;
+    }
+
+    private void initMocksBudgetActifC1() {
+        when(mockOperationDataProvider.chargeBudgetMensuel(anyString()))
+                .thenReturn(Uni.createFrom().item(MockDataBudgets.getBudgetActifCompteC1et1operationPrevue()));
+        when(mockCompteServiceProvider.getCompteById(anyString()))
+                .thenReturn(Uni.createFrom().item(MockDataBudgets.getCompteC1()));
+        when(mockOperationDataProvider.sauvegardeBudgetMensuel(any(BudgetMensuel.class)))
+                .thenReturn(Uni.createFrom().item(new BudgetMensuel()));
+    }
+
+    /**
+     * AP008 TA.2 : création d'une opération sans sous-catégorie → succès (plus de NPE), aucun appel au service de paramétrage
+     * pour le remboursement, totaux conformes à {@code calculSoldes}.
+     */
+    @Test
+    void testCreateOperationSansSsCategorie_succesSansAppelRemboursement() {
+        initMocksBudgetActifC1();
+        String idOperation = "7f1c2a3e-1b2c-4d5e-8f90-a1b2c3d4e5f6";
+
+        BudgetMensuel budget = budgetAppProvider.createOperationInBudget("C1_2022_01", operationSansSsCategorie(idOperation), "userTest")
+                .await().indefinitely();
+
+        // Opération ajoutée (1 existante + 1), sans opération de remboursement
+        assertEquals(2, budget.getListeOperations().size(), "L'opération sans sous-catégorie doit être ajoutée, sans remboursement");
+        assertTrue(budget.getListeOperations().stream().anyMatch(o -> idOperation.equals(o.getId()) && o.getSsCategorie() == null));
+        verify(mockParametragesServiceProvider, never()).getSsCategorieParId(anyString());
+        verify(mockOperationDataProvider, times(1)).sauvegardeBudgetMensuel(any(BudgetMensuel.class));
+        assertTotauxOperationSansSsCategorie(budget);
+    }
+
+    /**
+     * AP008 TA.2 : modification (même id) d'une opération existante vers une opération sans sous-catégorie → succès,
+     * aucun appel au service de paramétrage.
+     */
+    @Test
+    void testUpdateOperationSansSsCategorie_succesSansAppelRemboursement() {
+        initMocksBudgetActifC1();
+
+        // "TEST1" = id de l'opération existante du budget (avec sous-catégorie) : remplacée par une version sans sous-catégorie
+        BudgetMensuel budget = budgetAppProvider.addOrUpdateOperationInBudget("C1_2022_01", operationSansSsCategorie("TEST1"), "userTest")
+                .await().indefinitely();
+
+        assertEquals(1, budget.getListeOperations().size(), "L'opération existante doit être remplacée, pas dupliquée");
+        assertNull(budget.getListeOperations().getFirst().getSsCategorie());
+        verify(mockParametragesServiceProvider, never()).getSsCategorieParId(anyString());
+        verify(mockOperationDataProvider, times(1)).sauvegardeBudgetMensuel(any(BudgetMensuel.class));
+        // Plus d'opération prévue (remplacée) : seule l'opération réalisée de -50 compte dans les soldes
+        assertEquals(-50D, budget.getSoldes().getSoldeAtMaintenant(), "Solde à date");
+        assertEquals(-50D, budget.getSoldes().getSoldeAtFinMoisCourant(), "Solde fin de mois");
+    }
+
+    /**
+     * Totaux attendus (budget initial : 1 opération PREVUE de +123 avec sous-catégorie, + opération REALISEE de -50 sans sous-catégorie) :
+     * soldes et total par catégorie incluent l'opération ; totaux par sous-catégorie et par type l'ignorent.
+     */
+    private static void assertTotauxOperationSansSsCategorie(BudgetMensuel budget) {
+        assertEquals(-50D, budget.getSoldes().getSoldeAtMaintenant(), "Solde à date");
+        assertEquals(73D, budget.getSoldes().getSoldeAtFinMoisCourant(), "Solde fin de mois (123 - 50)");
+        assertNotNull(budget.getTotauxParCategories().get("CAT-SANS-SSCAT"), "Total par catégorie présent");
+        assertEquals(-50D, budget.getTotauxParCategories().get("CAT-SANS-SSCAT").getTotalAtMaintenant());
+        assertEquals(-50D, budget.getTotauxParCategories().get("CAT-SANS-SSCAT").getTotalAtFinMoisCourant());
+        // Seule l'opération prévue (avec sous-catégorie) alimente les totaux par sous-catégorie et par type : rien à date
+        assertEquals(0D, budget.getTotauxParSSCategories().values().stream().mapToDouble(t -> t.getTotalAtMaintenant()).sum(),
+                "Opération sans sous-catégorie absente des totaux par sous-catégorie");
+        assertEquals(0D, budget.getTotauxParTypeCategories().values().stream().mapToDouble(t -> t.getTotalAtMaintenant()).sum(),
+                "Opération sans sous-catégorie absente des totaux par type");
+        assertEquals(123D, budget.getTotauxParSSCategories().values().stream().mapToDouble(t -> t.getTotalAtFinMoisCourant()).sum());
+        assertEquals(123D, budget.getTotauxParTypeCategories().values().stream().mapToDouble(t -> t.getTotalAtFinMoisCourant()).sum());
+    }
+
     @Test
     void testDeleteOperationInBudget() {
         // When
