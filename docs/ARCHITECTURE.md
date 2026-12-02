@@ -387,6 +387,14 @@ Un 401 ou un 403 renvoyé par l'aval n'est **jamais** transmis à l'IHM (voir [A
 
 Le mode dégradé ne s'applique qu'à l'affichage. Sur un chemin d'écriture (compte destination d'un virement), une erreur Mongo sur M-1 fait échouer l'opération (503) ; une donnée corrompue (500) ou une exception non Mongo remonte dans tous les cas.
 
+### Opération sans sous-catégorie (AP008)
+
+Création (`POST /budgets/v2/{idBudget}/operations`) et modification (`POST …/operations/{idOperation}`) d'une opération **sans sous-catégorie** (`ssCategorie` absente ou sans id) sont acceptées : **200**, contrat inchangé. Avant AP008 : **500** (NPE dans `BudgetDataUtils.isSsCategorieRemboursable`).
+
+- `isSsCategorieRemboursable(null)` (ou id nul) → `false` : pas d'opération de remboursement, aucun appel à `parametrages` pour la catégorie de remboursement.
+- `OperationsService.calculSoldes` : l'opération est **comptée** dans les soldes (maintenant / fin de mois) et dans le **total par catégorie** ; elle est **absente** des totaux par sous-catégorie et par type, avec un log **WARN**.
+- Non traité : pas de complément de `etat` / `valeur` nuls, pas de règle spéciale pour la catégorie. Côté IHM, la sous-catégorie reste obligatoire (appel direct ou autre client uniquement).
+
 ### Virement interne (`POST /budgets/v2/{idBudget}/operations/versCompte/{idCompte}`) — ADR-007
 
 Écritures **séquentielles avec compensation**, sans transaction MongoDB ([ADR-007](./adr/007-coherence-virement-ecriture-sequentielle-compensee.md)) : opération source, puis opération cible. Si la cible échoue, la source est compensée (`$pull` en création, `$set` positionnel `listeOperations.$[op]` en modification, `$push` si la ligne a disparu) et l'erreur d'origine est propagée. Un échec de compensation est loggé en ERROR (identifiants source, destination, opération) sans masquer l'erreur d'origine : reprise manuelle.
