@@ -40,7 +40,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.m2
-          key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
+          key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml', 'communs/src/**') }}
           restore-keys: ${{ runner.os }}-m2
       # Update version
       - name: Get tag Version
@@ -113,7 +113,7 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: ~/.m2
-          key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
+          key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml', 'communs/src/**') }}
           restore-keys: ${{ runner.os }}-m2
       # Apply version (calculée une seule fois par build-communs)
       - name: Apply version

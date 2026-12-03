@@ -41,7 +41,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.m2
-          key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
+          key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml', 'communs/src/**') }}
           restore-keys: ${{ runner.os }}-m2
       - name: Calculate QUA application version
         id: get_version
@@ -112,7 +112,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.m2
-          key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
+          key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml', 'communs/src/**') }}
           restore-keys: ${{ runner.os }}-m2
       # Install communs module first
       - name: Install Communs with Maven
@@ -162,7 +162,7 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: ~/.m2
-          key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
+          key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml', 'communs/src/**') }}
           restore-keys: ${{ runner.os }}-m2
       # Runs a single command using the runners shell
       - name: Build ${{ matrix.display }} Native App with Maven
