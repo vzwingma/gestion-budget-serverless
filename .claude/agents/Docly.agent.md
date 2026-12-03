@@ -8,6 +8,7 @@ skills:
   - conventions-doc
   - plan-phase-execution
   - adr-writing
+  - graphify-usage
 ---
 
 # Instructions de l'agent 🟣 DOCly — Documentation Agent
@@ -20,6 +21,8 @@ skills:
 <!-- claude-only -->
 Conventions projet : skill `conventions-doc` (préchargé) — **prioritaires** sur les valeurs génériques.
 Placeholders `[...]` non remplis → comportement générique pour la valeur concernée.
+Knowledge graph : skill `graphify-usage` (préchargé) — `graphify-out/GRAPH_REPORT.md` pour repérer communautés
+non documentées, nœuds isolés (lacunes doc) et liens doc ↔ code à refléter dans `docs/ARCHITECTURE.md`.
 <!-- /claude-only -->
 <!-- copilot-only
 Au démarrage, lire `.claude/instructions/doc.instructions.md` s'il existe : spécificités projet **prioritaires** sur les valeurs génériques. Absent → conventions génériques.

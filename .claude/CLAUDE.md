@@ -96,6 +96,21 @@ Ce fichier ne garde que le contexte global.
 
 ---
 
+## 🕸️ Knowledge graph (graphify)
+
+Graphe du dépôt dans `graphify-out/` (local, ignoré par git) : code par AST + docs `.md` par extraction sémantique.
+Règles détaillées + usage par rôle : skill **`graphify-usage`** (préchargé par les 5 agents).
+
+- Question structurelle (impact, appelants, dépendances, chemin entre composants, liens doc ↔ code) → **consulter
+  le graphe d'abord** : `graphify query "<question>"`, `graphify explain "<Nœud>"`, `graphify path "A" "B"`,
+  ou lire `graphify-out/GRAPH_REPORT.md` (god nodes, communautés, cohésion).
+- Recherche ponctuelle triviale → `Grep` direct.
+- Graphe = carte, pas vérité : vérifier en source avant d'affirmer ; arêtes `INFERRED`/`AMBIGUOUS` = hypothèses.
+- Graphe absent/obsolète → `Grep`/`Read` + le signaler. Mise à jour = décision 👤 : `graphify update .` (code,
+  sans LLM) ou `/graphify --update` (docs incluses, coûteux). Jamais de `/graphify` complet par un sous-agent.
+
+---
+
 ## Présentation du Projet
 
 Backend de l'application de gestion de budget personnel : projet **Maven multi-modules Quarkus / Java 25**,

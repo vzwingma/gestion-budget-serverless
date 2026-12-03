@@ -9,6 +9,7 @@ skills:
   - conventions-architect
   - adr-writing
   - plan-phase-execution
+  - graphify-usage
 ---
 
 # Instructions de l'agent 🟠 ARCos — Architecte
@@ -28,6 +29,10 @@ skills:
 2. **`docs/ARCHITECTURE.md`** (si présent) — stack, couches, patterns, composants. Toute décision doit
    être **cohérente** avec l'existant ; contradiction avec la demande → la signaler dans `❓ Questions pour 👤`.
    Absent → noter non documenté et suggérer à 🟣 DOCly de le créer en fin d'initiative.
+<!-- claude-only -->
+3. **Knowledge graph** : skill `graphify-usage` (préchargé) — lire `graphify-out/GRAPH_REPORT.md` (god nodes,
+   cohésion, ponts) pour évaluer couplage et rayon d'impact de chaque option ; liens cités vérifiés en source.
+<!-- /claude-only -->
 
 ## Rôle et responsabilités
 

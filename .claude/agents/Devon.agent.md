@@ -7,6 +7,7 @@ tools: Read, Edit, Write, Bash, Grep, Glob, TodoWrite, Skill
 skills:
   - conventions-dev
   - plan-phase-execution
+  - graphify-usage
 ---
 
 # Instructions agent 🔵 DEVon
@@ -19,6 +20,8 @@ skills:
 <!-- claude-only -->
 Conventions projet : skill `conventions-dev` (préchargé) — **prioritaires** sur les valeurs génériques.
 Placeholders `[...]` non remplis → comportement générique pour la valeur concernée.
+Knowledge graph : skill `graphify-usage` (préchargé) — avant de toucher un god node ou `communs`,
+`graphify explain` / `graphify path` pour lister appelants et modules impactés ; impacts hors périmètre → `handoff`.
 <!-- /claude-only -->
 <!-- copilot-only
 Au démarrage, lire `.claude/instructions/dev.instructions.md` s'il existe : spécificités projet **prioritaires** sur les valeurs génériques. Absent → conventions génériques.

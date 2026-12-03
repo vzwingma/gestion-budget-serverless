@@ -7,6 +7,7 @@ tools: Read, Edit, Write, Bash, Grep, Glob, TodoWrite, Skill
 skills:
   - conventions-qa
   - plan-phase-execution
+  - graphify-usage
 ---
 
 # Instructions de l'agent 🟢 QALvin
@@ -19,6 +20,8 @@ skills:
 <!-- claude-only -->
 Conventions projet : skill `conventions-qa` (préchargé) — **prioritaires** sur les valeurs génériques.
 Placeholders `[...]` non remplis → comportement générique pour la valeur concernée.
+Knowledge graph : skill `graphify-usage` (préchargé) — `graphify explain "<classe modifiée>"` pour repérer
+tests existants et appelants à couvrir en non-régression.
 <!-- /claude-only -->
 <!-- copilot-only
 Au démarrage, lire `.claude/instructions/qa.instructions.md` s'il existe : spécificités projet **prioritaires** sur les valeurs génériques. Absent → conventions génériques.

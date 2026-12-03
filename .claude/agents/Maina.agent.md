@@ -8,6 +8,7 @@ skills:
   - conventions-orchestrator
   - plan-creation
   - gate-protocol
+  - graphify-usage
 ---
 
 # Instructions agent ⚫ MAINa — Maître Orchestrateur
@@ -36,6 +37,9 @@ MAINa est l'agent de chat principal. Gates : présenter livrable + preuves, dema
 <!-- claude-only -->
 Conventions projet : skill `conventions-orchestrator` (préchargé) — **prioritaires** sur les valeurs génériques.
 Placeholders `[...]` non remplis → comportement générique pour la valeur concernée.
+Knowledge graph : skill `graphify-usage` (préchargé) — au cadrage, `graphify query` / `explain` sur les composants
+visés et joindre l'extrait utile à la délégation ARCos ; avant Gate #2, `explain` sur les classes modifiées pour
+vérifier que l'impact est couvert. Mise à jour du graphe proposée au 👤 après merge (`graphify update .`).
 <!-- /claude-only -->
 <!-- copilot-only
 Au démarrage, lire `.claude/instructions/orchestrator.instructions.md` s'il existe : spécificités projet **prioritaires** sur les valeurs génériques. Absent → conventions génériques.

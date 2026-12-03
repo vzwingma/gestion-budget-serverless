@@ -5,6 +5,16 @@
 
 ---
 
+## Knowledge graph graphify — 2026-12-03
+
+- Nouveau skill partagé `graphify-usage` (non invocable), préchargé par les 5 agents : consulter
+  `graphify-out/` (query / explain / path, `GRAPH_REPORT.md`) avant exploration structurelle ; usage par rôle ;
+  graphe = carte à vérifier en source ; pas de reconstruction complète par un sous-agent.
+- `CLAUDE.md` : section « 🕸️ Knowledge graph (graphify) ». Agents : ligne dédiée dans « Spécificités projet »
+  (bloc `claude-only`) ; versions d'agent inchangées. `.gitignore` : `/graphify-out/`.
+
+---
+
 ## AP 006 — 2026-10-15
 
 - Documentation alignée sur la projection vérifiée vers GitHub Copilot CLI uniquement.
