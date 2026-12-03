@@ -33,7 +33,7 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: ~/.m2/repository
-          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml', 'communs/src/**') }}
           restore-keys: |
             ${{ runner.os }}-maven-
       # Runs the Build with Maven
@@ -60,7 +60,7 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: ~/.m2/repository
-          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml', 'communs/src/**') }}
           restore-keys: |
             ${{ runner.os }}-maven-
       # Runs the Build with Maven
