@@ -24,6 +24,7 @@ import java.time.LocalDateTime;
 import java.time.Month;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -332,6 +333,43 @@ class BudgetsResourceTest {
                 .body(Matchers.containsString("TEST1"));
     }
 
+
+    /**
+     * AP008 TA.2 : POST d'une opération sans {@code ssCategorie} → 200 (et non 500), l'opération est transmise au service
+     * avec une sous-catégorie absente. Le service est mocké (comme les autres tests REST) : la tolérance métier est
+     * couverte dans BudgetServiceTest.
+     */
+    @Test
+    void testCreateOperationSansSsCategorie_200() {
+        // Capture de l'opération reçue par le service (le bean injecté est un proxy : pas de verify direct)
+        java.util.concurrent.atomic.AtomicReference<LigneOperation> operationRecue = new java.util.concurrent.atomic.AtomicReference<>();
+        when(budgetService.createOperationInBudget(anyString(), any(LigneOperation.class), anyString()))
+                .thenAnswer(invocation -> {
+                    operationRecue.set(invocation.getArgument(1));
+                    return Uni.createFrom().item(MockDataBudgets.getBudgetActifCompteC1et1operationPrevue());
+                });
+        String url = OperationsAPIEnum.BUDGET_BASE
+                + OperationsAPIEnum.BUDGET_OPERATION.replace(OperationsAPIEnum.PARAM_ID_BUDGET, "C1_2022_01");
+        String json = """
+                {"libelle":"SansSsCategorie","categorie":{"id":"CAT1","libelle":"Cat"},
+                 "typeOperation":"DEPENSE","etat":"REALISEE","valeur":-50}
+                """;
+
+        given()
+                .header(HttpHeaders.AUTHORIZATION, getTestJWTAuthHeader())
+                .header(AbstractAPISecurityFilter.HTTP_HEADER_API_KEY, "123")
+                .header(HttpHeaders.CONTENT_TYPE, "application/json")
+                .header(HttpHeaders.ACCEPT, "application/json")
+                .body(json)
+                .when().post(url)
+                .then()
+                .statusCode(200)
+                .body(Matchers.containsString("TEST1"));
+
+        assertNotNull(operationRecue.get(), "Le service doit avoir été appelé");
+        assertNull(operationRecue.get().getSsCategorie(), "ssCategorie absente transmise telle quelle au service");
+        assertEquals("CAT1", operationRecue.get().getCategorie().getId());
+    }
 
     private String getTestJWTAuthHeader() {
         return JwtTestSupport.signedBearer("toto.toto@world.com");

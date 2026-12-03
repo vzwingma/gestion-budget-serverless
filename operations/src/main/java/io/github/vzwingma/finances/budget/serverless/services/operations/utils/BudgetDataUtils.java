@@ -390,9 +390,12 @@ public class BudgetDataUtils {
     /**
      *
      * @param sousCategorieOperation sous catégorie de l'opération
-     * @return si la sous catégorie est un frais remboursable
+     * @return si la sous catégorie est un frais remboursable ({@code false} si la sous catégorie ou son id est null)
      */
     public static boolean isSsCategorieRemboursable(LigneOperation.Categorie sousCategorieOperation){
+        if (sousCategorieOperation == null || sousCategorieOperation.getId() == null) {
+            return false;
+        }
         return Arrays.stream(sousCatsFraisRemboursables)
                 .anyMatch(id -> id.getId().equals(sousCategorieOperation.getId()));
     }
