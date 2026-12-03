@@ -74,8 +74,7 @@ spi/
   ├── IYyyServiceProvider.java  ← Interface appel inter-µService (REST client)
   └── RequestJWTHeaderFactory.java ← Propagation JWT + X-Amzn-Trace-Id vers les µServices appelés (`operations` uniquement)
 
-config/
-  └── OpenAPIConfig.java        ← @Deprecated, vidée (AP008) : configuration OpenAPI dans les propriétés `quarkus.smallrye-openapi.info-*` ; fichier à supprimer par le 👤
+config/  (OpenAPIConfig.java supprimée (AP008) : configuration OpenAPI dans les propriétés `quarkus.smallrye-openapi.info-*`)
 
 utils/                          ← Helpers métier
 ```
@@ -482,7 +481,7 @@ Reste dans **chaque module** : `RootAPIResource` (chemin `/_info` lié à `tenan
 | `tags` | `@Tag` sur les classes `*Resource` (dont `RootAPIResource`, tag `application`) |
 
 - **Cause du défaut corrigé** : les `@OpenAPIDefinition` des classes `OpenAPIConfig` étaient ignorées (titre par défaut « `<module>` API », ni description, contact, licence, tags) car SmallRye OpenAPI ne les lit que sur une `Application` JAX-RS (ou au niveau package) ; le dépôt n'en contient aucune.
-- Les 4 classes `OpenAPIConfig` sont **vidées et `@Deprecated`**, non supprimées : **suppression des fichiers par le 👤**.
+- Les 4 classes `OpenAPIConfig` ont été **supprimées** (par le 👤, sur `master`).
 - Pas de `servers` dans le schéma. Chemins et schémas générés inchangés (contrat d'API inchangé).
 - Garde-fou : `OpenApiSchemaVersionTest` (4 modules) vérifie `info.title`, `description`, `contact`, `licence`, `version` et la présence des tags.
 
