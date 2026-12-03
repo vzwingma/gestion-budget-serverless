@@ -14,6 +14,7 @@ import io.github.vzwingma.finances.budget.services.communs.utils.exceptions.BadP
 import io.github.vzwingma.finances.budget.services.communs.utils.security.SecurityUtils;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
+import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
@@ -37,6 +38,7 @@ import java.time.Month;
  *
  * @author vzwingma
  */
+@Tag(name = "operations", description = "Operations en rapport avec les opérations")
 @Path(OperationsAPIEnum.BUDGET_BASE)
 public class BudgetsResource extends AbstractAPIInterceptors {
 

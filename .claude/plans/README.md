@@ -10,12 +10,13 @@ Cet index est **synthétique** : liste des plans + statut global uniquement (pas
 
 ## 📂 Plans Actifs / En Cours
 
-- [`008_corrections_npe_openapi.plan.md`](./008_corrections_npe_openapi.plan.md) — 🔵 **En cours** (Gate #1 GO 2026-12-01). Correctifs hors plan : NPE d'une opération sans sous-catégorie (A1 : tolérance, 200) et `@OpenAPIDefinition` ignorée (B1 : propriétés `info-*` + `@Tag`). Volet IHM : plan IHM 013 (C1).
+_Aucun plan actif._
 
 ---
 
 ## 📋 Plans Archivés / Complétés
 
+- [`008_corrections_npe_openapi.plan.md`](./008_corrections_npe_openapi.plan.md) — 🏁 **Clôturé (gate groupé GO, 2026-12-03)**. Correctifs hors plan : NPE d'une opération sans sous-catégorie (A1 : tolérance, 200) et `@OpenAPIDefinition` ignorée (B1 : propriétés `info-*` + `@Tag`, `OpenAPIConfig` vidées en attente de suppression par le 👤). Volet IHM : plan IHM 013 (C1). Push, PR et merge par le 👤.
 - [`002_fix_desync_quarkus_renovate.plan.md`](./002_fix_desync_quarkus_renovate.plan.md) — 🏁 **Clôturé (2026-12-01, décision 👤)**. Fix désync version Quarkus (`pom.xml` vs docs) : `customManager` Renovate retiré (89ad412) et contrôle CI de synchronisation abandonné ; Phase 2 non réalisée ; vérification des versions documentaires manuelle.
 - [`004_revue_architecture_backend.plan.md`](./004_revue_architecture_backend.plan.md) — 🏁 **Clôturé (2026-12-01)**. Revue architecture backend : Phases 0 à 5 livrées (OIDC, fiabilité Mongo, mutualisation `communs` et résilience, observabilité par logs, nettoyage JWT, ports purs, verrou optimiste, documentation alignée) et T4.6 (`ParametragesService` 88,9 % branches) ; ADR-005 à 011 `Acceptée`. Points restants traités par le 👤 le 2026-12-01 (fusions, wikis, QUA, drop `jwks_auth_signing_keys`, tags PROD `'*'` voulus, plan 002 clôturé).
 - [`007_nettoyage_mutiny_cible.plan.md`](./007_nettoyage_mutiny_cible.plan.md) — 🏁 **Clôturé (Gate #4 GO, 2026-12-01)**. Lot B de la revue Mutiny livré : garde `ifNull()` redondante retirée, parcours de catégories simplifié en conservant la sélection ; 14 tests ciblés verts, couverture et détection de régression consignées ; aucune mise à jour documentaire applicative requise.

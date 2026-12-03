@@ -11,6 +11,7 @@ import io.github.vzwingma.finances.budget.services.communs.data.trace.BusinessTr
 import io.github.vzwingma.finances.budget.services.communs.utils.data.BudgetDateTimeUtils;
 import io.github.vzwingma.finances.budget.services.communs.utils.exceptions.UserAccessForbiddenException;
 import io.smallrye.mutiny.Uni;
+import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
@@ -33,6 +34,7 @@ import java.util.Map;
  *
  * @author vzwingma
  */
+@Tag(name = "operations", description = "Operations en rapport avec les utilisateurs")
 @Path(UtilisateursAPIEnum.USERS_BASE)
 public class UtilisateursResource extends AbstractAPIInterceptors {
 

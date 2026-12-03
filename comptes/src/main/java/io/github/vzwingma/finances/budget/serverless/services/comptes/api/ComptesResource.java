@@ -7,6 +7,7 @@ import io.github.vzwingma.finances.budget.services.communs.data.model.CompteBanc
 import io.github.vzwingma.finances.budget.services.communs.data.trace.BusinessTraceContext;
 import io.github.vzwingma.finances.budget.services.communs.data.trace.BusinessTraceContextKeyEnum;
 import io.smallrye.mutiny.Uni;
+import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
@@ -30,6 +31,7 @@ import java.util.List;
  *
  * @author vzwingma
  */
+@Tag(name = "operations", description = "Operations en rapport avec les comptes")
 @Path(ComptesAPIEnum.COMPTES_BASE)
 public class ComptesResource extends AbstractAPIInterceptors {
 

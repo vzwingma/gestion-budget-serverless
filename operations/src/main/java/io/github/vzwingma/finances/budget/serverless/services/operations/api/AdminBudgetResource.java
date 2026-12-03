@@ -8,6 +8,7 @@ import io.github.vzwingma.finances.budget.services.communs.data.trace.BusinessTr
 import io.github.vzwingma.finances.budget.services.communs.data.trace.BusinessTraceContextKeyEnum;
 import io.github.vzwingma.finances.budget.services.communs.utils.security.SecurityUtils;
 import io.smallrye.mutiny.Multi;
+import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
@@ -24,6 +25,7 @@ import org.slf4j.LoggerFactory;
 import java.util.List;
 
 
+@Tag(name = "operations", description = "Operations en rapport avec les opérations")
 @Path(OperationsAPIEnum.BUDGET_ADMIN_BASE)
 public class AdminBudgetResource extends AbstractAPIInterceptors {
 
