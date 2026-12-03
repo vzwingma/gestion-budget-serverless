@@ -1,0 +1,2336 @@
+{
+  ".bruno/Budget-backend/bruno.json": {
+    "mtime": 1764860791.9584765,
+    "seen": 1796333836.0176628,
+    "ast_hash": "b051794b18a37f7af3825dd8deb68831",
+    "semantic_hash": "b051794b18a37f7af3825dd8deb68831"
+  },
+  ".claude/hooks/guard.sh": {
+    "mtime": 1792764253.019396,
+    "seen": 1796333836.0176628,
+    "ast_hash": "4de88ca10bc655cbd60e7254c1b2c364",
+    "semantic_hash": "4de88ca10bc655cbd60e7254c1b2c364"
+  },
+  ".claude/settings.json": {
+    "mtime": 1792926264.5049803,
+    "seen": 1796333836.0176628,
+    "ast_hash": "95c77a13bbdd1de8616940f764b079c0",
+    "semantic_hash": "95c77a13bbdd1de8616940f764b079c0"
+  },
+  ".github/workflows/build-on-all.yml": {
+    "mtime": 1796330240.3218513,
+    "seen": 1796333836.0176628,
+    "ast_hash": "2b2d1147bb2b7f88a20547b0b689a0c3",
+    "semantic_hash": "2b2d1147bb2b7f88a20547b0b689a0c3"
+  },
+  ".github/workflows/build-on-master.yml": {
+    "mtime": 1796330240.3248434,
+    "seen": 1796333836.0176628,
+    "ast_hash": "f45d2d2336b43b317d170b64dcc66ba0",
+    "semantic_hash": "f45d2d2336b43b317d170b64dcc66ba0"
+  },
+  ".github/workflows/build-on-tags.yml": {
+    "mtime": 1796330240.3276,
+    "seen": 1796333836.0176628,
+    "ast_hash": "ada3a34d1546620016c537d9e406e948",
+    "semantic_hash": "ada3a34d1546620016c537d9e406e948"
+  },
+  ".mcp.json": {
+    "mtime": 1784559594.3037503,
+    "seen": 1796333836.0176628,
+    "ast_hash": "6670da023073b13d98bc589d86aa7bd4",
+    "semantic_hash": "6670da023073b13d98bc589d86aa7bd4"
+  },
+  ".vscode/settings.json": {
+    "mtime": 1758285538.4212954,
+    "seen": 1796333836.0176628,
+    "ast_hash": "e26bcd01a5b3c565a637b0a13105406f",
+    "semantic_hash": "e26bcd01a5b3c565a637b0a13105406f"
+  },
+  ".vscode/tasks.json": {
+    "mtime": 1779221080.2931106,
+    "seen": 1796333836.0176628,
+    "ast_hash": "b8df5d8e81052eeb70fdead0ec3edc96",
+    "semantic_hash": "b8df5d8e81052eeb70fdead0ec3edc96"
+  },
+  "communs/pom.xml": {
+    "mtime": 1783530579.8483057,
+    "seen": 1796333836.0176628,
+    "ast_hash": "3297b1add15ffaafce58b3b9358afa09",
+    "semantic_hash": "3297b1add15ffaafce58b3b9358afa09"
+  },
+  "communs/src/aws-deploy/api-gateway-PROD.json": {
+    "mtime": 1758545436.8523624,
+    "seen": 1796333836.0176628,
+    "ast_hash": "7dff657a9353f678cb9156fa37fe3b1c",
+    "semantic_hash": "7dff657a9353f678cb9156fa37fe3b1c"
+  },
+  "communs/src/aws-deploy/api-gateway-QUA.json": {
+    "mtime": 1792764816.2223427,
+    "seen": 1796333836.0176628,
+    "ast_hash": "1a1e04e10234cda8a5f3e5b31b471766",
+    "semantic_hash": "1a1e04e10234cda8a5f3e5b31b471766"
+  },
+  "communs/src/aws-deploy/sam.native.template.yaml": {
+    "mtime": 1783530579.8493023,
+    "seen": 1796333836.0176628,
+    "ast_hash": "4c15ba7737e6750dec82297269edf1c4",
+    "semantic_hash": "4c15ba7737e6750dec82297269edf1c4"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/api/APIExceptionsHandler.java": {
+    "mtime": 1795433162.6062932,
+    "seen": 1796333836.0176628,
+    "ast_hash": "e5aa47ac288ccb38e2a00af534c0648b",
+    "semantic_hash": "e5aa47ac288ccb38e2a00af534c0648b"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/api/APITraceFilters.java": {
+    "mtime": 1795978769.2104282,
+    "seen": 1796333836.0176628,
+    "ast_hash": "a8008121db20b7bf753ab3e6ba8175d8",
+    "semantic_hash": "a8008121db20b7bf753ab3e6ba8175d8"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/api/AbstractAPIExceptionsHandler.java": {
+    "mtime": 1795608874.1723135,
+    "seen": 1796333836.0176628,
+    "ast_hash": "52711af1e4914ed1f59d81f30fe18b66",
+    "semantic_hash": "52711af1e4914ed1f59d81f30fe18b66"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/api/AbstractAPIInterceptors.java": {
+    "mtime": 1795978769.213427,
+    "seen": 1796333836.0176628,
+    "ast_hash": "52bc1f1c523df01713c3d4859bae9b12",
+    "semantic_hash": "52bc1f1c523df01713c3d4859bae9b12"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/api/AbstractAPIResource.java": {
+    "mtime": 1793012017.3142748,
+    "seen": 1796333836.0176628,
+    "ast_hash": "79b8858bc334d9b9f90fbe9514798d53",
+    "semantic_hash": "79b8858bc334d9b9f90fbe9514798d53"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/api/metrics/HttpMetricsRecorder.java": {
+    "mtime": 1795978769.2164278,
+    "seen": 1796333836.0176628,
+    "ast_hash": "4799282458a94dcbdb03c6bf3fa6eea9",
+    "semantic_hash": "4799282458a94dcbdb03c6bf3fa6eea9"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/api/metrics/MetricsLog.java": {
+    "mtime": 1795433162.6240766,
+    "seen": 1796333836.0176628,
+    "ast_hash": "271d23b3c2c46005e7afd0d3a8f0b780",
+    "semantic_hash": "271d23b3c2c46005e7afd0d3a8f0b780"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/api/security/AbstractAPISecurityFilter.java": {
+    "mtime": 1795974272.144224,
+    "seen": 1796333836.0176628,
+    "ast_hash": "92eb947fed9f9c0b887bd4512be8f029",
+    "semantic_hash": "92eb947fed9f9c0b887bd4512be8f029"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/api/security/IJwtSecurityContext.java": {
+    "mtime": 1795974272.1496916,
+    "seen": 1796333836.0176628,
+    "ast_hash": "eed8e13a0047553eebd968bd2fc199dc",
+    "semantic_hash": "eed8e13a0047553eebd968bd2fc199dc"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/api/security/InfoPublicTenantResolver.java": {
+    "mtime": 1795432723.731842,
+    "seen": 1796333836.0176628,
+    "ast_hash": "e291f930484250ed090dbf6b1dc72aeb",
+    "semantic_hash": "e291f930484250ed090dbf6b1dc72aeb"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/api/security/JwtRolesAugmentor.java": {
+    "mtime": 1795974272.156708,
+    "seen": 1796333836.0176628,
+    "ast_hash": "54dfca3dd6e89bcf8f5114a7ff079e8b",
+    "semantic_hash": "54dfca3dd6e89bcf8f5114a7ff079e8b"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/api/security/JwtSecurityContext.java": {
+    "mtime": 1795974272.1628747,
+    "seen": 1796333836.0176628,
+    "ast_hash": "45c4026f13a3ef5e45a1fc96b84d94a4",
+    "semantic_hash": "45c4026f13a3ef5e45a1fc96b84d94a4"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/api/security/JwtSecurityFilter.java": {
+    "mtime": 1795433162.627608,
+    "seen": 1796333836.0176628,
+    "ast_hash": "106f821fcb400661a6de6f2e18742498",
+    "semantic_hash": "106f821fcb400661a6de6f2e18742498"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/api/security/OidcIndisponibleFailureHandler.java": {
+    "mtime": 1795974272.1658757,
+    "seen": 1796333836.0176628,
+    "ast_hash": "e9b271580553f0ccf7a795397d93c755",
+    "semantic_hash": "e9b271580553f0ccf7a795397d93c755"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/api/security/OidcRequestTimeoutFilter.java": {
+    "mtime": 1795974272.1690238,
+    "seen": 1796333836.0176628,
+    "ast_hash": "f6de8047c5a6174bd179ebe4d20574e5",
+    "semantic_hash": "f6de8047c5a6174bd179ebe4d20574e5"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/config/ApiEnumJsonCustomizer.java": {
+    "mtime": 1795978769.218428,
+    "seen": 1796333836.0176628,
+    "ast_hash": "7a23d2b67bdc21a322569cba070cfa35",
+    "semantic_hash": "7a23d2b67bdc21a322569cba070cfa35"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/config/ClockConfig.java": {
+    "mtime": 1784559594.307542,
+    "seen": 1796333836.0176628,
+    "ast_hash": "67ccc0efec361600279cc756ed43bdca",
+    "semantic_hash": "67ccc0efec361600279cc756ed43bdca"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/config/EffectiveConfigLogger.java": {
+    "mtime": 1795978769.2204528,
+    "seen": 1796333836.0176628,
+    "ast_hash": "bb9a5669c30e4b19b95449bb8ace6643",
+    "semantic_hash": "bb9a5669c30e4b19b95449bb8ace6643"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/data/abstrait/AbstractAPIObjectModel.java": {
+    "mtime": 1783408425.295371,
+    "seen": 1796333836.0176628,
+    "ast_hash": "ddb5a6c25632b81c49fd641c72f87530",
+    "semantic_hash": "ddb5a6c25632b81c49fd641c72f87530"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/data/abstrait/AbstractCategorieOperations.java": {
+    "mtime": 1770195028.919927,
+    "seen": 1796333836.0176628,
+    "ast_hash": "ce2bdb22646e368faf41f2b6e796ca0f",
+    "semantic_hash": "ce2bdb22646e368faf41f2b6e796ca0f"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/data/model/CategorieOperationTypeEnum.java": {
+    "mtime": 1770195294.5414321,
+    "seen": 1796333836.0176628,
+    "ast_hash": "2b2dbfdbf7bda449e890bed4e05ea95f",
+    "semantic_hash": "2b2dbfdbf7bda449e890bed4e05ea95f"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/data/model/CategorieOperations.java": {
+    "mtime": 1770195028.9229288,
+    "seen": 1796333836.0176628,
+    "ast_hash": "4d82b919e67d37833d61a1681deac1e3",
+    "semantic_hash": "4d82b919e67d37833d61a1681deac1e3"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/data/model/CompteBancaire.java": {
+    "mtime": 1745957019.1510315,
+    "seen": 1796333836.0176628,
+    "ast_hash": "c8074f9f4fdf47b1c5683ff7cae32d97",
+    "semantic_hash": "c8074f9f4fdf47b1c5683ff7cae32d97"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/data/model/Info.java": {
+    "mtime": 1764860444.8000343,
+    "seen": 1796333836.0176628,
+    "ast_hash": "dc2cf23f07d10fa87b54d7aa1d64ee02",
+    "semantic_hash": "dc2cf23f07d10fa87b54d7aa1d64ee02"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/data/model/SsCategorieOperations.java": {
+    "mtime": 1770195394.3606658,
+    "seen": 1796333836.0176628,
+    "ast_hash": "3829dd78a222521d656b19a797af1f5d",
+    "semantic_hash": "3829dd78a222521d656b19a797af1f5d"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/data/trace/BusinessTraceContext.java": {
+    "mtime": 1701333138.7951944,
+    "seen": 1796333836.0176628,
+    "ast_hash": "688d3fbe9c124e90889cf5b5dd13e633",
+    "semantic_hash": "688d3fbe9c124e90889cf5b5dd13e633"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/data/trace/BusinessTraceContextKeyEnum.java": {
+    "mtime": 1689855358.262674,
+    "seen": 1796333836.0176628,
+    "ast_hash": "85644039c962f0fcdb8d45ca5207de8e",
+    "semantic_hash": "85644039c962f0fcdb8d45ca5207de8e"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/migrations/IMongoMigration.java": {
+    "mtime": 1795983008.095949,
+    "seen": 1796333836.0176628,
+    "ast_hash": "94861ab31da029a990a465abf2ed7e53",
+    "semantic_hash": "94861ab31da029a990a465abf2ed7e53"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/migrations/MigrationRecord.java": {
+    "mtime": 1795432723.7398117,
+    "seen": 1796333836.0176628,
+    "ast_hash": "bebe620603f022a26d193a70961b5915",
+    "semantic_hash": "bebe620603f022a26d193a70961b5915"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/migrations/MigrationReflectionConfig.java": {
+    "mtime": 1795974272.1750247,
+    "seen": 1796333836.0176628,
+    "ast_hash": "aa74d0131c508cbfa08001dd99b5a250",
+    "semantic_hash": "aa74d0131c508cbfa08001dd99b5a250"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/migrations/MigrationRepository.java": {
+    "mtime": 1795978769.2235622,
+    "seen": 1796333836.0176628,
+    "ast_hash": "c5cccf14dd5df7567e784e817a3d15bb",
+    "semantic_hash": "c5cccf14dd5df7567e784e817a3d15bb"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/migrations/MongoMigrationRunner.java": {
+    "mtime": 1795432723.7446756,
+    "seen": 1796333836.0176628,
+    "ast_hash": "41624174ce943d20881a98eff32ddc75",
+    "semantic_hash": "41624174ce943d20881a98eff32ddc75"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/migrations/scripts/V001_InitMigrationsCollection.java": {
+    "mtime": 1783530579.8599174,
+    "seen": 1796333836.0176628,
+    "ast_hash": "0e768eb2b2062934e781ce9f154469a6",
+    "semantic_hash": "0e768eb2b2062934e781ce9f154469a6"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/migrations/scripts/V002AjoutIndexBudgetsUtilisateurs.java": {
+    "mtime": 1795983030.0512888,
+    "seen": 1796333836.0176628,
+    "ast_hash": "2d069900485deea33b2aec3c992ab01d",
+    "semantic_hash": "2d069900485deea33b2aec3c992ab01d"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/migrations/scripts/V003InitVersionBudgets.java": {
+    "mtime": 1795983030.0608735,
+    "seen": 1796333836.0176628,
+    "ast_hash": "23009c1db47dee0994154da0b750c20d",
+    "semantic_hash": "23009c1db47dee0994154da0b750c20d"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/spi/AbstractBDDExceptionsHandler.java": {
+    "mtime": 1795432723.7476876,
+    "seen": 1796333836.0176628,
+    "ast_hash": "0789970c39946cc7be3d4ba65b97b317",
+    "semantic_hash": "0789970c39946cc7be3d4ba65b97b317"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/spi/SPIExceptionsHandler.java": {
+    "mtime": 1795433162.633972,
+    "seen": 1796333836.0176628,
+    "ast_hash": "59b86fc90f4df5a82cc65b723054752e",
+    "semantic_hash": "59b86fc90f4df5a82cc65b723054752e"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/spi/codecs/ComptePanacheCodec.java": {
+    "mtime": 1779221080.2973583,
+    "seen": 1796333836.0176628,
+    "ast_hash": "b6c65215c04a13afbc245ece0cf8f8e9",
+    "semantic_hash": "b6c65215c04a13afbc245ece0cf8f8e9"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/utils/data/BudgetDateTimeUtils.java": {
+    "mtime": 1701333552.1209373,
+    "seen": 1796333836.0176628,
+    "ast_hash": "7332b21508f0f9937fc733b32098f832",
+    "semantic_hash": "7332b21508f0f9937fc733b32098f832"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/utils/exceptions/AbstractBusinessException.java": {
+    "mtime": 1741094922.208922,
+    "seen": 1796333836.0176628,
+    "ast_hash": "ea65ab7b3828b31125c17c19c1228570",
+    "semantic_hash": "ea65ab7b3828b31125c17c19c1228570"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/utils/exceptions/BadParametersException.java": {
+    "mtime": 1717678512.3949244,
+    "seen": 1796333836.0176628,
+    "ast_hash": "b5b74ef231586c7e5b5bd8ec6f06d7c0",
+    "semantic_hash": "b5b74ef231586c7e5b5bd8ec6f06d7c0"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/utils/exceptions/BudgetNotFoundException.java": {
+    "mtime": 1717678512.4059224,
+    "seen": 1796333836.0176628,
+    "ast_hash": "95ea43941de7fc9eb880401b3d44b886",
+    "semantic_hash": "95ea43941de7fc9eb880401b3d44b886"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/utils/exceptions/CompteClosedException.java": {
+    "mtime": 1717678512.4159272,
+    "seen": 1796333836.0176628,
+    "ast_hash": "7816d7c6ddd47628554b14130e0421bf",
+    "semantic_hash": "7816d7c6ddd47628554b14130e0421bf"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/utils/exceptions/ConflictException.java": {
+    "mtime": 1795608874.1743119,
+    "seen": 1796333836.0176628,
+    "ast_hash": "3bfc4474f95cf7cf289144326a239027",
+    "semantic_hash": "3bfc4474f95cf7cf289144326a239027"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/utils/exceptions/DataNotFoundException.java": {
+    "mtime": 1717678512.4279277,
+    "seen": 1796333836.0176628,
+    "ast_hash": "e2ac30507f39769e3504c1fca41478c0",
+    "semantic_hash": "e2ac30507f39769e3504c1fca41478c0"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/utils/exceptions/DonneeCorrompueException.java": {
+    "mtime": 1795432723.7506857,
+    "seen": 1796333836.0176628,
+    "ast_hash": "3ff39bcfed7183110f2e379511e2906e",
+    "semantic_hash": "3ff39bcfed7183110f2e379511e2906e"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/utils/exceptions/ModificationConcurrenteException.java": {
+    "mtime": 1795974272.1801443,
+    "seen": 1796333836.0176628,
+    "ast_hash": "24ad213f1ca2b25f970629c83040dacb",
+    "semantic_hash": "24ad213f1ca2b25f970629c83040dacb"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/utils/exceptions/ServiceDistantIndisponibleException.java": {
+    "mtime": 1795433162.6379697,
+    "seen": 1796333836.0176628,
+    "ast_hash": "a8c787733a5e8918c0ad6198d3421119",
+    "semantic_hash": "a8c787733a5e8918c0ad6198d3421119"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/utils/exceptions/UserAccessForbiddenException.java": {
+    "mtime": 1717678512.4369256,
+    "seen": 1796333836.0176628,
+    "ast_hash": "deadb4099f1130300264ee45d40d4396",
+    "semantic_hash": "deadb4099f1130300264ee45d40d4396"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/utils/exceptions/UserNotAuthorizedException.java": {
+    "mtime": 1717678512.4449267,
+    "seen": 1796333836.0176628,
+    "ast_hash": "3b437222bc9e45cb4b1377bf28f01b30",
+    "semantic_hash": "3b437222bc9e45cb4b1377bf28f01b30"
+  },
+  "communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/utils/security/SecurityUtils.java": {
+    "mtime": 1741094922.210415,
+    "seen": 1796333836.0176628,
+    "ast_hash": "ffdde3df6258bee540ac5060f88d65c7",
+    "semantic_hash": "ffdde3df6258bee540ac5060f88d65c7"
+  },
+  "communs/src/test/java/io/github/vzwingma/finances/budget/services/communs/api/APIExceptionsHandlerTest.java": {
+    "mtime": 1795608874.1793146,
+    "seen": 1796333836.0176628,
+    "ast_hash": "4051bddfb2c3f48239ffc675e296b864",
+    "semantic_hash": "4051bddfb2c3f48239ffc675e296b864"
+  },
+  "communs/src/test/java/io/github/vzwingma/finances/budget/services/communs/api/APITraceFiltersTest.java": {
+    "mtime": 1795978769.2266438,
+    "seen": 1796333836.0176628,
+    "ast_hash": "3c677d9f38169c981aeb904bce59e862",
+    "semantic_hash": "3c677d9f38169c981aeb904bce59e862"
+  },
+  "communs/src/test/java/io/github/vzwingma/finances/budget/services/communs/api/TestAbstractAPIExceptionsHandlerComplement.java": {
+    "mtime": 1795432723.7612102,
+    "seen": 1796333836.0176628,
+    "ast_hash": "2201698c7225f6b9986effbad3d14432",
+    "semantic_hash": "2201698c7225f6b9986effbad3d14432"
+  },
+  "communs/src/test/java/io/github/vzwingma/finances/budget/services/communs/api/TestAbstractAPIInterceptors.java": {
+    "mtime": 1795978769.229748,
+    "seen": 1796333836.0176628,
+    "ast_hash": "cc9fe6f48e32bb6ae5c2cf475dfbd97b",
+    "semantic_hash": "cc9fe6f48e32bb6ae5c2cf475dfbd97b"
+  },
+  "communs/src/test/java/io/github/vzwingma/finances/budget/services/communs/api/TestAbstractAPIInterceptorsCorrelation.java": {
+    "mtime": 1795978769.2318716,
+    "seen": 1796333836.0176628,
+    "ast_hash": "8a7b2a7d6b5b703c2e1e9254d3253592",
+    "semantic_hash": "8a7b2a7d6b5b703c2e1e9254d3253592"
+  },
+  "communs/src/test/java/io/github/vzwingma/finances/budget/services/communs/api/TestExceptionHandler.java": {
+    "mtime": 1701333138.3512065,
+    "seen": 1796333836.0176628,
+    "ast_hash": "944eb9165aa9297d9e5f8ed7fbd5ad23",
+    "semantic_hash": "944eb9165aa9297d9e5f8ed7fbd5ad23"
+  },
+  "communs/src/test/java/io/github/vzwingma/finances/budget/services/communs/api/codecs/TestComptePanacheCodec.java": {
+    "mtime": 1779221080.299357,
+    "seen": 1796333836.0176628,
+    "ast_hash": "4683c344eb036fd81846acb682b39715",
+    "semantic_hash": "4683c344eb036fd81846acb682b39715"
+  },
+  "communs/src/test/java/io/github/vzwingma/finances/budget/services/communs/api/metrics/HttpMetricsRecorderTest.java": {
+    "mtime": 1795978769.234089,
+    "seen": 1796333836.0176628,
+    "ast_hash": "148fee71fcb377a4a3db2e6aeb787f8d",
+    "semantic_hash": "148fee71fcb377a4a3db2e6aeb787f8d"
+  },
+  "communs/src/test/java/io/github/vzwingma/finances/budget/services/communs/api/security/TestAbstractAPISecurityFilter.java": {
+    "mtime": 1795974272.19731,
+    "seen": 1796333836.0176628,
+    "ast_hash": "5f92c8656d7f7b3bdda4e4ba61b2a7a7",
+    "semantic_hash": "5f92c8656d7f7b3bdda4e4ba61b2a7a7"
+  },
+  "communs/src/test/java/io/github/vzwingma/finances/budget/services/communs/api/security/TestInfoPublicTenantResolver.java": {
+    "mtime": 1795432723.7676063,
+    "seen": 1796333836.0176628,
+    "ast_hash": "2c0ebf48fdefe79d924d4e7924ab38c0",
+    "semantic_hash": "2c0ebf48fdefe79d924d4e7924ab38c0"
+  },
+  "communs/src/test/java/io/github/vzwingma/finances/budget/services/communs/api/security/TestJwtRolesAugmentor.java": {
+    "mtime": 1793012017.3369317,
+    "seen": 1796333836.0176628,
+    "ast_hash": "3c4578e0522f474916d995aa48d49a41",
+    "semantic_hash": "3c4578e0522f474916d995aa48d49a41"
+  },
+  "communs/src/test/java/io/github/vzwingma/finances/budget/services/communs/api/security/TestJwtRolesAugmentorJsonValue.java": {
+    "mtime": 1795978769.2376423,
+    "seen": 1796333836.0176628,
+    "ast_hash": "7ea28f878124806cff106fbe0383e901",
+    "semantic_hash": "7ea28f878124806cff106fbe0383e901"
+  },
+  "communs/src/test/java/io/github/vzwingma/finances/budget/services/communs/api/security/TestJwtSecurityContext.java": {
+    "mtime": 1795974272.2023106,
+    "seen": 1796333836.0176628,
+    "ast_hash": "dcd1cd587d4918541c0ed0cbc1072b04",
+    "semantic_hash": "dcd1cd587d4918541c0ed0cbc1072b04"
+  },
+  "communs/src/test/java/io/github/vzwingma/finances/budget/services/communs/api/security/TestOidcIndisponibleFailureHandler.java": {
+    "mtime": 1795974272.2043822,
+    "seen": 1796333836.0176628,
+    "ast_hash": "b91257e39d570a197ee0cca7e82cefd9",
+    "semantic_hash": "b91257e39d570a197ee0cca7e82cefd9"
+  },
+  "communs/src/test/java/io/github/vzwingma/finances/budget/services/communs/business/PortsPursArchitectureTest.java": {
+    "mtime": 1796318913.3673072,
+    "seen": 1796333836.0176628,
+    "ast_hash": "da8c46e152768792c3702742064d237d",
+    "semantic_hash": "da8c46e152768792c3702742064d237d"
+  },
+  "communs/src/test/java/io/github/vzwingma/finances/budget/services/communs/config/EffectiveConfigLoggerTest.java": {
+    "mtime": 1795978769.2399135,
+    "seen": 1796333836.0176628,
+    "ast_hash": "c8b426ef80e68fc9def8c5805fef86d4",
+    "semantic_hash": "c8b426ef80e68fc9def8c5805fef86d4"
+  },
+  "communs/src/test/java/io/github/vzwingma/finances/budget/services/communs/config/MicroprofileConfigCommunsTest.java": {
+    "mtime": 1795974272.217619,
+    "seen": 1796333836.0176628,
+    "ast_hash": "0c36db488c5af8152cd195af350c5abf",
+    "semantic_hash": "0c36db488c5af8152cd195af350c5abf"
+  },
+  "communs/src/test/java/io/github/vzwingma/finances/budget/services/communs/data/model/TestCategorieOperations.java": {
+    "mtime": 1773065946.0798855,
+    "seen": 1796333836.0176628,
+    "ast_hash": "909b0a55f1e24e3ce32fef1e459e8f7b",
+    "semantic_hash": "909b0a55f1e24e3ce32fef1e459e8f7b"
+  },
+  "communs/src/test/java/io/github/vzwingma/finances/budget/services/communs/data/model/TestCompteBancaire.java": {
+    "mtime": 1773065946.0803993,
+    "seen": 1796333836.0176628,
+    "ast_hash": "3d41df81829d64e306556bee6f85ec9c",
+    "semantic_hash": "3d41df81829d64e306556bee6f85ec9c"
+  },
+  "communs/src/test/java/io/github/vzwingma/finances/budget/services/communs/data/model/TestInfo.java": {
+    "mtime": 1773065946.0814173,
+    "seen": 1796333836.0176628,
+    "ast_hash": "2c7bda69b8e90e24cff3513a7d13d9dd",
+    "semantic_hash": "2c7bda69b8e90e24cff3513a7d13d9dd"
+  },
+  "communs/src/test/java/io/github/vzwingma/finances/budget/services/communs/data/trace/TestBusinessTraceContext.java": {
+    "mtime": 1719331028.8996284,
+    "seen": 1796333836.0176628,
+    "ast_hash": "e8e5f327a82fb60f63f37774d0760926",
+    "semantic_hash": "e8e5f327a82fb60f63f37774d0760926"
+  },
+  "communs/src/test/java/io/github/vzwingma/finances/budget/services/communs/data/trace/TestBusinessTraceContextComplete.java": {
+    "mtime": 1773065946.0835204,
+    "seen": 1796333836.0176628,
+    "ast_hash": "4d831f5992835b40aebf4351b9382aa9",
+    "semantic_hash": "4d831f5992835b40aebf4351b9382aa9"
+  },
+  "communs/src/test/java/io/github/vzwingma/finances/budget/services/communs/migrations/TestMigrationRecord.java": {
+    "mtime": 1795432723.773613,
+    "seen": 1796333836.0176628,
+    "ast_hash": "2523f9ebd3b6ce643abe9d69a8ad4b75",
+    "semantic_hash": "2523f9ebd3b6ce643abe9d69a8ad4b75"
+  },
+  "communs/src/test/java/io/github/vzwingma/finances/budget/services/communs/migrations/TestMigrationRepository.java": {
+    "mtime": 1783530579.8639178,
+    "seen": 1796333836.0176628,
+    "ast_hash": "226b9e3aeecb462e80e69d4965a44487",
+    "semantic_hash": "226b9e3aeecb462e80e69d4965a44487"
+  },
+  "communs/src/test/java/io/github/vzwingma/finances/budget/services/communs/migrations/TestMigrationRepositoryConcurrence.java": {
+    "mtime": 1795983023.8461034,
+    "seen": 1796333836.0176628,
+    "ast_hash": "cb7d17b2686d8cd27aa2eb83328df588",
+    "semantic_hash": "cb7d17b2686d8cd27aa2eb83328df588"
+  },
+  "communs/src/test/java/io/github/vzwingma/finances/budget/services/communs/migrations/TestMigrationRepositoryPersistence.java": {
+    "mtime": 1795432723.777743,
+    "seen": 1796333836.0176628,
+    "ast_hash": "e68107fb9da49ecd0c5495716f44302f",
+    "semantic_hash": "e68107fb9da49ecd0c5495716f44302f"
+  },
+  "communs/src/test/java/io/github/vzwingma/finances/budget/services/communs/migrations/TestMigrationRepositoryReservation.java": {
+    "mtime": 1795978769.2437801,
+    "seen": 1796333836.0176628,
+    "ast_hash": "9a544f0a9cf37aca62a888b70dbdd70f",
+    "semantic_hash": "9a544f0a9cf37aca62a888b70dbdd70f"
+  },
+  "communs/src/test/java/io/github/vzwingma/finances/budget/services/communs/migrations/TestMongoMigrationRunner.java": {
+    "mtime": 1795432723.7813125,
+    "seen": 1796333836.0176628,
+    "ast_hash": "1101d56aa6a3711b1c680ba1f2016c81",
+    "semantic_hash": "1101d56aa6a3711b1c680ba1f2016c81"
+  },
+  "communs/src/test/java/io/github/vzwingma/finances/budget/services/communs/migrations/scripts/TestV001InitMigrationsCollection.java": {
+    "mtime": 1784559594.3244214,
+    "seen": 1796333836.0176628,
+    "ast_hash": "580de71c2d30f997fadea42d9b2e0826",
+    "semantic_hash": "580de71c2d30f997fadea42d9b2e0826"
+  },
+  "communs/src/test/java/io/github/vzwingma/finances/budget/services/communs/migrations/scripts/TestV002AjoutIndexBudgetsUtilisateurs.java": {
+    "mtime": 1795983023.8576405,
+    "seen": 1796333836.0176628,
+    "ast_hash": "77eb3fbc790d9895e44f5c303b1b6fc5",
+    "semantic_hash": "77eb3fbc790d9895e44f5c303b1b6fc5"
+  },
+  "communs/src/test/java/io/github/vzwingma/finances/budget/services/communs/migrations/scripts/TestV003InitVersionBudgets.java": {
+    "mtime": 1795983023.8701653,
+    "seen": 1796333836.0176628,
+    "ast_hash": "adf4b5d38671d8b3b0de1d54f6826d63",
+    "semantic_hash": "adf4b5d38671d8b3b0de1d54f6826d63"
+  },
+  "communs/src/test/java/io/github/vzwingma/finances/budget/services/communs/migrations/scripts/TestV003InitVersionBudgetsMongo.java": {
+    "mtime": 1795983023.879177,
+    "seen": 1796333836.0176628,
+    "ast_hash": "de87d5f6c0c41ab626fe194c69c6b6f2",
+    "semantic_hash": "de87d5f6c0c41ab626fe194c69c6b6f2"
+  },
+  "communs/src/test/java/io/github/vzwingma/finances/budget/services/communs/spi/SPIExceptionsHandlerTest.java": {
+    "mtime": 1795433162.6707342,
+    "seen": 1796333836.0176628,
+    "ast_hash": "c4c8e64910919a1a94ee63f045818469",
+    "semantic_hash": "c4c8e64910919a1a94ee63f045818469"
+  },
+  "communs/src/test/java/io/github/vzwingma/finances/budget/services/communs/spi/TestAbstractBDDExceptionsHandler.java": {
+    "mtime": 1795432723.7877543,
+    "seen": 1796333836.0176628,
+    "ast_hash": "efb52aa453ee2e1ccdf74bd8bc37a813",
+    "semantic_hash": "efb52aa453ee2e1ccdf74bd8bc37a813"
+  },
+  "communs/src/test/java/io/github/vzwingma/finances/budget/services/communs/utils/TestBudgetDateTimeUtils.java": {
+    "mtime": 1735813236.3887281,
+    "seen": 1796333836.0176628,
+    "ast_hash": "fbcaa599d00adc7e4b131f12035088ba",
+    "semantic_hash": "fbcaa599d00adc7e4b131f12035088ba"
+  },
+  "communs/src/test/java/io/github/vzwingma/finances/budget/services/communs/utils/TestBudgetDateTimeUtilsNull.java": {
+    "mtime": 1773065946.0849035,
+    "seen": 1796333836.0176628,
+    "ast_hash": "bd2954e01635b337c83546a0cdcbb393",
+    "semantic_hash": "bd2954e01635b337c83546a0cdcbb393"
+  },
+  "communs/src/test/java/io/github/vzwingma/finances/budget/services/communs/utils/exceptions/ServiceDistantIndisponibleExceptionTest.java": {
+    "mtime": 1795974272.2267635,
+    "seen": 1796333836.0176628,
+    "ast_hash": "1d27db6898096791b4d344d367a1d39c",
+    "semantic_hash": "1d27db6898096791b4d344d367a1d39c"
+  },
+  "communs/src/test/java/io/github/vzwingma/finances/budget/services/communs/utils/exceptions/TestBusinessExceptions.java": {
+    "mtime": 1795974272.2305486,
+    "seen": 1796333836.0176628,
+    "ast_hash": "828a7dc2b19c3e7dea0408af602f901d",
+    "semantic_hash": "828a7dc2b19c3e7dea0408af602f901d"
+  },
+  "communs/src/test/java/io/github/vzwingma/finances/budget/services/communs/utils/security/TestSecurityUtils.java": {
+    "mtime": 1773065946.0902371,
+    "seen": 1796333836.0176628,
+    "ast_hash": "a40c2d9e7a658649bc62139c0cf5c880",
+    "semantic_hash": "a40c2d9e7a658649bc62139c0cf5c880"
+  },
+  "comptes/pom.xml": {
+    "mtime": 1795433162.676762,
+    "seen": 1796333836.0176628,
+    "ast_hash": "b1e4a039236cb6d1e2801bb75ab788ce",
+    "semantic_hash": "b1e4a039236cb6d1e2801bb75ab788ce"
+  },
+  "comptes/src/main/java/io/github/vzwingma/finances/budget/serverless/services/comptes/api/ComptesResource.java": {
+    "mtime": 1796320257.2549205,
+    "seen": 1796333836.0176628,
+    "ast_hash": "d42fa3955e3e572c8cb100cc6663003a",
+    "semantic_hash": "d42fa3955e3e572c8cb100cc6663003a"
+  },
+  "comptes/src/main/java/io/github/vzwingma/finances/budget/serverless/services/comptes/api/enums/ComptesAPIEnum.java": {
+    "mtime": 1701333138.3022027,
+    "seen": 1796333836.0176628,
+    "ast_hash": "df5ed91f9e51dd1b9aa8047c18f75b87",
+    "semantic_hash": "df5ed91f9e51dd1b9aa8047c18f75b87"
+  },
+  "comptes/src/main/java/io/github/vzwingma/finances/budget/serverless/services/comptes/api/override/RootAPIResource.java": {
+    "mtime": 1796320257.2579267,
+    "seen": 1796333836.0176628,
+    "ast_hash": "4bb594d9d0e93e7a8757ab5651e5acfd",
+    "semantic_hash": "4bb594d9d0e93e7a8757ab5651e5acfd"
+  },
+  "comptes/src/main/java/io/github/vzwingma/finances/budget/serverless/services/comptes/business/ComptesService.java": {
+    "mtime": 1795974272.241727,
+    "seen": 1796333836.0176628,
+    "ast_hash": "2ebd9dd3ac456593b04a6e607fc40a60",
+    "semantic_hash": "2ebd9dd3ac456593b04a6e607fc40a60"
+  },
+  "comptes/src/main/java/io/github/vzwingma/finances/budget/serverless/services/comptes/business/model/RegisterPanacheCodecs.java": {
+    "mtime": 1779221080.3040216,
+    "seen": 1796333836.0176628,
+    "ast_hash": "b110312dd649dffac9e0886f07bdd3e7",
+    "semantic_hash": "b110312dd649dffac9e0886f07bdd3e7"
+  },
+  "comptes/src/main/java/io/github/vzwingma/finances/budget/serverless/services/comptes/business/ports/IComptesAppProvider.java": {
+    "mtime": 1742327627.1139853,
+    "seen": 1796333836.0176628,
+    "ast_hash": "0ee2a3a49a11e37c136e54592ef8357d",
+    "semantic_hash": "0ee2a3a49a11e37c136e54592ef8357d"
+  },
+  "comptes/src/main/java/io/github/vzwingma/finances/budget/serverless/services/comptes/business/ports/IComptesRepository.java": {
+    "mtime": 1795974272.24611,
+    "seen": 1796333836.0176628,
+    "ast_hash": "b0cc2c7d10bf4493b57b538fdca0d1be",
+    "semantic_hash": "b0cc2c7d10bf4493b57b538fdca0d1be"
+  },
+  "comptes/src/main/java/io/github/vzwingma/finances/budget/serverless/services/comptes/spi/ComptesDatabaseAdaptator.java": {
+    "mtime": 1796125219.0892575,
+    "seen": 1796333836.0176628,
+    "ast_hash": "fb4baa74ed7615d91b54b0293115ee03",
+    "semantic_hash": "fb4baa74ed7615d91b54b0293115ee03"
+  },
+  "comptes/src/test/java/io/github/vzwingma/finances/budget/serverless/services/comptes/api/CommunsProvidersRestTest.java": {
+    "mtime": 1795978769.248729,
+    "seen": 1796333836.0176628,
+    "ast_hash": "faffee28230f7c0202d904c0994612e6",
+    "semantic_hash": "faffee28230f7c0202d904c0994612e6"
+  },
+  "comptes/src/test/java/io/github/vzwingma/finances/budget/serverless/services/comptes/api/ComptesResourceTest.java": {
+    "mtime": 1795974272.2635138,
+    "seen": 1796333836.0176628,
+    "ast_hash": "c35a5a9c3d22e87a399993e21c28c7c0",
+    "semantic_hash": "c35a5a9c3d22e87a399993e21c28c7c0"
+  },
+  "comptes/src/test/java/io/github/vzwingma/finances/budget/serverless/services/comptes/api/InfoEndpointPublicSmokeTest.java": {
+    "mtime": 1795432723.8170722,
+    "seen": 1796333836.0176628,
+    "ast_hash": "b808b30eece70a11adebe4e3db108554",
+    "semantic_hash": "b808b30eece70a11adebe4e3db108554"
+  },
+  "comptes/src/test/java/io/github/vzwingma/finances/budget/serverless/services/comptes/api/InfoEndpointPublicTest.java": {
+    "mtime": 1795593818.2298665,
+    "seen": 1796333836.0176628,
+    "ast_hash": "caa33de81db232d5ee2ec51e215addd6",
+    "semantic_hash": "caa33de81db232d5ee2ec51e215addd6"
+  },
+  "comptes/src/test/java/io/github/vzwingma/finances/budget/serverless/services/comptes/api/InfoPublicTenantConfigTest.java": {
+    "mtime": 1795974272.2691638,
+    "seen": 1796333836.0176628,
+    "ast_hash": "845e15bcdac3dd3e64797b7fcb6eb0e7",
+    "semantic_hash": "845e15bcdac3dd3e64797b7fcb6eb0e7"
+  },
+  "comptes/src/test/java/io/github/vzwingma/finances/budget/serverless/services/comptes/api/InfoPublicTenantNonRegressionTest.java": {
+    "mtime": 1795432723.821072,
+    "seen": 1796333836.0176628,
+    "ast_hash": "dbd088d7dcbe29f91679d1ae9988f489",
+    "semantic_hash": "dbd088d7dcbe29f91679d1ae9988f489"
+  },
+  "comptes/src/test/java/io/github/vzwingma/finances/budget/serverless/services/comptes/api/JwtTestSupport.java": {
+    "mtime": 1795974272.2741988,
+    "seen": 1796333836.0176628,
+    "ast_hash": "6856c049eed0d36e65ce17012d5c8d43",
+    "semantic_hash": "6856c049eed0d36e65ce17012d5c8d43"
+  },
+  "comptes/src/test/java/io/github/vzwingma/finances/budget/serverless/services/comptes/api/LocalOidcServer.java": {
+    "mtime": 1793012017.3647423,
+    "seen": 1796333836.0176628,
+    "ast_hash": "45ad195034ca8e52cea0aeea564ce52b",
+    "semantic_hash": "45ad195034ca8e52cea0aeea564ce52b"
+  },
+  "comptes/src/test/java/io/github/vzwingma/finances/budget/serverless/services/comptes/api/OidcColdStartJwksDownTest.java": {
+    "mtime": 1795974272.2785635,
+    "seen": 1796333836.0176628,
+    "ast_hash": "01dd664a45d9009ddb9f6ced0121623d",
+    "semantic_hash": "01dd664a45d9009ddb9f6ced0121623d"
+  },
+  "comptes/src/test/java/io/github/vzwingma/finances/budget/serverless/services/comptes/api/OidcColdStartSupport.java": {
+    "mtime": 1793012017.3691866,
+    "seen": 1796333836.0176628,
+    "ast_hash": "ed51a3ecfa5ff56bfa0f6cec3254d500",
+    "semantic_hash": "ed51a3ecfa5ff56bfa0f6cec3254d500"
+  },
+  "comptes/src/test/java/io/github/vzwingma/finances/budget/serverless/services/comptes/api/OidcColdStartTest.java": {
+    "mtime": 1793012017.3709927,
+    "seen": 1796333836.0176628,
+    "ast_hash": "d69ac310b58581092142abbafb356dca",
+    "semantic_hash": "d69ac310b58581092142abbafb356dca"
+  },
+  "comptes/src/test/java/io/github/vzwingma/finances/budget/serverless/services/comptes/api/OidcIndisponible503Test.java": {
+    "mtime": 1795974272.2805603,
+    "seen": 1796333836.0176628,
+    "ast_hash": "dd71dc45d0b952ee0d660d6fb764cf7a",
+    "semantic_hash": "dd71dc45d0b952ee0d660d6fb764cf7a"
+  },
+  "comptes/src/test/java/io/github/vzwingma/finances/budget/serverless/services/comptes/api/OidcIndisponibleDnsInconnuTest.java": {
+    "mtime": 1795974272.2851305,
+    "seen": 1796333836.0176628,
+    "ast_hash": "5f0b683c1d53a7446170814d62da25a0",
+    "semantic_hash": "5f0b683c1d53a7446170814d62da25a0"
+  },
+  "comptes/src/test/java/io/github/vzwingma/finances/budget/serverless/services/comptes/api/OidcIndisponibleHoteInjoignableTest.java": {
+    "mtime": 1795974272.2873883,
+    "seen": 1796333836.0176628,
+    "ast_hash": "67eeccf32bafa0514243ca1124336825",
+    "semantic_hash": "67eeccf32bafa0514243ca1124336825"
+  },
+  "comptes/src/test/java/io/github/vzwingma/finances/budget/serverless/services/comptes/api/OidcIndisponibleSupport.java": {
+    "mtime": 1795974272.2904263,
+    "seen": 1796333836.0176628,
+    "ast_hash": "25bbc37b31267f09c01c25c1426069fe",
+    "semantic_hash": "25bbc37b31267f09c01c25c1426069fe"
+  },
+  "comptes/src/test/java/io/github/vzwingma/finances/budget/serverless/services/comptes/api/OidcIndisponibleTimeoutTest.java": {
+    "mtime": 1795974272.2939048,
+    "seen": 1796333836.0176628,
+    "ast_hash": "ed99c642c9ac8de3b25d672b9b993a0d",
+    "semantic_hash": "ed99c642c9ac8de3b25d672b9b993a0d"
+  },
+  "comptes/src/test/java/io/github/vzwingma/finances/budget/serverless/services/comptes/api/OidcJetonInvalideAvecFournisseurDisponibleTest.java": {
+    "mtime": 1795974272.297679,
+    "seen": 1796333836.0176628,
+    "ast_hash": "263d18bf25bff0285f2b8cd8fd0d7ad2",
+    "semantic_hash": "263d18bf25bff0285f2b8cd8fd0d7ad2"
+  },
+  "comptes/src/test/java/io/github/vzwingma/finances/budget/serverless/services/comptes/api/OidcSecurityTest.java": {
+    "mtime": 1795983007.095685,
+    "seen": 1796333836.0176628,
+    "ast_hash": "a9137567712945b2b07744025e236c00",
+    "semantic_hash": "a9137567712945b2b07744025e236c00"
+  },
+  "comptes/src/test/java/io/github/vzwingma/finances/budget/serverless/services/comptes/api/OidcTokenForge.java": {
+    "mtime": 1795593812.3712769,
+    "seen": 1796333836.0176628,
+    "ast_hash": "81e22ce79a79fbd65f825226af1cf60a",
+    "semantic_hash": "81e22ce79a79fbd65f825226af1cf60a"
+  },
+  "comptes/src/test/java/io/github/vzwingma/finances/budget/serverless/services/comptes/api/OpenApiSchemaVersionTest.java": {
+    "mtime": 1796320257.2675488,
+    "seen": 1796333836.0176628,
+    "ast_hash": "b2afbd48051a4ac45ee2601c568bc3b6",
+    "semantic_hash": "b2afbd48051a4ac45ee2601c568bc3b6"
+  },
+  "comptes/src/test/java/io/github/vzwingma/finances/budget/serverless/services/comptes/api/enums/ComptesAPIEnumTest.java": {
+    "mtime": 1772015135.852333,
+    "seen": 1796333836.0176628,
+    "ast_hash": "21c856add8d4040ac014b100448975f5",
+    "semantic_hash": "21c856add8d4040ac014b100448975f5"
+  },
+  "comptes/src/test/java/io/github/vzwingma/finances/budget/serverless/services/comptes/business/ComptesServiceTest.java": {
+    "mtime": 1795974272.30918,
+    "seen": 1796333836.0176628,
+    "ast_hash": "80dc1a8b451520fa5c405f363da52520",
+    "semantic_hash": "80dc1a8b451520fa5c405f363da52520"
+  },
+  "comptes/src/test/java/io/github/vzwingma/finances/budget/serverless/services/comptes/business/PortsPursArchitectureTest.java": {
+    "mtime": 1796318913.3773072,
+    "seen": 1796333836.0176628,
+    "ast_hash": "1e5b3902dfd142e94a6e7e8dee635494",
+    "semantic_hash": "1e5b3902dfd142e94a6e7e8dee635494"
+  },
+  "comptes/src/test/java/io/github/vzwingma/finances/budget/serverless/services/comptes/business/model/CompteBancaireTest.java": {
+    "mtime": 1772017045.7554777,
+    "seen": 1796333836.0176628,
+    "ast_hash": "11abe3bac4a606facbb7e91f3be447b5",
+    "semantic_hash": "11abe3bac4a606facbb7e91f3be447b5"
+  },
+  "comptes/src/test/java/io/github/vzwingma/finances/budget/serverless/services/comptes/business/model/RegisterPanacheCodecsTest.java": {
+    "mtime": 1784559594.3366241,
+    "seen": 1796333836.0176628,
+    "ast_hash": "80e2dabe8345fb9cd895e435875f84ba",
+    "semantic_hash": "80e2dabe8345fb9cd895e435875f84ba"
+  },
+  "comptes/src/test/java/io/github/vzwingma/finances/budget/serverless/services/comptes/business/model/TestComptePanacheCodec.java": {
+    "mtime": 1784559594.3386233,
+    "seen": 1796333836.0176628,
+    "ast_hash": "14c31f718ee6198284dbf509b559898a",
+    "semantic_hash": "14c31f718ee6198284dbf509b559898a"
+  },
+  "comptes/src/test/java/io/github/vzwingma/finances/budget/serverless/services/comptes/config/CommunsConfigurationTest.java": {
+    "mtime": 1795974272.317235,
+    "seen": 1796333836.0176628,
+    "ast_hash": "5a5e4f3293463bda57b1debe4234332a",
+    "semantic_hash": "5a5e4f3293463bda57b1debe4234332a"
+  },
+  "comptes/src/test/java/io/github/vzwingma/finances/budget/serverless/services/comptes/config/ProfilsConfigurationTest.java": {
+    "mtime": 1795974272.3233068,
+    "seen": 1796333836.0176628,
+    "ast_hash": "f47b18dc82797c5e534bce45cf3a7082",
+    "semantic_hash": "f47b18dc82797c5e534bce45cf3a7082"
+  },
+  "comptes/src/test/java/io/github/vzwingma/finances/budget/serverless/services/comptes/spi/ComptesDatabaseAdaptatorTest.java": {
+    "mtime": 1795974272.326854,
+    "seen": 1796333836.0176628,
+    "ast_hash": "ba4448adec48ccbc32085a4c22fc6055",
+    "semantic_hash": "ba4448adec48ccbc32085a4c22fc6055"
+  },
+  "comptes/src/test/java/io/github/vzwingma/finances/budget/serverless/services/comptes/test/data/MockDataComptes.java": {
+    "mtime": 1772017015.1899421,
+    "seen": 1796333836.0176628,
+    "ast_hash": "492e1eb90b4d3cf99ee594f1b0292536",
+    "semantic_hash": "492e1eb90b4d3cf99ee594f1b0292536"
+  },
+  "operations/pom.xml": {
+    "mtime": 1795433162.724763,
+    "seen": 1796333836.0176628,
+    "ast_hash": "2ce7d757ce3cc997a231552175d2a693",
+    "semantic_hash": "2ce7d757ce3cc997a231552175d2a693"
+  },
+  "operations/src/main/java/io/github/vzwingma/finances/budget/serverless/services/operations/api/AdminBudgetResource.java": {
+    "mtime": 1796320257.2787473,
+    "seen": 1796333836.0176628,
+    "ast_hash": "a0076de16205745622465cb8fbfd63e7",
+    "semantic_hash": "a0076de16205745622465cb8fbfd63e7"
+  },
+  "operations/src/main/java/io/github/vzwingma/finances/budget/serverless/services/operations/api/BudgetsResource.java": {
+    "mtime": 1796320257.282667,
+    "seen": 1796333836.0176628,
+    "ast_hash": "8438a3ecc9f198a5872f02b99c13fb2e",
+    "semantic_hash": "8438a3ecc9f198a5872f02b99c13fb2e"
+  },
+  "operations/src/main/java/io/github/vzwingma/finances/budget/serverless/services/operations/api/enums/ComptesApiUrlEnum.java": {
+    "mtime": 1701333138.97719,
+    "seen": 1796333836.0176628,
+    "ast_hash": "3f0043b6d3e53a4b997ba481a6ddd254",
+    "semantic_hash": "3f0043b6d3e53a4b997ba481a6ddd254"
+  },
+  "operations/src/main/java/io/github/vzwingma/finances/budget/serverless/services/operations/api/enums/OperationsAPIEnum.java": {
+    "mtime": 1771884031.826747,
+    "seen": 1796333836.0176628,
+    "ast_hash": "fbefff6d37ffe191b7007b24ad022d9c",
+    "semantic_hash": "fbefff6d37ffe191b7007b24ad022d9c"
+  },
+  "operations/src/main/java/io/github/vzwingma/finances/budget/serverless/services/operations/api/enums/ParametragesApiUrlEnum.java": {
+    "mtime": 1701333138.5701976,
+    "seen": 1796333836.0176628,
+    "ast_hash": "a1e701b33b349d6cd091133e0337205d",
+    "semantic_hash": "a1e701b33b349d6cd091133e0337205d"
+  },
+  "operations/src/main/java/io/github/vzwingma/finances/budget/serverless/services/operations/api/override/RootAPIResource.java": {
+    "mtime": 1796320257.2864938,
+    "seen": 1796333836.0176628,
+    "ast_hash": "e4331fb7907ff82687d359c7b488cab3",
+    "semantic_hash": "e4331fb7907ff82687d359c7b488cab3"
+  },
+  "operations/src/main/java/io/github/vzwingma/finances/budget/serverless/services/operations/business/BudgetAdminService.java": {
+    "mtime": 1769086882.6941547,
+    "seen": 1796333836.0176628,
+    "ast_hash": "6ef162b80e128e60dc06256a873bea3d",
+    "semantic_hash": "6ef162b80e128e60dc06256a873bea3d"
+  },
+  "operations/src/main/java/io/github/vzwingma/finances/budget/serverless/services/operations/business/BudgetService.java": {
+    "mtime": 1795978769.2545779,
+    "seen": 1796333836.0176628,
+    "ast_hash": "84636cf778b9d0166b02812c94314baf",
+    "semantic_hash": "84636cf778b9d0166b02812c94314baf"
+  },
+  "operations/src/main/java/io/github/vzwingma/finances/budget/serverless/services/operations/business/OperationsService.java": {
+    "mtime": 1796125219.168929,
+    "seen": 1796333836.0176628,
+    "ast_hash": "93cc16a45d8e5f8afd39fec0716789cb",
+    "semantic_hash": "93cc16a45d8e5f8afd39fec0716789cb"
+  },
+  "operations/src/main/java/io/github/vzwingma/finances/budget/serverless/services/operations/business/model/IdsCategoriesEnum.java": {
+    "mtime": 1771884031.8374453,
+    "seen": 1796333836.0176628,
+    "ast_hash": "aad6d42776b6528aadaaac9932392348",
+    "semantic_hash": "aad6d42776b6528aadaaac9932392348"
+  },
+  "operations/src/main/java/io/github/vzwingma/finances/budget/serverless/services/operations/business/model/budget/BudgetMensuel.java": {
+    "mtime": 1795974272.398337,
+    "seen": 1796333836.0176628,
+    "ast_hash": "4744a857795241da5e5751387132cb57",
+    "semantic_hash": "4744a857795241da5e5751387132cb57"
+  },
+  "operations/src/main/java/io/github/vzwingma/finances/budget/serverless/services/operations/business/model/budget/ProjectionBudgetSoldes.java": {
+    "mtime": 1779221080.3195286,
+    "seen": 1796333836.0176628,
+    "ast_hash": "4d0f5e7c8b1079da78035b43f49ba598",
+    "semantic_hash": "4d0f5e7c8b1079da78035b43f49ba598"
+  },
+  "operations/src/main/java/io/github/vzwingma/finances/budget/serverless/services/operations/business/model/budget/TotauxCategorie.java": {
+    "mtime": 1735813236.4815748,
+    "seen": 1796333836.0176628,
+    "ast_hash": "2730aac9ea398c858a19e893c84666a6",
+    "semantic_hash": "2730aac9ea398c858a19e893c84666a6"
+  },
+  "operations/src/main/java/io/github/vzwingma/finances/budget/serverless/services/operations/business/model/operation/LibelleBrutOperations.java": {
+    "mtime": 1795974272.4018414,
+    "seen": 1796333836.0176628,
+    "ast_hash": "d46b356b630e50f007eb4ab2fe99ebe0",
+    "semantic_hash": "d46b356b630e50f007eb4ab2fe99ebe0"
+  },
+  "operations/src/main/java/io/github/vzwingma/finances/budget/serverless/services/operations/business/model/operation/LibelleCategorieOperation.java": {
+    "mtime": 1779221080.3205838,
+    "seen": 1796333836.0176628,
+    "ast_hash": "6572c562b1f803a2e47f1b6cd190dceb",
+    "semantic_hash": "6572c562b1f803a2e47f1b6cd190dceb"
+  },
+  "operations/src/main/java/io/github/vzwingma/finances/budget/serverless/services/operations/business/model/operation/LigneOperation.java": {
+    "mtime": 1795593812.3864918,
+    "seen": 1796333836.0176628,
+    "ast_hash": "175daf78b11dba7072677a8ac9b7dfb9",
+    "semantic_hash": "175daf78b11dba7072677a8ac9b7dfb9"
+  },
+  "operations/src/main/java/io/github/vzwingma/finances/budget/serverless/services/operations/business/model/operation/OperationEtatEnum.java": {
+    "mtime": 1701333394.4737253,
+    "seen": 1796333836.0176628,
+    "ast_hash": "4f4a81e6986e22f50f8bfd6f68b2c4a0",
+    "semantic_hash": "4f4a81e6986e22f50f8bfd6f68b2c4a0"
+  },
+  "operations/src/main/java/io/github/vzwingma/finances/budget/serverless/services/operations/business/model/operation/OperationPeriodiciteEnum.java": {
+    "mtime": 1701333139.6601777,
+    "seen": 1796333836.0176628,
+    "ast_hash": "e0c58eb62863ca12593fc96cd396a721",
+    "semantic_hash": "e0c58eb62863ca12593fc96cd396a721"
+  },
+  "operations/src/main/java/io/github/vzwingma/finances/budget/serverless/services/operations/business/model/operation/OperationStatutEnum.java": {
+    "mtime": 1769086882.7018487,
+    "seen": 1796333836.0176628,
+    "ast_hash": "5ff15176fb4c49b8277e88afd1d3497a",
+    "semantic_hash": "5ff15176fb4c49b8277e88afd1d3497a"
+  },
+  "operations/src/main/java/io/github/vzwingma/finances/budget/serverless/services/operations/business/model/operation/OperationTypeEnum.java": {
+    "mtime": 1795977851.3939688,
+    "seen": 1796333836.0176628,
+    "ast_hash": "2b803e73c0414150907d25d7e3a0c983",
+    "semantic_hash": "2b803e73c0414150907d25d7e3a0c983"
+  },
+  "operations/src/main/java/io/github/vzwingma/finances/budget/serverless/services/operations/business/model/operation/admin/LibelleAvantApres.java": {
+    "mtime": 1769086882.703057,
+    "seen": 1796333836.0176628,
+    "ast_hash": "b1ebeb376fe0fa7c3f5fa1441307a691",
+    "semantic_hash": "b1ebeb376fe0fa7c3f5fa1441307a691"
+  },
+  "operations/src/main/java/io/github/vzwingma/finances/budget/serverless/services/operations/business/ports/IBudgetAdminAppProvider.java": {
+    "mtime": 1769086882.7054088,
+    "seen": 1796333836.0176628,
+    "ast_hash": "bc6123b1cccb86bdf5c02742ea639113",
+    "semantic_hash": "bc6123b1cccb86bdf5c02742ea639113"
+  },
+  "operations/src/main/java/io/github/vzwingma/finances/budget/serverless/services/operations/business/ports/IBudgetAppProvider.java": {
+    "mtime": 1795608874.1914337,
+    "seen": 1796333836.0176628,
+    "ast_hash": "9b777eb677849a18b19d8dc4f1a3b917",
+    "semantic_hash": "9b777eb677849a18b19d8dc4f1a3b917"
+  },
+  "operations/src/main/java/io/github/vzwingma/finances/budget/serverless/services/operations/business/ports/IOperationsAppProvider.java": {
+    "mtime": 1771884031.84144,
+    "seen": 1796333836.0176628,
+    "ast_hash": "86da80066e540c907a984ad88320b74a",
+    "semantic_hash": "86da80066e540c907a984ad88320b74a"
+  },
+  "operations/src/main/java/io/github/vzwingma/finances/budget/serverless/services/operations/business/ports/IOperationsRepository.java": {
+    "mtime": 1795974272.4071968,
+    "seen": 1796333836.0176628,
+    "ast_hash": "eb92d655470a523dedc535758bc5413a",
+    "semantic_hash": "eb92d655470a523dedc535758bc5413a"
+  },
+  "operations/src/main/java/io/github/vzwingma/finances/budget/serverless/services/operations/spi/AbstractRestClientMetricsFilter.java": {
+    "mtime": 1795433162.7593114,
+    "seen": 1796333836.0176628,
+    "ast_hash": "33ce588fe0f846619d6414cb69a8bdfc",
+    "semantic_hash": "33ce588fe0f846619d6414cb69a8bdfc"
+  },
+  "operations/src/main/java/io/github/vzwingma/finances/budget/serverless/services/operations/spi/ComptesRestClientMetricsFilter.java": {
+    "mtime": 1795432723.8877175,
+    "seen": 1796333836.0176628,
+    "ast_hash": "802ffb705e6e7181f97b7df2f5a86aa4",
+    "semantic_hash": "802ffb705e6e7181f97b7df2f5a86aa4"
+  },
+  "operations/src/main/java/io/github/vzwingma/finances/budget/serverless/services/operations/spi/IComptesServiceProvider.java": {
+    "mtime": 1795784703.2515354,
+    "seen": 1796333836.0176628,
+    "ast_hash": "fd3553fcddc6106f2aeb6d39b071552d",
+    "semantic_hash": "fd3553fcddc6106f2aeb6d39b071552d"
+  },
+  "operations/src/main/java/io/github/vzwingma/finances/budget/serverless/services/operations/spi/IParametragesServiceProvider.java": {
+    "mtime": 1795784703.2535336,
+    "seen": 1796333836.0176628,
+    "ast_hash": "735d279177e49886e764c48ebffe7106",
+    "semantic_hash": "735d279177e49886e764c48ebffe7106"
+  },
+  "operations/src/main/java/io/github/vzwingma/finances/budget/serverless/services/operations/spi/OperationDatabaseAdaptor.java": {
+    "mtime": 1795974272.4122362,
+    "seen": 1796333836.0176628,
+    "ast_hash": "1cfae14c13a803ea0ccf92e8f73eebda",
+    "semantic_hash": "1cfae14c13a803ea0ccf92e8f73eebda"
+  },
+  "operations/src/main/java/io/github/vzwingma/finances/budget/serverless/services/operations/spi/ParametragesRestClientMetricsFilter.java": {
+    "mtime": 1795432723.9030392,
+    "seen": 1796333836.0176628,
+    "ast_hash": "d37975e1c1f944603a03c5cfd95928b0",
+    "semantic_hash": "d37975e1c1f944603a03c5cfd95928b0"
+  },
+  "operations/src/main/java/io/github/vzwingma/finances/budget/serverless/services/operations/spi/RequestJWTHeaderFactory.java": {
+    "mtime": 1795974272.417344,
+    "seen": 1796333836.0176628,
+    "ast_hash": "070915c371e0f25d19611f8cf0a0c50b",
+    "semantic_hash": "070915c371e0f25d19611f8cf0a0c50b"
+  },
+  "operations/src/main/java/io/github/vzwingma/finances/budget/serverless/services/operations/spi/ServiceDistantTransitoireException.java": {
+    "mtime": 1795433162.7773058,
+    "seen": 1796333836.0176628,
+    "ast_hash": "5fee887ee090ca112464bbe0ccdc7b1b",
+    "semantic_hash": "5fee887ee090ca112464bbe0ccdc7b1b"
+  },
+  "operations/src/main/java/io/github/vzwingma/finances/budget/serverless/services/operations/spi/ServicesDistantsResponseExceptionMapper.java": {
+    "mtime": 1795433162.781309,
+    "seen": 1796333836.0176628,
+    "ast_hash": "bc773844a73eedf3ac501d19ae81a207",
+    "semantic_hash": "bc773844a73eedf3ac501d19ae81a207"
+  },
+  "operations/src/main/java/io/github/vzwingma/finances/budget/serverless/services/operations/spi/TraductionErreursServiceDistant.java": {
+    "mtime": 1795433162.7863092,
+    "seen": 1796333836.0176628,
+    "ast_hash": "5c39067e77d1519772712430a8a1f276",
+    "semantic_hash": "5c39067e77d1519772712430a8a1f276"
+  },
+  "operations/src/main/java/io/github/vzwingma/finances/budget/serverless/services/operations/spi/TraductionErreursServiceDistantInterceptor.java": {
+    "mtime": 1796125219.175932,
+    "seen": 1796333836.0176628,
+    "ast_hash": "b8b27ab141e7ff2da17b9f47c233e90d",
+    "semantic_hash": "b8b27ab141e7ff2da17b9f47c233e90d"
+  },
+  "operations/src/main/java/io/github/vzwingma/finances/budget/serverless/services/operations/utils/BudgetDataUtils.java": {
+    "mtime": 1796330240.3356,
+    "seen": 1796333836.0176628,
+    "ast_hash": "592656510d9072514b1e1dcb82aaba9f",
+    "semantic_hash": "592656510d9072514b1e1dcb82aaba9f"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/api/AdminBudgetResourceTest.java": {
+    "mtime": 1795974272.4229505,
+    "seen": 1796333836.0176628,
+    "ast_hash": "48bfa3ead41c86762d7a0cd4d846e90b",
+    "semantic_hash": "48bfa3ead41c86762d7a0cd4d846e90b"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/api/BudgetRestVersionMongoTest.java": {
+    "mtime": 1795974272.4265854,
+    "seen": 1796333836.0176628,
+    "ast_hash": "a38e903013f6989965912245323a5575",
+    "semantic_hash": "a38e903013f6989965912245323a5575"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/api/BudgetsResourceTest.java": {
+    "mtime": 1796330240.338607,
+    "seen": 1796333836.0176628,
+    "ast_hash": "6b07f3bbd9a9dbbc6b05bc58087360be",
+    "semantic_hash": "6b07f3bbd9a9dbbc6b05bc58087360be"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/api/CommunsProvidersRestTest.java": {
+    "mtime": 1795978769.2580345,
+    "seen": 1796333836.0176628,
+    "ast_hash": "7bce1f97103b054b05d87af7cda1c820",
+    "semantic_hash": "7bce1f97103b054b05d87af7cda1c820"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/api/CorrelationPropagationEndToEndTest.java": {
+    "mtime": 1795974272.4415662,
+    "seen": 1796333836.0176628,
+    "ast_hash": "61243430324c7d2cb6e6571ae890919c",
+    "semantic_hash": "61243430324c7d2cb6e6571ae890919c"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/api/HttpMetricsLogTest.java": {
+    "mtime": 1795978769.260578,
+    "seen": 1796333836.0176628,
+    "ast_hash": "277c5969bf33958a4e18255e6c01cd17",
+    "semantic_hash": "277c5969bf33958a4e18255e6c01cd17"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/api/InfoEndpointPublicTest.java": {
+    "mtime": 1795593818.2406602,
+    "seen": 1796333836.0176628,
+    "ast_hash": "833bf8d04c9cf572b7d0806f1ec1955e",
+    "semantic_hash": "833bf8d04c9cf572b7d0806f1ec1955e"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/api/InfoPublicTenantConfigTest.java": {
+    "mtime": 1795974272.4470415,
+    "seen": 1796333836.0176628,
+    "ast_hash": "3b8cc658a7752c3397d9469cdeea7aaa",
+    "semantic_hash": "3b8cc658a7752c3397d9469cdeea7aaa"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/api/JwtTestSupport.java": {
+    "mtime": 1795974272.452245,
+    "seen": 1796333836.0176628,
+    "ast_hash": "0e0ec048d9aafcd205bf40e3a3e36eca",
+    "semantic_hash": "0e0ec048d9aafcd205bf40e3a3e36eca"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/api/OidcTokenForge.java": {
+    "mtime": 1795593812.3954923,
+    "seen": 1796333836.0176628,
+    "ast_hash": "43ed086ab5f2b0b984846480b95de9ec",
+    "semantic_hash": "43ed086ab5f2b0b984846480b95de9ec"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/api/OpenApiBudgetMensuelSansVersionTest.java": {
+    "mtime": 1795974272.4553306,
+    "seen": 1796333836.0176628,
+    "ast_hash": "9db1886c29368c6ae092f2da5b4c157d",
+    "semantic_hash": "9db1886c29368c6ae092f2da5b4c157d"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/api/OpenApiSchemaVersionTest.java": {
+    "mtime": 1796320257.2954965,
+    "seen": 1796333836.0176628,
+    "ast_hash": "39ecd5a3c16612c8f54af7861a58ccd7",
+    "semantic_hash": "39ecd5a3c16612c8f54af7861a58ccd7"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/api/ProtectedEndpointNonRegressionTest.java": {
+    "mtime": 1795974272.4606707,
+    "seen": 1796333836.0176628,
+    "ast_hash": "8029c8e0c9e30ee90643cc07d8a3c813",
+    "semantic_hash": "8029c8e0c9e30ee90643cc07d8a3c813"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/api/ResilienceAvalBudgetEndToEndTest.java": {
+    "mtime": 1795974272.463056,
+    "seen": 1796333836.0176628,
+    "ast_hash": "9dc0f13807625abaf004d40bc321526f",
+    "semantic_hash": "9dc0f13807625abaf004d40bc321526f"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/api/enums/OperationsAPIEnumTest.java": {
+    "mtime": 1772022369.0604248,
+    "seen": 1796333836.0176628,
+    "ast_hash": "291d74880dcbb346909059a4a3e8820e",
+    "semantic_hash": "291d74880dcbb346909059a4a3e8820e"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/business/BudgetAdminServiceTest.java": {
+    "mtime": 1784559594.3572252,
+    "seen": 1796333836.0176628,
+    "ast_hash": "e4d28dc356061a51a4073cbacddfb7d6",
+    "semantic_hash": "e4d28dc356061a51a4073cbacddfb7d6"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/business/BudgetServiceLectureParalleleTest.java": {
+    "mtime": 1795974272.4683678,
+    "seen": 1796333836.0176628,
+    "ast_hash": "477a7182a0764bacf5ea2fb417ead56c",
+    "semantic_hash": "477a7182a0764bacf5ea2fb417ead56c"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/business/BudgetServiceTest.java": {
+    "mtime": 1796330240.3426747,
+    "seen": 1796333836.0176628,
+    "ast_hash": "dc70dd667c895fe89f2244620f587060",
+    "semantic_hash": "dc70dd667c895fe89f2244620f587060"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/business/BudgetServiceVersionTest.java": {
+    "mtime": 1795974272.477846,
+    "seen": 1796333836.0176628,
+    "ast_hash": "1aa2fdf2dcb332f6288a352b71cabb41",
+    "semantic_hash": "1aa2fdf2dcb332f6288a352b71cabb41"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/business/BudgetServiceVirementTest.java": {
+    "mtime": 1795978769.2667406,
+    "seen": 1796333836.0176628,
+    "ast_hash": "1ea0fe19f89d20d4bb0a5fffe83743f5",
+    "semantic_hash": "1ea0fe19f89d20d4bb0a5fffe83743f5"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/business/BudgetVersionMongoTest.java": {
+    "mtime": 1795974272.4809165,
+    "seen": 1796333836.0176628,
+    "ast_hash": "42720d0e73e553d6b2de3c21be427ad3",
+    "semantic_hash": "42720d0e73e553d6b2de3c21be427ad3"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/business/OperationsServiceLibellesTest.java": {
+    "mtime": 1796125219.188945,
+    "seen": 1796333836.0176628,
+    "ast_hash": "42a6b4147a2cd7b8e85fb0c37445df1f",
+    "semantic_hash": "42a6b4147a2cd7b8e85fb0c37445df1f"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/business/OperationsServiceTest.java": {
+    "mtime": 1795974272.492549,
+    "seen": 1796333836.0176628,
+    "ast_hash": "93659ebd5eb382b64fe1047672e04a4e",
+    "semantic_hash": "93659ebd5eb382b64fe1047672e04a4e"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/business/PortsPursArchitectureTest.java": {
+    "mtime": 1796318913.3990326,
+    "seen": 1796333836.0176628,
+    "ast_hash": "ecd5a8e2bbdf9fe7765723d09313a0b0",
+    "semantic_hash": "ecd5a8e2bbdf9fe7765723d09313a0b0"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/business/model/budget/BudgetMensuelTest.java": {
+    "mtime": 1770195028.9432526,
+    "seen": 1796333836.0176628,
+    "ast_hash": "721572ee6ce91d88afe932a46230bc80",
+    "semantic_hash": "721572ee6ce91d88afe932a46230bc80"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/business/model/budget/BudgetMensuelVersionJsonTest.java": {
+    "mtime": 1795974272.4981441,
+    "seen": 1796333836.0176628,
+    "ast_hash": "74f55b93f63d1241d15c4168a4ccf492",
+    "semantic_hash": "74f55b93f63d1241d15c4168a4ccf492"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/business/model/budget/TotauxCategorieTest.java": {
+    "mtime": 1772022587.0144522,
+    "seen": 1796333836.0176628,
+    "ast_hash": "e3f3c14427f50398a8493f7820219aa1",
+    "semantic_hash": "e3f3c14427f50398a8493f7820219aa1"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/business/model/operation/ApiEnumJsonCustomizerQuarkusTest.java": {
+    "mtime": 1795978769.2680292,
+    "seen": 1796333836.0176628,
+    "ast_hash": "72b37c13db8d01ac03166d089dad7edc",
+    "semantic_hash": "72b37c13db8d01ac03166d089dad7edc"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/business/model/operation/LigneOperationEnumJsonTest.java": {
+    "mtime": 1795983007.0829606,
+    "seen": 1796333836.0176628,
+    "ast_hash": "87a57ffff1cce03ec06e25336d9125fc",
+    "semantic_hash": "87a57ffff1cce03ec06e25336d9125fc"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/config/CommunsConfigurationTest.java": {
+    "mtime": 1795974272.5035372,
+    "seen": 1796333836.0176628,
+    "ast_hash": "3942448deb690a9dbbbe1fa64fafa4ad",
+    "semantic_hash": "3942448deb690a9dbbbe1fa64fafa4ad"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/config/MongoTimeoutsConfigTest.java": {
+    "mtime": 1795432723.967162,
+    "seen": 1796333836.0176628,
+    "ast_hash": "2cb9208d4c46a474063ab9d0bf15e83b",
+    "semantic_hash": "2cb9208d4c46a474063ab9d0bf15e83b"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/config/OpenApiVersionConfigTest.java": {
+    "mtime": 1795433162.892424,
+    "seen": 1796333836.0176628,
+    "ast_hash": "1d142be0a996dce6d469ab769935915f",
+    "semantic_hash": "1d142be0a996dce6d469ab769935915f"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/config/ProfilsConfigurationTest.java": {
+    "mtime": 1795974272.5087745,
+    "seen": 1796333836.0176628,
+    "ast_hash": "3ba6b04aa0eff59f4d76fead565e882c",
+    "semantic_hash": "3ba6b04aa0eff59f4d76fead565e882c"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/config/RestClientTimeoutsConfigTest.java": {
+    "mtime": 1795433162.9014256,
+    "seen": 1796333836.0176628,
+    "ast_hash": "1811c6cd0b76e78b6f02ce688b74dba5",
+    "semantic_hash": "1811c6cd0b76e78b6f02ce688b74dba5"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/spi/CacheCategoriesTtlCourtQuarkusTest.java": {
+    "mtime": 1795974272.5138836,
+    "seen": 1796333836.0176628,
+    "ast_hash": "58d7318911664427bef3a4a4a0a86059",
+    "semantic_hash": "58d7318911664427bef3a4a4a0a86059"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/spi/MongoDbTestResource.java": {
+    "mtime": 1795974272.5190341,
+    "seen": 1796333836.0176628,
+    "ast_hash": "0d81e52d3dea5e1107853b19a402bafa",
+    "semantic_hash": "0d81e52d3dea5e1107853b19a402bafa"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/spi/OperationDatabaseAdaptorMongoTest.java": {
+    "mtime": 1795974272.5245652,
+    "seen": 1796333836.0176628,
+    "ast_hash": "0c314ef931b47dca6bfc0cd5c5972915",
+    "semantic_hash": "0c314ef931b47dca6bfc0cd5c5972915"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/spi/OperationDatabaseAdaptorTest.java": {
+    "mtime": 1795978769.2713654,
+    "seen": 1796333836.0176628,
+    "ast_hash": "57a27887ec33ec7f5b89eaeb5b2193af",
+    "semantic_hash": "57a27887ec33ec7f5b89eaeb5b2193af"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/spi/OperationDatabaseAdaptorVersionTest.java": {
+    "mtime": 1795974272.5284257,
+    "seen": 1796333836.0176628,
+    "ast_hash": "e9f403307178f92619655a6f3b6b38e3",
+    "semantic_hash": "e9f403307178f92619655a6f3b6b38e3"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/spi/RequestJWTHeaderFactoryTest.java": {
+    "mtime": 1795974272.5338278,
+    "seen": 1796333836.0176628,
+    "ast_hash": "9ffa0b1a7fbcee81a104da1abc686c5d",
+    "semantic_hash": "9ffa0b1a7fbcee81a104da1abc686c5d"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/spi/RestClientMetricsFilterTest.java": {
+    "mtime": 1795978769.2736568,
+    "seen": 1796333836.0176628,
+    "ast_hash": "88ff4ef6d58a8fe27c0e1d3f7e3f8a4d",
+    "semantic_hash": "88ff4ef6d58a8fe27c0e1d3f7e3f8a4d"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/spi/RestClientMetricsQuarkusTest.java": {
+    "mtime": 1795978769.2760725,
+    "seen": 1796333836.0176628,
+    "ast_hash": "b715d2b0fe69e7138116e347d682b413",
+    "semantic_hash": "b715d2b0fe69e7138116e347d682b413"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/spi/ServicesDistantsResilienceQuarkusTest.java": {
+    "mtime": 1795978769.2785263,
+    "seen": 1796333836.0176628,
+    "ast_hash": "2d785f94f4765f8da31e4618c6932663",
+    "semantic_hash": "2d785f94f4765f8da31e4618c6932663"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/spi/ServicesDistantsResponseExceptionMapperTest.java": {
+    "mtime": 1795433162.9294255,
+    "seen": 1796333836.0176628,
+    "ast_hash": "432c0fc1874c6ed449f93fdd26074949",
+    "semantic_hash": "432c0fc1874c6ed449f93fdd26074949"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/spi/ServicesDistantsTimeoutsReelsQuarkusTest.java": {
+    "mtime": 1796125219.1944723,
+    "seen": 1796333836.0176628,
+    "ast_hash": "e64f4d4eb85ee981c3eb069ceef4addf",
+    "semantic_hash": "e64f4d4eb85ee981c3eb069ceef4addf"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/spi/TraductionErreursServiceDistantInterceptorTest.java": {
+    "mtime": 1796125219.2044826,
+    "seen": 1796333836.0176628,
+    "ast_hash": "98f7a639c7f30118f9756b20d7358fbb",
+    "semantic_hash": "98f7a639c7f30118f9756b20d7358fbb"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/test/aval/FauxAval.java": {
+    "mtime": 1795978769.2850027,
+    "seen": 1796333836.0176628,
+    "ast_hash": "a98458c1ada104e810afc768c4653409",
+    "semantic_hash": "a98458c1ada104e810afc768c4653409"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/test/aval/ProfilFauxAvalTimeoutsReels.java": {
+    "mtime": 1795974272.5425725,
+    "seen": 1796333836.0176628,
+    "ast_hash": "b80454f3e718e533823c70f78898d3c8",
+    "semantic_hash": "b80454f3e718e533823c70f78898d3c8"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/test/aval/ProfilMongoFauxAval.java": {
+    "mtime": 1795974272.5457447,
+    "seen": 1796333836.0176628,
+    "ast_hash": "0617754a9c73836c29937f3f4d674499",
+    "semantic_hash": "0617754a9c73836c29937f3f4d674499"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/test/data/LibellesReference.java": {
+    "mtime": 1795432723.9881628,
+    "seen": 1796333836.0176628,
+    "ast_hash": "9dc4be276a5f9f99fbc90c7b9a0a3bc9",
+    "semantic_hash": "9dc4be276a5f9f99fbc90c7b9a0a3bc9"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/test/data/MockDataBudgets.java": {
+    "mtime": 1745957019.1631763,
+    "seen": 1796333836.0176628,
+    "ast_hash": "6c493653b1fa46b3009ede8758e71a82",
+    "semantic_hash": "6c493653b1fa46b3009ede8758e71a82"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/test/data/MockDataCategories.java": {
+    "mtime": 1770195028.9457633,
+    "seen": 1796333836.0176628,
+    "ast_hash": "95d4bc8d555e4447f9ca91ce7c8e0a87",
+    "semantic_hash": "95d4bc8d555e4447f9ca91ce7c8e0a87"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/test/data/MockDataOperations.java": {
+    "mtime": 1770195028.9467733,
+    "seen": 1796333836.0176628,
+    "ast_hash": "473ace1a20d42e34e592e065aa88e242",
+    "semantic_hash": "473ace1a20d42e34e592e065aa88e242"
+  },
+  "operations/src/test/java/io/github/vzwingma/finances/budget/serverless/services/operations/utils/BudgetDataUtilsTest.java": {
+    "mtime": 1796330240.3459616,
+    "seen": 1796333836.0176628,
+    "ast_hash": "3d93a8f01044cf81334571637980f396",
+    "semantic_hash": "3d93a8f01044cf81334571637980f396"
+  },
+  "operations/src/test/resources/test/alignement-libelles.json": {
+    "mtime": 1735813236.5034828,
+    "seen": 1796333836.0176628,
+    "ast_hash": "ade78188d0263dd26eca6232e7bf2458",
+    "semantic_hash": "ade78188d0263dd26eca6232e7bf2458"
+  },
+  "parametrages/pom.xml": {
+    "mtime": 1795433162.9549737,
+    "seen": 1796333836.0176628,
+    "ast_hash": "73801b9a5c6478e95701695cb0140051",
+    "semantic_hash": "73801b9a5c6478e95701695cb0140051"
+  },
+  "parametrages/src/main/java/io/github/vzwingma/finances/budget/serverless/services/parametrages/api/ParametragesResource.java": {
+    "mtime": 1796320257.3005016,
+    "seen": 1796333836.0176628,
+    "ast_hash": "d4ef25acaf17f1c455f2e50586ec9d37",
+    "semantic_hash": "d4ef25acaf17f1c455f2e50586ec9d37"
+  },
+  "parametrages/src/main/java/io/github/vzwingma/finances/budget/serverless/services/parametrages/api/enums/ParametragesAPIEnum.java": {
+    "mtime": 1701333140.1011648,
+    "seen": 1796333836.0176628,
+    "ast_hash": "6205af9484bd0345e88e6113a32127fc",
+    "semantic_hash": "6205af9484bd0345e88e6113a32127fc"
+  },
+  "parametrages/src/main/java/io/github/vzwingma/finances/budget/serverless/services/parametrages/api/override/RootAPIResource.java": {
+    "mtime": 1796320257.3044965,
+    "seen": 1796333836.0176628,
+    "ast_hash": "65cf08aa9937caddf92d5b216477d03a",
+    "semantic_hash": "65cf08aa9937caddf92d5b216477d03a"
+  },
+  "parametrages/src/main/java/io/github/vzwingma/finances/budget/serverless/services/parametrages/business/ParametragesService.java": {
+    "mtime": 1796318913.4035459,
+    "seen": 1796333836.0176628,
+    "ast_hash": "ca4a63cc127d29fc72a8432850e5ac4c",
+    "semantic_hash": "ca4a63cc127d29fc72a8432850e5ac4c"
+  },
+  "parametrages/src/main/java/io/github/vzwingma/finances/budget/serverless/services/parametrages/business/ports/IParametrageAppProvider.java": {
+    "mtime": 1795974272.5614433,
+    "seen": 1796333836.0176628,
+    "ast_hash": "afa753ef080e3ffd00f1f21946152c40",
+    "semantic_hash": "afa753ef080e3ffd00f1f21946152c40"
+  },
+  "parametrages/src/main/java/io/github/vzwingma/finances/budget/serverless/services/parametrages/business/ports/IParametragesRepository.java": {
+    "mtime": 1795974272.5674455,
+    "seen": 1796333836.0176628,
+    "ast_hash": "dbec524ebc99136b49b632fc73afa595",
+    "semantic_hash": "dbec524ebc99136b49b632fc73afa595"
+  },
+  "parametrages/src/main/java/io/github/vzwingma/finances/budget/serverless/services/parametrages/spi/ParametragesDatabaseAdaptor.java": {
+    "mtime": 1795974272.5727286,
+    "seen": 1796333836.0176628,
+    "ast_hash": "19089a5288835294dd876c41de9ff047",
+    "semantic_hash": "19089a5288835294dd876c41de9ff047"
+  },
+  "parametrages/src/test/java/io/github/vzwingma/finances/budget/serverless/api/AuthenticatedUserTestResource.java": {
+    "mtime": 1795433162.9834123,
+    "seen": 1796333836.0176628,
+    "ast_hash": "98c3a224ec3ce00b7100b30a905d249b",
+    "semantic_hash": "98c3a224ec3ce00b7100b30a905d249b"
+  },
+  "parametrages/src/test/java/io/github/vzwingma/finances/budget/serverless/api/CommunsProvidersRestTest.java": {
+    "mtime": 1795978769.2889912,
+    "seen": 1796333836.0176628,
+    "ast_hash": "093a1770431ce29c4c50b86778773ee3",
+    "semantic_hash": "093a1770431ce29c4c50b86778773ee3"
+  },
+  "parametrages/src/test/java/io/github/vzwingma/finances/budget/serverless/api/InfoEndpointPublicTest.java": {
+    "mtime": 1795593818.245672,
+    "seen": 1796333836.0176628,
+    "ast_hash": "e0b260dc0509f521c396bd80ccd31c97",
+    "semantic_hash": "e0b260dc0509f521c396bd80ccd31c97"
+  },
+  "parametrages/src/test/java/io/github/vzwingma/finances/budget/serverless/api/InfoPublicTenantConfigTest.java": {
+    "mtime": 1795974272.5982215,
+    "seen": 1796333836.0176628,
+    "ast_hash": "567eac623d7510796d15b38b795cd6b2",
+    "semantic_hash": "567eac623d7510796d15b38b795cd6b2"
+  },
+  "parametrages/src/test/java/io/github/vzwingma/finances/budget/serverless/api/InfoPublicTenantNonRegressionTest.java": {
+    "mtime": 1795432724.0176518,
+    "seen": 1796333836.0176628,
+    "ast_hash": "fae17b25a15156998cb591b2613d774e",
+    "semantic_hash": "fae17b25a15156998cb591b2613d774e"
+  },
+  "parametrages/src/test/java/io/github/vzwingma/finances/budget/serverless/api/JwtTestSupport.java": {
+    "mtime": 1795974272.61966,
+    "seen": 1796333836.0176628,
+    "ast_hash": "5ab796804fa4a715cea6a22022d12e28",
+    "semantic_hash": "5ab796804fa4a715cea6a22022d12e28"
+  },
+  "parametrages/src/test/java/io/github/vzwingma/finances/budget/serverless/api/OidcSecurityPermitAllTest.java": {
+    "mtime": 1795432724.0206623,
+    "seen": 1796333836.0176628,
+    "ast_hash": "6851853edeb63593f1c22dbe3c7b4f5d",
+    "semantic_hash": "6851853edeb63593f1c22dbe3c7b4f5d"
+  },
+  "parametrages/src/test/java/io/github/vzwingma/finances/budget/serverless/api/OidcTokenForge.java": {
+    "mtime": 1795593812.401818,
+    "seen": 1796333836.0176628,
+    "ast_hash": "46bc6cd7ce71587e1123f93cf2bf1450",
+    "semantic_hash": "46bc6cd7ce71587e1123f93cf2bf1450"
+  },
+  "parametrages/src/test/java/io/github/vzwingma/finances/budget/serverless/api/OpenApiSchemaVersionTest.java": {
+    "mtime": 1796320257.3134966,
+    "seen": 1796333836.0176628,
+    "ast_hash": "70b8d1216d843ab5101074cb5ae414c6",
+    "semantic_hash": "70b8d1216d843ab5101074cb5ae414c6"
+  },
+  "parametrages/src/test/java/io/github/vzwingma/finances/budget/serverless/api/ParametragesResourceTest.java": {
+    "mtime": 1795974272.624674,
+    "seen": 1796333836.0176628,
+    "ast_hash": "0c2c69b7387a1e40f4f7384649d7f11c",
+    "semantic_hash": "0c2c69b7387a1e40f4f7384649d7f11c"
+  },
+  "parametrages/src/test/java/io/github/vzwingma/finances/budget/serverless/api/ProtectedEndpointNonRegressionTest.java": {
+    "mtime": 1795978769.291094,
+    "seen": 1796333836.0176628,
+    "ast_hash": "bad9e94ca0e3119f18d26d21909d47ed",
+    "semantic_hash": "bad9e94ca0e3119f18d26d21909d47ed"
+  },
+  "parametrages/src/test/java/io/github/vzwingma/finances/budget/serverless/api/enums/ParametragesAPIEnumTest.java": {
+    "mtime": 1773065946.0936875,
+    "seen": 1796333836.0176628,
+    "ast_hash": "87db5e7b9f3ee7fd5342e97b7b39ba3b",
+    "semantic_hash": "87db5e7b9f3ee7fd5342e97b7b39ba3b"
+  },
+  "parametrages/src/test/java/io/github/vzwingma/finances/budget/serverless/business/ParametragesServiceTest.java": {
+    "mtime": 1796318913.4065459,
+    "seen": 1796333836.0176628,
+    "ast_hash": "22a57952ba3c93fd80c4bdb629e0db78",
+    "semantic_hash": "22a57952ba3c93fd80c4bdb629e0db78"
+  },
+  "parametrages/src/test/java/io/github/vzwingma/finances/budget/serverless/config/CommunsConfigurationTest.java": {
+    "mtime": 1795974272.635681,
+    "seen": 1796333836.0176628,
+    "ast_hash": "52c0dc022b0b6ec6afa4f08639768f56",
+    "semantic_hash": "52c0dc022b0b6ec6afa4f08639768f56"
+  },
+  "parametrages/src/test/java/io/github/vzwingma/finances/budget/serverless/config/ProfilsConfigurationTest.java": {
+    "mtime": 1795974272.6466105,
+    "seen": 1796333836.0176628,
+    "ast_hash": "46a124b47ee9772bddb08b629edd43e2",
+    "semantic_hash": "46a124b47ee9772bddb08b629edd43e2"
+  },
+  "parametrages/src/test/java/io/github/vzwingma/finances/budget/serverless/data/MockDataCategoriesOperations.java": {
+    "mtime": 1770195028.9600742,
+    "seen": 1796333836.0176628,
+    "ast_hash": "1eecb35a1d83aa0f0b2ee570889142c8",
+    "semantic_hash": "1eecb35a1d83aa0f0b2ee570889142c8"
+  },
+  "parametrages/src/test/java/io/github/vzwingma/finances/budget/serverless/services/parametrages/business/PortsPursArchitectureTest.java": {
+    "mtime": 1796318913.4105487,
+    "seen": 1796333836.0176628,
+    "ast_hash": "abe77fdab6c907e4606cb51feecb886e",
+    "semantic_hash": "abe77fdab6c907e4606cb51feecb886e"
+  },
+  "parametrages/src/test/java/io/github/vzwingma/finances/budget/serverless/services/parametrages/spi/ParametragesDatabaseAdaptorTest.java": {
+    "mtime": 1795974272.6579714,
+    "seen": 1796333836.0176628,
+    "ast_hash": "04b3179e337eeb9eb2461eedafabcc42",
+    "semantic_hash": "04b3179e337eeb9eb2461eedafabcc42"
+  },
+  "pom.xml": {
+    "mtime": 1796125219.2300134,
+    "seen": 1796333836.0176628,
+    "ast_hash": "6c1d29ab40631daf0b3201fff6810ef2",
+    "semantic_hash": "6c1d29ab40631daf0b3201fff6810ef2"
+  },
+  "renovate.json": {
+    "mtime": 1783540712.059535,
+    "seen": 1796333836.0176628,
+    "ast_hash": "4bf9add93bc87d693244c81ef9e44678",
+    "semantic_hash": "4bf9add93bc87d693244c81ef9e44678"
+  },
+  "utilisateurs/pom.xml": {
+    "mtime": 1795433163.0285132,
+    "seen": 1796333836.0176628,
+    "ast_hash": "318a64225a7c775548768dc6a9e0d831",
+    "semantic_hash": "318a64225a7c775548768dc6a9e0d831"
+  },
+  "utilisateurs/src/main/java/io/github/vzwingma/finances/budget/serverless/services/utilisateurs/api/UtilisateursResource.java": {
+    "mtime": 1796320257.3204954,
+    "seen": 1796333836.0176628,
+    "ast_hash": "dc8fca5d48e0667bbf30fcbe1b4f6abb",
+    "semantic_hash": "dc8fca5d48e0667bbf30fcbe1b4f6abb"
+  },
+  "utilisateurs/src/main/java/io/github/vzwingma/finances/budget/serverless/services/utilisateurs/api/enums/UtilisateursAPIEnum.java": {
+    "mtime": 1701333142.9501023,
+    "seen": 1796333836.0176628,
+    "ast_hash": "346ce2011700f434348c46396927fe91",
+    "semantic_hash": "346ce2011700f434348c46396927fe91"
+  },
+  "utilisateurs/src/main/java/io/github/vzwingma/finances/budget/serverless/services/utilisateurs/api/override/RootAPIResource.java": {
+    "mtime": 1796320257.3238542,
+    "seen": 1796333836.0176628,
+    "ast_hash": "35da331fd4c2470efac5e020748ee1b1",
+    "semantic_hash": "35da331fd4c2470efac5e020748ee1b1"
+  },
+  "utilisateurs/src/main/java/io/github/vzwingma/finances/budget/serverless/services/utilisateurs/business/UtilisateursService.java": {
+    "mtime": 1795974272.6790373,
+    "seen": 1796333836.0176628,
+    "ast_hash": "e392658437fc83aaca5cfa18649aa438",
+    "semantic_hash": "e392658437fc83aaca5cfa18649aa438"
+  },
+  "utilisateurs/src/main/java/io/github/vzwingma/finances/budget/serverless/services/utilisateurs/business/model/Utilisateur.java": {
+    "mtime": 1784559594.376254,
+    "seen": 1796333836.0176628,
+    "ast_hash": "be70b717162f9a2fef3519e8545f4e32",
+    "semantic_hash": "be70b717162f9a2fef3519e8545f4e32"
+  },
+  "utilisateurs/src/main/java/io/github/vzwingma/finances/budget/serverless/services/utilisateurs/business/model/UtilisateurDroitsEnum.java": {
+    "mtime": 1701333142.9071038,
+    "seen": 1796333836.0176628,
+    "ast_hash": "bc382b19d0f6348adcc1e2a85fb1ceff",
+    "semantic_hash": "bc382b19d0f6348adcc1e2a85fb1ceff"
+  },
+  "utilisateurs/src/main/java/io/github/vzwingma/finances/budget/serverless/services/utilisateurs/business/model/UtilisateurPrefsAPIObject.java": {
+    "mtime": 1783409873.026703,
+    "seen": 1796333836.0176628,
+    "ast_hash": "ed86a80a5ea4ee3a2f3380c305a16156",
+    "semantic_hash": "ed86a80a5ea4ee3a2f3380c305a16156"
+  },
+  "utilisateurs/src/main/java/io/github/vzwingma/finances/budget/serverless/services/utilisateurs/business/model/UtilisateurPrefsEnum.java": {
+    "mtime": 1701333142.7791057,
+    "seen": 1796333836.0176628,
+    "ast_hash": "64d36960fd596dc00c79f1108688357c",
+    "semantic_hash": "64d36960fd596dc00c79f1108688357c"
+  },
+  "utilisateurs/src/main/java/io/github/vzwingma/finances/budget/serverless/services/utilisateurs/business/ports/IUtilisateursAppProvider.java": {
+    "mtime": 1719331029.0656288,
+    "seen": 1796333836.0176628,
+    "ast_hash": "07606bbdde29639fa50c6fa372beaee2",
+    "semantic_hash": "07606bbdde29639fa50c6fa372beaee2"
+  },
+  "utilisateurs/src/main/java/io/github/vzwingma/finances/budget/serverless/services/utilisateurs/business/ports/IUtilisateursRepository.java": {
+    "mtime": 1795974272.6843605,
+    "seen": 1796333836.0176628,
+    "ast_hash": "94f5ab2c62ea1ac1266988bfa454161c",
+    "semantic_hash": "94f5ab2c62ea1ac1266988bfa454161c"
+  },
+  "utilisateurs/src/main/java/io/github/vzwingma/finances/budget/serverless/services/utilisateurs/config/codec/RegisterPanacheCodecs.java": {
+    "mtime": 1731940306.8624687,
+    "seen": 1796333836.0176628,
+    "ast_hash": "e6ff29c9af8ec82c1432717131f5be84",
+    "semantic_hash": "e6ff29c9af8ec82c1432717131f5be84"
+  },
+  "utilisateurs/src/main/java/io/github/vzwingma/finances/budget/serverless/services/utilisateurs/config/codec/UtilisateurPanacheCodec.java": {
+    "mtime": 1795432724.059554,
+    "seen": 1796333836.0176628,
+    "ast_hash": "a1054a43ef1f58f85e805384379384b0",
+    "semantic_hash": "a1054a43ef1f58f85e805384379384b0"
+  },
+  "utilisateurs/src/main/java/io/github/vzwingma/finances/budget/serverless/services/utilisateurs/spi/UtilisateurDatabaseAdaptor.java": {
+    "mtime": 1795983091.1649148,
+    "seen": 1796333836.0176628,
+    "ast_hash": "e0634d46971328588e1b456e7790c336",
+    "semantic_hash": "e0634d46971328588e1b456e7790c336"
+  },
+  "utilisateurs/src/test/java/io/github/vzwingma/finances/budget/serverless/services/utilisateurs/api/CommunsProvidersRestTest.java": {
+    "mtime": 1795978769.2952397,
+    "seen": 1796333836.0176628,
+    "ast_hash": "6485cd34cc41cdadb45f81971aed04f5",
+    "semantic_hash": "6485cd34cc41cdadb45f81971aed04f5"
+  },
+  "utilisateurs/src/test/java/io/github/vzwingma/finances/budget/serverless/services/utilisateurs/api/InfoEndpointPublicTest.java": {
+    "mtime": 1795593818.2519026,
+    "seen": 1796333836.0176628,
+    "ast_hash": "7b28b2d193cd7b7844452095549a4e3e",
+    "semantic_hash": "7b28b2d193cd7b7844452095549a4e3e"
+  },
+  "utilisateurs/src/test/java/io/github/vzwingma/finances/budget/serverless/services/utilisateurs/api/InfoPublicTenantConfigTest.java": {
+    "mtime": 1795974272.7030406,
+    "seen": 1796333836.0176628,
+    "ast_hash": "f02cb02af5415710e131ff9cacc01f1c",
+    "semantic_hash": "f02cb02af5415710e131ff9cacc01f1c"
+  },
+  "utilisateurs/src/test/java/io/github/vzwingma/finances/budget/serverless/services/utilisateurs/api/JwtTestSupport.java": {
+    "mtime": 1795974272.7090387,
+    "seen": 1796333836.0176628,
+    "ast_hash": "de579ef3ce0a8727e143c8a216fe7105",
+    "semantic_hash": "de579ef3ce0a8727e143c8a216fe7105"
+  },
+  "utilisateurs/src/test/java/io/github/vzwingma/finances/budget/serverless/services/utilisateurs/api/OidcTokenForge.java": {
+    "mtime": 1795593812.4180603,
+    "seen": 1796333836.0176628,
+    "ast_hash": "75fa9dd4eda71d4ab43c48039dda30eb",
+    "semantic_hash": "75fa9dd4eda71d4ab43c48039dda30eb"
+  },
+  "utilisateurs/src/test/java/io/github/vzwingma/finances/budget/serverless/services/utilisateurs/api/OpenApiSchemaVersionTest.java": {
+    "mtime": 1796320257.3348725,
+    "seen": 1796333836.0176628,
+    "ast_hash": "9e40cfb62b76dd7f23d902a1aaf6c30b",
+    "semantic_hash": "9e40cfb62b76dd7f23d902a1aaf6c30b"
+  },
+  "utilisateurs/src/test/java/io/github/vzwingma/finances/budget/serverless/services/utilisateurs/api/ProtectedEndpointNonRegressionTest.java": {
+    "mtime": 1795974272.7200434,
+    "seen": 1796333836.0176628,
+    "ast_hash": "8c41fb08eff01bb1d999a98c873a2f59",
+    "semantic_hash": "8c41fb08eff01bb1d999a98c873a2f59"
+  },
+  "utilisateurs/src/test/java/io/github/vzwingma/finances/budget/serverless/services/utilisateurs/api/UtilisateursResourceTest.java": {
+    "mtime": 1795974272.7250655,
+    "seen": 1796333836.0176628,
+    "ast_hash": "f4bbb1af1f107e16fa1f47bb4a512488",
+    "semantic_hash": "f4bbb1af1f107e16fa1f47bb4a512488"
+  },
+  "utilisateurs/src/test/java/io/github/vzwingma/finances/budget/serverless/services/utilisateurs/api/enums/UtilisateursAPIEnumTest.java": {
+    "mtime": 1773065946.1046374,
+    "seen": 1796333836.0176628,
+    "ast_hash": "71bac4efa6962f6e58efb5463c7e8298",
+    "semantic_hash": "71bac4efa6962f6e58efb5463c7e8298"
+  },
+  "utilisateurs/src/test/java/io/github/vzwingma/finances/budget/serverless/services/utilisateurs/business/PortsPursArchitectureTest.java": {
+    "mtime": 1796318913.420549,
+    "seen": 1796333836.0176628,
+    "ast_hash": "fd1f7391695022610a450a4668a1ef52",
+    "semantic_hash": "fd1f7391695022610a450a4668a1ef52"
+  },
+  "utilisateurs/src/test/java/io/github/vzwingma/finances/budget/serverless/services/utilisateurs/business/UtilisateursServiceDernierAccesTest.java": {
+    "mtime": 1795978769.2972574,
+    "seen": 1796333836.0176628,
+    "ast_hash": "9d512ec15e9977de56344a5c2d3f0549",
+    "semantic_hash": "9d512ec15e9977de56344a5c2d3f0549"
+  },
+  "utilisateurs/src/test/java/io/github/vzwingma/finances/budget/serverless/services/utilisateurs/business/UtilisateursServiceTest.java": {
+    "mtime": 1795974272.7337465,
+    "seen": 1796333836.0176628,
+    "ast_hash": "b897fc0e0615ddf33195080acbeafc12",
+    "semantic_hash": "b897fc0e0615ddf33195080acbeafc12"
+  },
+  "utilisateurs/src/test/java/io/github/vzwingma/finances/budget/serverless/services/utilisateurs/business/model/TestUtilisateurPanacheCodec.java": {
+    "mtime": 1701333142.8941052,
+    "seen": 1796333836.0176628,
+    "ast_hash": "c2e6945c38ca0c368e67bfe24db447de",
+    "semantic_hash": "c2e6945c38ca0c368e67bfe24db447de"
+  },
+  "utilisateurs/src/test/java/io/github/vzwingma/finances/budget/serverless/services/utilisateurs/config/CommunsConfigurationTest.java": {
+    "mtime": 1795974272.7392812,
+    "seen": 1796333836.0176628,
+    "ast_hash": "b91b7ee61531d067ddabe81d39dd1ddd",
+    "semantic_hash": "b91b7ee61531d067ddabe81d39dd1ddd"
+  },
+  "utilisateurs/src/test/java/io/github/vzwingma/finances/budget/serverless/services/utilisateurs/config/MongoTimeoutsConfigTest.java": {
+    "mtime": 1795432724.0862255,
+    "seen": 1796333836.0176628,
+    "ast_hash": "ee9fa0c4b3c5391d8dcc846fea69e10e",
+    "semantic_hash": "ee9fa0c4b3c5391d8dcc846fea69e10e"
+  },
+  "utilisateurs/src/test/java/io/github/vzwingma/finances/budget/serverless/services/utilisateurs/config/ProfilsConfigurationTest.java": {
+    "mtime": 1795974272.744283,
+    "seen": 1796333836.0176628,
+    "ast_hash": "0a05453daa2891fa3bec0bc88a232e35",
+    "semantic_hash": "0a05453daa2891fa3bec0bc88a232e35"
+  },
+  "utilisateurs/src/test/java/io/github/vzwingma/finances/budget/serverless/services/utilisateurs/data/MockDataUtilisateur.java": {
+    "mtime": 1741094922.2277615,
+    "seen": 1796333836.0176628,
+    "ast_hash": "c92dca514338c2ea38a1b20338708980",
+    "semantic_hash": "c92dca514338c2ea38a1b20338708980"
+  },
+  "utilisateurs/src/test/java/io/github/vzwingma/finances/budget/serverless/services/utilisateurs/spi/MongoDbTestResource.java": {
+    "mtime": 1795974272.749285,
+    "seen": 1796333836.0176628,
+    "ast_hash": "04439660d0fa378b062513cad4afcaa8",
+    "semantic_hash": "04439660d0fa378b062513cad4afcaa8"
+  },
+  "utilisateurs/src/test/java/io/github/vzwingma/finances/budget/serverless/services/utilisateurs/spi/UtilisateurDatabaseAdaptorMongoTest.java": {
+    "mtime": 1795974272.754285,
+    "seen": 1796333836.0176628,
+    "ast_hash": "7607cfa867fbddb5489f9330d7575f1e",
+    "semantic_hash": "7607cfa867fbddb5489f9330d7575f1e"
+  },
+  "utilisateurs/src/test/java/io/github/vzwingma/finances/budget/serverless/services/utilisateurs/spi/UtilisateurDatabaseAdaptorTest.java": {
+    "mtime": 1795983080.8697262,
+    "seen": 1796333836.0176628,
+    "ast_hash": "b575d2120893a6a952624c8020739082",
+    "semantic_hash": "b575d2120893a6a952624c8020739082"
+  },
+  ".claude/CHANGELOG.md": {
+    "mtime": 1792764252.997825,
+    "seen": 1796333836.0176628,
+    "ast_hash": "20fb1d7ea1165779545c18970b296146",
+    "semantic_hash": "20fb1d7ea1165779545c18970b296146"
+  },
+  ".claude/CLAUDE.md": {
+    "mtime": 1795974272.0984683,
+    "seen": 1796333836.0176628,
+    "ast_hash": "40b54ce9c2621bb55424c59b7224e1c6",
+    "semantic_hash": "40b54ce9c2621bb55424c59b7224e1c6"
+  },
+  ".claude/CLAUDE.template.md": {
+    "mtime": 1792764253.0008786,
+    "seen": 1796333836.0176628,
+    "ast_hash": "688ac3129582edd8d9888d2217a643fb",
+    "semantic_hash": "688ac3129582edd8d9888d2217a643fb"
+  },
+  ".claude/PLANS.md": {
+    "mtime": 1792764253.003514,
+    "seen": 1796333836.0176628,
+    "ast_hash": "ff3e53137761e301f229d135afb006b4",
+    "semantic_hash": "ff3e53137761e301f229d135afb006b4"
+  },
+  ".claude/README.md": {
+    "mtime": 1792764253.0045347,
+    "seen": 1796333836.0176628,
+    "ast_hash": "abfdc7e232244245b67b15977bcebec7",
+    "semantic_hash": "abfdc7e232244245b67b15977bcebec7"
+  },
+  ".claude/agents/Arcos.agent.md": {
+    "mtime": 1792764253.006568,
+    "seen": 1796333836.0176628,
+    "ast_hash": "039a0c7b63a4c3bba58655ad6038f2cc",
+    "semantic_hash": "039a0c7b63a4c3bba58655ad6038f2cc"
+  },
+  ".claude/agents/Devon.agent.md": {
+    "mtime": 1792764253.0086007,
+    "seen": 1796333836.0176628,
+    "ast_hash": "57b9e937e97f81f29e022853f7935d5b",
+    "semantic_hash": "57b9e937e97f81f29e022853f7935d5b"
+  },
+  ".claude/agents/Docly.agent.md": {
+    "mtime": 1792764253.0106342,
+    "seen": 1796333836.0176628,
+    "ast_hash": "a0d4b1640e419acb97acd149f55dfd3f",
+    "semantic_hash": "a0d4b1640e419acb97acd149f55dfd3f"
+  },
+  ".claude/agents/Maina.agent.md": {
+    "mtime": 1792764253.013691,
+    "seen": 1796333836.0176628,
+    "ast_hash": "b2d0ee2ee2b083ec773334da062c920e",
+    "semantic_hash": "b2d0ee2ee2b083ec773334da062c920e"
+  },
+  ".claude/agents/Qalvin.agent.md": {
+    "mtime": 1792764253.0157332,
+    "seen": 1796333836.0176628,
+    "ast_hash": "a0b7d324ebc0dabf986ecf59285c2eb2",
+    "semantic_hash": "a0b7d324ebc0dabf986ecf59285c2eb2"
+  },
+  ".claude/agents/README.md": {
+    "mtime": 1792764253.0173683,
+    "seen": 1796333836.0176628,
+    "ast_hash": "b284a745b0018f4661a73ee68f5d025c",
+    "semantic_hash": "b284a745b0018f4661a73ee68f5d025c"
+  },
+  ".claude/plans/001_modernisation_stack.plan.md": {
+    "mtime": 1795974272.1047113,
+    "seen": 1796333836.0176628,
+    "ast_hash": "d94ceb06fbf4a8ca9596677289dae923",
+    "semantic_hash": "d94ceb06fbf4a8ca9596677289dae923"
+  },
+  ".claude/plans/002_fix_desync_quarkus_renovate.plan.md": {
+    "mtime": 1796318913.272781,
+    "seen": 1796333836.0176628,
+    "ast_hash": "f7c2deab44a10ae89bfcebd47adcab23",
+    "semantic_hash": "f7c2deab44a10ae89bfcebd47adcab23"
+  },
+  ".claude/plans/002_reports/PHASE_1_config_renovate.md": {
+    "mtime": 1783539923.7166097,
+    "seen": 1796333836.0176628,
+    "ast_hash": "7e95b30dd6ab047b3fb086cec02b9f08",
+    "semantic_hash": "7e95b30dd6ab047b3fb086cec02b9f08"
+  },
+  ".claude/plans/003_remediation_sonar.plan.md": {
+    "mtime": 1784619276.52392,
+    "seen": 1796333836.0176628,
+    "ast_hash": "85d95d741d7cfdd4f907d55758116b58",
+    "semantic_hash": "85d95d741d7cfdd4f907d55758116b58"
+  },
+  ".claude/plans/003_reports/PHASE_A_COMPLETION_REPORT.md": {
+    "mtime": 1784559594.3004909,
+    "seen": 1796333836.0176628,
+    "ast_hash": "c78a07d9041a9353c1331934b74dc3f0",
+    "semantic_hash": "c78a07d9041a9353c1331934b74dc3f0"
+  },
+  ".claude/plans/004_reports/PHASE_0_COMPLETION_REPORT.md": {
+    "mtime": 1793012017.2962842,
+    "seen": 1796333836.0176628,
+    "ast_hash": "976b4171ca06018ef46682cdee917745",
+    "semantic_hash": "976b4171ca06018ef46682cdee917745"
+  },
+  ".claude/plans/004_reports/PHASE_0_TESTS_REPORT.md": {
+    "mtime": 1795432723.6902723,
+    "seen": 1796333836.0176628,
+    "ast_hash": "06fa6c8755c4e91ae279cc2cf32914f0",
+    "semantic_hash": "06fa6c8755c4e91ae279cc2cf32914f0"
+  },
+  ".claude/plans/004_reports/PHASE_1_COMPLETION_REPORT.md": {
+    "mtime": 1795432723.6942732,
+    "seen": 1796333836.0176628,
+    "ast_hash": "643e244fd03e65ea9830a2ae03fa1c2a",
+    "semantic_hash": "643e244fd03e65ea9830a2ae03fa1c2a"
+  },
+  ".claude/plans/004_reports/PHASE_1_TESTS_REPORT.md": {
+    "mtime": 1795432723.69627,
+    "seen": 1796333836.0176628,
+    "ast_hash": "13c02edb364852b5f71a0756a2776997",
+    "semantic_hash": "13c02edb364852b5f71a0756a2776997"
+  },
+  ".claude/plans/004_reports/PHASE_2_TESTS_REPORT.md": {
+    "mtime": 1795974272.1080055,
+    "seen": 1796333836.0176628,
+    "ast_hash": "ad474d1a4a33f685e51656a524e2c09c",
+    "semantic_hash": "ad474d1a4a33f685e51656a524e2c09c"
+  },
+  ".claude/plans/004_reports/PHASE_4_SUPPRESSIONS_A_FAIRE.md": {
+    "mtime": 1795974272.1130657,
+    "seen": 1796333836.0176628,
+    "ast_hash": "b5e45e1e344f6e0b8ba3d2b9ab5f6264",
+    "semantic_hash": "b5e45e1e344f6e0b8ba3d2b9ab5f6264"
+  },
+  ".claude/plans/004_reports/T4_6_TESTS_REPORT.md": {
+    "mtime": 1796318913.2772694,
+    "seen": 1796333836.0176628,
+    "ast_hash": "e349f029bf5d979bcacf9e6ee403f1a8",
+    "semantic_hash": "e349f029bf5d979bcacf9e6ee403f1a8"
+  },
+  ".claude/plans/004_revue_architecture_backend.plan.md": {
+    "mtime": 1796320257.2348316,
+    "seen": 1796333836.0176628,
+    "ast_hash": "4f73f59245d500ad333bf28b17fe3a8b",
+    "semantic_hash": "4f73f59245d500ad333bf28b17fe3a8b"
+  },
+  ".claude/plans/005_info_endpoint_public.plan.md": {
+    "mtime": 1795432723.701673,
+    "seen": 1796333836.0176628,
+    "ast_hash": "eeec7f081339077d4e03a0b2dc052c4a",
+    "semantic_hash": "eeec7f081339077d4e03a0b2dc052c4a"
+  },
+  ".claude/plans/005_reports/PHASE_1_COMPLETION_REPORT.md": {
+    "mtime": 1795432723.7042322,
+    "seen": 1796333836.0176628,
+    "ast_hash": "ff72be1d0308ceb02aede75a68b5817b",
+    "semantic_hash": "ff72be1d0308ceb02aede75a68b5817b"
+  },
+  ".claude/plans/005_reports/PHASE_2_TESTS_REPORT.md": {
+    "mtime": 1795432723.705232,
+    "seen": 1796333836.0176628,
+    "ast_hash": "e5ab6b681cb04a81dca4a49eefbe7e40",
+    "semantic_hash": "e5ab6b681cb04a81dca4a49eefbe7e40"
+  },
+  ".claude/plans/006_reports/PHASE_1_COMPLETION_REPORT.md": {
+    "mtime": 1795593812.3098285,
+    "seen": 1796333836.0176628,
+    "ast_hash": "8b40113a0e5de577fa9fd64533f87ec4",
+    "semantic_hash": "8b40113a0e5de577fa9fd64533f87ec4"
+  },
+  ".claude/plans/006_reports/PHASE_1_CORRECTIF_REPORT.md": {
+    "mtime": 1795593812.3138285,
+    "seen": 1796333836.0176628,
+    "ast_hash": "9b6e815ec126542e4d516c58283ad4fc",
+    "semantic_hash": "9b6e815ec126542e4d516c58283ad4fc"
+  },
+  ".claude/plans/006_reports/PHASE_2_COMPLETION_REPORT.md": {
+    "mtime": 1795593812.31783,
+    "seen": 1796333836.0176628,
+    "ast_hash": "2bd003abb93f337fc6fb0aee32fb573e",
+    "semantic_hash": "2bd003abb93f337fc6fb0aee32fb573e"
+  },
+  ".claude/plans/006_reports/PHASE_2_CORRECTIF_REPORT.md": {
+    "mtime": 1795593812.321829,
+    "seen": 1796333836.0176628,
+    "ast_hash": "d5b88e4089d85362eecc580cfc3c1933",
+    "semantic_hash": "d5b88e4089d85362eecc580cfc3c1933"
+  },
+  ".claude/plans/006_reports/PHASE_3_COMPLETION_REPORT.md": {
+    "mtime": 1795593812.3248284,
+    "seen": 1796333836.0176628,
+    "ast_hash": "d25de7d966e4b606859024d2f850e6c3",
+    "semantic_hash": "d25de7d966e4b606859024d2f850e6c3"
+  },
+  ".claude/plans/006_reports/PHASE_3_CORRECTIF_REPORT.md": {
+    "mtime": 1795593812.3282332,
+    "seen": 1796333836.0176628,
+    "ast_hash": "de3936bc847792d349756f6600792bfd",
+    "semantic_hash": "de3936bc847792d349756f6600792bfd"
+  },
+  ".claude/plans/006_reports/README.md": {
+    "mtime": 1795593812.3316581,
+    "seen": 1796333836.0176628,
+    "ast_hash": "eef8d21b7c39d41f70f95c0a3975b9b5",
+    "semantic_hash": "eef8d21b7c39d41f70f95c0a3975b9b5"
+  },
+  ".claude/plans/006_upgrade_quarkus4_jackson3.plan.md": {
+    "mtime": 1795593812.3360276,
+    "seen": 1796333836.0176628,
+    "ast_hash": "e303f795d05ea1fb4eeba994bb60ccc2",
+    "semantic_hash": "e303f795d05ea1fb4eeba994bb60ccc2"
+  },
+  ".claude/plans/007_nettoyage_mutiny_cible.plan.md": {
+    "mtime": 1796125219.0372427,
+    "seen": 1796333836.0176628,
+    "ast_hash": "7cb7bd8515ba345e22f79147999d22d1",
+    "semantic_hash": "7cb7bd8515ba345e22f79147999d22d1"
+  },
+  ".claude/plans/007_reports/PHASE_1_COMPLETION_REPORT.md": {
+    "mtime": 1796125219.0452423,
+    "seen": 1796333836.0176628,
+    "ast_hash": "d0c4933e728325b1a298bbad616ff615",
+    "semantic_hash": "d0c4933e728325b1a298bbad616ff615"
+  },
+  ".claude/plans/007_reports/PHASE_2_COMPLETION_REPORT.md": {
+    "mtime": 1796125219.0532455,
+    "seen": 1796333836.0176628,
+    "ast_hash": "68c8064868198b5f58339f01989b4fe5",
+    "semantic_hash": "68c8064868198b5f58339f01989b4fe5"
+  },
+  ".claude/plans/007_reports/PHASE_3_COMPLETION_REPORT.md": {
+    "mtime": 1796125219.061241,
+    "seen": 1796333836.0176628,
+    "ast_hash": "470b84f1804ac921392bb5b6ae7e79e0",
+    "semantic_hash": "470b84f1804ac921392bb5b6ae7e79e0"
+  },
+  ".claude/plans/008_corrections_npe_openapi.plan.md": {
+    "mtime": 1796320257.2378273,
+    "seen": 1796333836.0176628,
+    "ast_hash": "c7244f9b7959c1b8a7e4394f3d844e5f",
+    "semantic_hash": "c7244f9b7959c1b8a7e4394f3d844e5f"
+  },
+  ".claude/plans/008_reports/TA_2_TESTS_REPORT.md": {
+    "mtime": 1796330240.3188415,
+    "seen": 1796333836.0176628,
+    "ast_hash": "92fce04ec3f3613699e531f99f2a1c27",
+    "semantic_hash": "92fce04ec3f3613699e531f99f2a1c27"
+  },
+  ".claude/plans/008_reports/TB_2_TESTS_REPORT.md": {
+    "mtime": 1796320257.242916,
+    "seen": 1796333836.0176628,
+    "ast_hash": "22a7a95bcdacc3321ede2d2c3b7035f2",
+    "semantic_hash": "22a7a95bcdacc3321ede2d2c3b7035f2"
+  },
+  ".claude/plans/README.md": {
+    "mtime": 1796320257.246916,
+    "seen": 1796333836.0176628,
+    "ast_hash": "dd9ae0125e35e9fc6152996bd1351523",
+    "semantic_hash": "dd9ae0125e35e9fc6152996bd1351523"
+  },
+  ".claude/prompts/init-copilot-instructions.prompt.md": {
+    "mtime": 1782901744.0,
+    "seen": 1796333836.0176628,
+    "ast_hash": "ef41efe9b22be761835e1a26052c9798",
+    "semantic_hash": "ef41efe9b22be761835e1a26052c9798"
+  },
+  ".claude/prompts/update-copilot-instructions.prompt.md": {
+    "mtime": 1782901744.0,
+    "seen": 1796333836.0176628,
+    "ast_hash": "e11bc440c09a2cb3cb70380394e9dac5",
+    "semantic_hash": "e11bc440c09a2cb3cb70380394e9dac5"
+  },
+  ".claude/skills/adr-writing/SKILL.md": {
+    "mtime": 1792764253.0224645,
+    "seen": 1796333836.0176628,
+    "ast_hash": "2b42a6f8d874a483553f7e8daa1a6d0f",
+    "semantic_hash": "2b42a6f8d874a483553f7e8daa1a6d0f"
+  },
+  ".claude/skills/arcos/SKILL.md": {
+    "mtime": 1792764253.0245087,
+    "seen": 1796333836.0176628,
+    "ast_hash": "191bf43acd5b720b1b10fd4015b5613e",
+    "semantic_hash": "191bf43acd5b720b1b10fd4015b5613e"
+  },
+  ".claude/skills/caveman-default/SKILL.md": {
+    "mtime": 1783596493.095912,
+    "seen": 1796333836.0176628,
+    "ast_hash": "c422234d12dfc846e7638fe9a4f0cafa",
+    "semantic_hash": "c422234d12dfc846e7638fe9a4f0cafa"
+  },
+  ".claude/skills/compact-context/SKILL.md": {
+    "mtime": 1783596493.0969095,
+    "seen": 1796333836.0176628,
+    "ast_hash": "2bc4fc21dfe6b9f4d1ebec5c04cb5c1a",
+    "semantic_hash": "2bc4fc21dfe6b9f4d1ebec5c04cb5c1a"
+  },
+  ".claude/skills/conventions-architect/SKILL.md": {
+    "mtime": 1795983040.6695938,
+    "seen": 1796333836.0176628,
+    "ast_hash": "14eb35d5c39227df996809341b373329",
+    "semantic_hash": "14eb35d5c39227df996809341b373329"
+  },
+  ".claude/skills/conventions-dev/SKILL.md": {
+    "mtime": 1795983008.1215582,
+    "seen": 1796333836.0176628,
+    "ast_hash": "75efd6817b4b6b064b5eb82ea4d39d56",
+    "semantic_hash": "75efd6817b4b6b064b5eb82ea4d39d56"
+  },
+  ".claude/skills/conventions-doc/SKILL.md": {
+    "mtime": 1792926264.518147,
+    "seen": 1796333836.0176628,
+    "ast_hash": "a92fd37dce4149f3f4dc62dc1e07db09",
+    "semantic_hash": "a92fd37dce4149f3f4dc62dc1e07db09"
+  },
+  ".claude/skills/conventions-orchestrator/SKILL.md": {
+    "mtime": 1792926264.5211487,
+    "seen": 1796333836.0176628,
+    "ast_hash": "56163cf03e6ecb1fc6d12af225cd1f17",
+    "semantic_hash": "56163cf03e6ecb1fc6d12af225cd1f17"
+  },
+  ".claude/skills/conventions-qa/SKILL.md": {
+    "mtime": 1792926264.5271592,
+    "seen": 1796333836.0176628,
+    "ast_hash": "d1190a8429705bd1e82b6d3788f10c28",
+    "semantic_hash": "d1190a8429705bd1e82b6d3788f10c28"
+  },
+  ".claude/skills/copilotignore/SKILL.md": {
+    "mtime": 1783596493.0979238,
+    "seen": 1796333836.0176628,
+    "ast_hash": "a9871a06b4428514309adffc64c03276",
+    "semantic_hash": "a9871a06b4428514309adffc64c03276"
+  },
+  ".claude/skills/devon/SKILL.md": {
+    "mtime": 1792764253.0388467,
+    "seen": 1796333836.0176628,
+    "ast_hash": "d6b29bcd3b81c51ad47c721598218b17",
+    "semantic_hash": "d6b29bcd3b81c51ad47c721598218b17"
+  },
+  ".claude/skills/docly/SKILL.md": {
+    "mtime": 1792764253.0398607,
+    "seen": 1796333836.0176628,
+    "ast_hash": "200c1b8ea7ca80014ab64f75f0907ddc",
+    "semantic_hash": "200c1b8ea7ca80014ab64f75f0907ddc"
+  },
+  ".claude/skills/fleet-guide/SKILL.md": {
+    "mtime": 1783596493.1019232,
+    "seen": 1796333836.0176628,
+    "ast_hash": "18445014514d83c54ba9376896ac12d5",
+    "semantic_hash": "18445014514d83c54ba9376896ac12d5"
+  },
+  ".claude/skills/gate-protocol/SKILL.md": {
+    "mtime": 1792764253.0421245,
+    "seen": 1796333836.0176628,
+    "ast_hash": "ecb7fa88f3ff34c5fa4141974163489b",
+    "semantic_hash": "ecb7fa88f3ff34c5fa4141974163489b"
+  },
+  ".claude/skills/init-harness/SKILL.md": {
+    "mtime": 1792764253.0451279,
+    "seen": 1796333836.0176628,
+    "ast_hash": "10feaa5b97e1d2e5f3394eb6d37e9d72",
+    "semantic_hash": "10feaa5b97e1d2e5f3394eb6d37e9d72"
+  },
+  ".claude/skills/maina-help/SKILL.md": {
+    "mtime": 1792764253.0471258,
+    "seen": 1796333836.0176628,
+    "ast_hash": "930a4c374023abcdcdd531d9138b01bc",
+    "semantic_hash": "930a4c374023abcdcdd531d9138b01bc"
+  },
+  ".claude/skills/maina/SKILL.md": {
+    "mtime": 1792764253.0491004,
+    "seen": 1796333836.0176628,
+    "ast_hash": "b7c894cba3cae2e31f6a7fff7003df08",
+    "semantic_hash": "b7c894cba3cae2e31f6a7fff7003df08"
+  },
+  ".claude/skills/parallel-guide/SKILL.md": {
+    "mtime": 1792764253.0511332,
+    "seen": 1796333836.0176628,
+    "ast_hash": "2d3b611563f44bd0a7bb553c5e95f957",
+    "semantic_hash": "2d3b611563f44bd0a7bb553c5e95f957"
+  },
+  ".claude/skills/plan-creation/SKILL.md": {
+    "mtime": 1792764253.0531623,
+    "seen": 1796333836.0176628,
+    "ast_hash": "ca977f621a13de38de37ecde2c9f42c6",
+    "semantic_hash": "ca977f621a13de38de37ecde2c9f42c6"
+  },
+  ".claude/skills/plan-creation/templates/plan.template.md": {
+    "mtime": 1792764253.055194,
+    "seen": 1796333836.0176628,
+    "ast_hash": "64ad07ac7221b030998b1da9106b884a",
+    "semantic_hash": "64ad07ac7221b030998b1da9106b884a"
+  },
+  ".claude/skills/plan-phase-execution/SKILL.md": {
+    "mtime": 1792764253.057225,
+    "seen": 1796333836.0176628,
+    "ast_hash": "e2cdd59ad5a966b4d9a96e6215e11d92",
+    "semantic_hash": "e2cdd59ad5a966b4d9a96e6215e11d92"
+  },
+  ".claude/skills/plan-phase-execution/templates/handoff.template.md": {
+    "mtime": 1792764253.0592527,
+    "seen": 1796333836.0176628,
+    "ast_hash": "ca4324ad24819098a7a21379cd677a64",
+    "semantic_hash": "ca4324ad24819098a7a21379cd677a64"
+  },
+  ".claude/skills/plan-phase-execution/templates/phase-report.template.md": {
+    "mtime": 1792764253.0602653,
+    "seen": 1796333836.0176628,
+    "ast_hash": "fd777360db317ba0a768a597bc110d1f",
+    "semantic_hash": "fd777360db317ba0a768a597bc110d1f"
+  },
+  ".claude/skills/qalvin/SKILL.md": {
+    "mtime": 1792764253.0639718,
+    "seen": 1796333836.0176628,
+    "ast_hash": "7c06be5bfc40faeaf44b8e8d09e679fd",
+    "semantic_hash": "7c06be5bfc40faeaf44b8e8d09e679fd"
+  },
+  ".claude/skills/safety-rules/SKILL.md": {
+    "mtime": 1783596493.1099224,
+    "seen": 1796333836.0176628,
+    "ast_hash": "3bdc07268a0160458a46984a7f0fbae3",
+    "semantic_hash": "3bdc07268a0160458a46984a7f0fbae3"
+  },
+  ".claude/skills/update-harness/SKILL.md": {
+    "mtime": 1792764253.0664012,
+    "seen": 1796333836.0176628,
+    "ast_hash": "7b3ea3aaef8bbcc096a73fc85e7770fd",
+    "semantic_hash": "7b3ea3aaef8bbcc096a73fc85e7770fd"
+  },
+  ".github/plans/001_reports/PHASE_1_COMPLETION_REPORT.md": {
+    "mtime": 1783433804.072424,
+    "seen": 1796333836.0176628,
+    "ast_hash": "15893f5e72775fbc0b88db67b02a0f56",
+    "semantic_hash": "15893f5e72775fbc0b88db67b02a0f56"
+  },
+  ".github/plans/001_reports/PHASE_3_COMPLETION_REPORT.md": {
+    "mtime": 1783433804.076184,
+    "seen": 1796333836.0176628,
+    "ast_hash": "b38bb41fef375e65107e3b8dfc180e70",
+    "semantic_hash": "b38bb41fef375e65107e3b8dfc180e70"
+  },
+  ".github/plans/001_revue_conformite_architecture_hexagonale.plan.md": {
+    "mtime": 1783433804.0771935,
+    "seen": 1796333836.0176628,
+    "ast_hash": "05f783c42349476c7b6ab51906130e33",
+    "semantic_hash": "05f783c42349476c7b6ab51906130e33"
+  },
+  ".github/plans/002_remediation_hexagonale.plan.md": {
+    "mtime": 1783433804.0792356,
+    "seen": 1796333836.0176628,
+    "ast_hash": "9d522dc7657297aad611f0684fad1085",
+    "semantic_hash": "9d522dc7657297aad611f0684fad1085"
+  },
+  ".github/plans/002_reports/PHASE_1_COMPLETION_REPORT.md": {
+    "mtime": 1783433804.0806377,
+    "seen": 1796333836.0176628,
+    "ast_hash": "bfbcf750f8d3dbbc4a5af8138d75902c",
+    "semantic_hash": "bfbcf750f8d3dbbc4a5af8138d75902c"
+  },
+  ".github/plans/002_reports/PHASE_3_COMPLETION_REPORT.md": {
+    "mtime": 1783433804.0840251,
+    "seen": 1796333836.0176628,
+    "ast_hash": "15691c8331b7efd41e327454d23f6bb5",
+    "semantic_hash": "15691c8331b7efd41e327454d23f6bb5"
+  },
+  ".github/plans/README.md": {
+    "mtime": 1783433804.0854423,
+    "seen": 1796333836.0176628,
+    "ast_hash": "fde21dbd21c2f58eb162dbeaa2800c9d",
+    "semantic_hash": "fde21dbd21c2f58eb162dbeaa2800c9d"
+  },
+  "README.md": {
+    "mtime": 1796318913.3613067,
+    "seen": 1796333836.0176628,
+    "ast_hash": "a32a0fe33a4af4d64a82a6eba6e83116",
+    "semantic_hash": "a32a0fe33a4af4d64a82a6eba6e83116"
+  },
+  "docs/ARCHITECTURE.md": {
+    "mtime": 1796330240.331602,
+    "seen": 1796333836.0176628,
+    "ast_hash": "9ef3288db94123b16ef5fc696a35b099",
+    "semantic_hash": "9ef3288db94123b16ef5fc696a35b099"
+  },
+  "docs/adr/001-strategie-modernisation-stack.md": {
+    "mtime": 1796329517.4426696,
+    "seen": 1796333836.0176628,
+    "ast_hash": "ccf51d73ea2fe4bb0f71e21b1e14896b",
+    "semantic_hash": "ccf51d73ea2fe4bb0f71e21b1e14896b"
+  },
+  "docs/adr/002-migrations-mongodb-maison.md": {
+    "mtime": 1795432723.8423867,
+    "seen": 1796333836.0176628,
+    "ast_hash": "b5864ff2e1d8e215c75ff2e4a66c8f0e",
+    "semantic_hash": "b5864ff2e1d8e215c75ff2e4a66c8f0e"
+  },
+  "docs/adr/003-upgrade-java25-mandrel25.md": {
+    "mtime": 1796329575.4664366,
+    "seen": 1796333836.0176628,
+    "ast_hash": "763b3539655e8560400e83ed79a419a9",
+    "semantic_hash": "763b3539655e8560400e83ed79a419a9"
+  },
+  "docs/adr/004-clock-injection-convention.md": {
+    "mtime": 1784559594.3396244,
+    "seen": 1796333836.0176628,
+    "ast_hash": "84591d1ebc2087ee3e328e3c5df5185d",
+    "semantic_hash": "84591d1ebc2087ee3e328e3c5df5185d"
+  },
+  "docs/adr/005-authentification-jwt-extension-quarkus.md": {
+    "mtime": 1795974272.355922,
+    "seen": 1796333836.0176628,
+    "ast_hash": "55a8b194b540ec0e1d3de8026e9cc975",
+    "semantic_hash": "55a8b194b540ec0e1d3de8026e9cc975"
+  },
+  "docs/adr/006-reservation-atomique-migrations-mongodb.md": {
+    "mtime": 1795432723.8478663,
+    "seen": 1796333836.0176628,
+    "ast_hash": "b958e17b96c752bb924a040c7ce89efe",
+    "semantic_hash": "b958e17b96c752bb924a040c7ce89efe"
+  },
+  "docs/adr/007-coherence-virement-ecriture-sequentielle-compensee.md": {
+    "mtime": 1795974272.3613815,
+    "seen": 1796333836.0176628,
+    "ast_hash": "eb9818c74b910bbdc03a040d400be474",
+    "semantic_hash": "eb9818c74b910bbdc03a040d400be474"
+  },
+  "docs/adr/008-endpoint-info-public-tenant-oidc-desactive.md": {
+    "mtime": 1795974272.3668132,
+    "seen": 1796333836.0176628,
+    "ast_hash": "21ad575304dd69a79757b030f998d2d6",
+    "semantic_hash": "21ad575304dd69a79757b030f998d2d6"
+  },
+  "docs/adr/009-mutualisation-communs-et-resilience-appels-inter-services.md": {
+    "mtime": 1795974272.376297,
+    "seen": 1796333836.0176628,
+    "ast_hash": "0c4613442274ae093b3fe2b91c5719a8",
+    "semantic_hash": "0c4613442274ae093b3fe2b91c5719a8"
+  },
+  "docs/adr/010-observabilite-par-logs-retrait-opentelemetry.md": {
+    "mtime": 1795974272.3783,
+    "seen": 1796333836.0176628,
+    "ast_hash": "8b9eba6f9a6294c2a471e383ca432768",
+    "semantic_hash": "8b9eba6f9a6294c2a471e383ca432768"
+  },
+  "docs/adr/011-integrite-ecritures-budgets-verrou-optimiste.md": {
+    "mtime": 1795974272.380854,
+    "seen": 1796333836.0186644,
+    "ast_hash": "3c90378678718bd397fb3f65b1105448",
+    "semantic_hash": "3c90378678718bd397fb3f65b1105448"
+  },
+  "docs/adr/ADR-TEMPLATE.md": {
+    "mtime": 1796329628.1634536,
+    "seen": 1796333836.0186644,
+    "ast_hash": "18c515167b2a0d416dd8e0cbf6e8a943",
+    "semantic_hash": "18c515167b2a0d416dd8e0cbf6e8a943"
+  }
+}

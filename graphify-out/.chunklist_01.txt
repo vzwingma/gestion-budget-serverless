@@ -1,0 +1,11 @@
+C:\Users\vzwingma\IdeaProjects\gestion-budget-workspace\gestion-budget-serverless\.claude\CHANGELOG.md
+C:\Users\vzwingma\IdeaProjects\gestion-budget-workspace\gestion-budget-serverless\.claude\CLAUDE.md
+C:\Users\vzwingma\IdeaProjects\gestion-budget-workspace\gestion-budget-serverless\.claude\CLAUDE.template.md
+C:\Users\vzwingma\IdeaProjects\gestion-budget-workspace\gestion-budget-serverless\.claude\PLANS.md
+C:\Users\vzwingma\IdeaProjects\gestion-budget-workspace\gestion-budget-serverless\.claude\README.md
+C:\Users\vzwingma\IdeaProjects\gestion-budget-workspace\gestion-budget-serverless\.claude\agents\Arcos.agent.md
+C:\Users\vzwingma\IdeaProjects\gestion-budget-workspace\gestion-budget-serverless\.claude\agents\Devon.agent.md
+C:\Users\vzwingma\IdeaProjects\gestion-budget-workspace\gestion-budget-serverless\.claude\agents\Docly.agent.md
+C:\Users\vzwingma\IdeaProjects\gestion-budget-workspace\gestion-budget-serverless\.claude\agents\Maina.agent.md
+C:\Users\vzwingma\IdeaProjects\gestion-budget-workspace\gestion-budget-serverless\.claude\agents\Qalvin.agent.md
+C:\Users\vzwingma\IdeaProjects\gestion-budget-workspace\gestion-budget-serverless\.claude\agents\README.md

@@ -1,0 +1,12 @@
+C:\Users\vzwingma\IdeaProjects\gestion-budget-workspace\gestion-budget-serverless\docs\adr\001-strategie-modernisation-stack.md
+C:\Users\vzwingma\IdeaProjects\gestion-budget-workspace\gestion-budget-serverless\docs\adr\002-migrations-mongodb-maison.md
+C:\Users\vzwingma\IdeaProjects\gestion-budget-workspace\gestion-budget-serverless\docs\adr\003-upgrade-java25-mandrel25.md
+C:\Users\vzwingma\IdeaProjects\gestion-budget-workspace\gestion-budget-serverless\docs\adr\004-clock-injection-convention.md
+C:\Users\vzwingma\IdeaProjects\gestion-budget-workspace\gestion-budget-serverless\docs\adr\005-authentification-jwt-extension-quarkus.md
+C:\Users\vzwingma\IdeaProjects\gestion-budget-workspace\gestion-budget-serverless\docs\adr\006-reservation-atomique-migrations-mongodb.md
+C:\Users\vzwingma\IdeaProjects\gestion-budget-workspace\gestion-budget-serverless\docs\adr\007-coherence-virement-ecriture-sequentielle-compensee.md
+C:\Users\vzwingma\IdeaProjects\gestion-budget-workspace\gestion-budget-serverless\docs\adr\008-endpoint-info-public-tenant-oidc-desactive.md
+C:\Users\vzwingma\IdeaProjects\gestion-budget-workspace\gestion-budget-serverless\docs\adr\009-mutualisation-communs-et-resilience-appels-inter-services.md
+C:\Users\vzwingma\IdeaProjects\gestion-budget-workspace\gestion-budget-serverless\docs\adr\010-observabilite-par-logs-retrait-opentelemetry.md
+C:\Users\vzwingma\IdeaProjects\gestion-budget-workspace\gestion-budget-serverless\docs\adr\011-integrite-ecritures-budgets-verrou-optimiste.md
+C:\Users\vzwingma\IdeaProjects\gestion-budget-workspace\gestion-budget-serverless\docs\adr\ADR-TEMPLATE.md
