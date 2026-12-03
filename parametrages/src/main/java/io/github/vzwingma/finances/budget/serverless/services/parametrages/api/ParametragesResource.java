@@ -8,6 +8,7 @@ import io.github.vzwingma.finances.budget.services.communs.data.model.CategorieO
 import io.github.vzwingma.finances.budget.services.communs.data.trace.BusinessTraceContext;
 import io.github.vzwingma.finances.budget.services.communs.data.trace.BusinessTraceContextKeyEnum;
 import io.smallrye.mutiny.Uni;
+import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import jakarta.annotation.security.PermitAll;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
@@ -26,6 +27,7 @@ import java.util.List;
  *
  * @author vzwingma
  */
+@Tag(name = "parametrages", description = "Operations en rapport avec le paramétrage")
 @Path(ParametragesAPIEnum.PARAMS_BASE)
 public class ParametragesResource extends AbstractAPIInterceptors {
 

@@ -74,8 +74,7 @@ spi/
   ├── IYyyServiceProvider.java  ← Interface appel inter-µService (REST client)
   └── RequestJWTHeaderFactory.java ← Propagation JWT + X-Amzn-Trace-Id vers les µServices appelés (`operations` uniquement)
 
-config/
-  └── OpenAPIConfig.java        ← Configuration Swagger/OpenAPI (propre à chaque module)
+config/  (OpenAPIConfig.java supprimée (AP008) : configuration OpenAPI dans les propriétés `quarkus.smallrye-openapi.info-*`)
 
 utils/                          ← Helpers métier
 ```
@@ -453,7 +452,7 @@ Le code transverse vivant et générique est déclaré **une seule fois** dans `
 | `api/security/JwtSecurityFilter` (`@Provider @PreMatching`) | Identité validée (`quarkus-oidc`) + `X-Api-Key` |
 | `api/APITraceFilters` (`@ServerRequestFilter(preMatching = true)` / `@ServerResponseFilter`) | Trace des requêtes + `[HTTP-METRIC]` |
 
-Restent dans **chaque module** : `RootAPIResource` (chemin `/_info` lié à `tenant-paths`, ADR-008) et `OpenAPIConfig` (titre propre à chaque service ; `info.version` = version de l'application via `quarkus.smallrye-openapi.info-version`). Les ressources REST gardent `extends AbstractAPIInterceptors` pour `getAuthenticatedUser()`.
+Reste dans **chaque module** : `RootAPIResource` (chemin `/_info` lié à `tenant-paths`, ADR-008). La configuration OpenAPI passe par des propriétés (voir [Configuration OpenAPI](#configuration-openapi-ap008)) ; les classes `OpenAPIConfig` sont vidées et dépréciées. Les ressources REST gardent `extends AbstractAPIInterceptors` pour `getAuthenticatedUser()`.
 
 > ⚠️ Un module construit contre un SNAPSHOT `communs` obsolète perd ses mappers **sans erreur de compilation**. Toujours lancer `mvn clean install` depuis la racine ; un test REST par module (`CommunsProvidersRestTest`) vérifie les codes HTTP et le log de trace unique.
 
@@ -461,14 +460,30 @@ Restent dans **chaque module** : `RootAPIResource` (chemin `/_info` lié à `ten
 
 | Fichier | Ordinal | Contenu |
 |---|---|---|
-| `communs/src/main/resources/META-INF/microprofile-config.properties` | 100 | Configuration **commune** : bloc MongoDB (connexion, timeouts, pool), OIDC (`application-type`, audience, issuer, timeouts, tenant `info-public` désactivé), CORS, logs, masquage `OidcProvider`, contournement Quarkus #55278, `info-version` OpenAPI |
-| `<module>/src/main/resources/application.properties` | 250 | Clés **propres au service** : `application.name`, ports `%dev,test.`, catégorie de log du module, `tenant-paths` (ADR-008) ; `operations` : URL, timeouts et scope des clients REST, TTL du cache |
+| `communs/src/main/resources/META-INF/microprofile-config.properties` | 100 | Configuration **commune** : bloc MongoDB (connexion, timeouts, pool), OIDC (`application-type`, audience, issuer, timeouts, tenant `info-public` désactivé), CORS, logs, masquage `OidcProvider`, contournement Quarkus #55278, OpenAPI `info-version` / `info-contact-*` / `info-license-*` |
+| `<module>/src/main/resources/application.properties` | 250 | Clés **propres au service** : `application.name`, ports `%dev,test.`, catégorie de log du module, `tenant-paths` (ADR-008), OpenAPI `info-title` / `info-description` ; `operations` : URL, timeouts et scope des clients REST, TTL du cache |
 | `<module>/src/test/resources/application.properties` | — | Tests uniquement : clé publique OIDC de test, `devservices` OIDC/Keycloak désactivés |
 
 - **Profils Quarkus** (fin des profils Maven `dev/` et `prod/` et des répertoires de ressources associés) : sans préfixe = dev + test + prod ; `%dev,prod.` = tout sauf les tests ; `%prod.` = Lambda uniquement. Les tests JVM et natifs lisent donc la **même** configuration.
 - Le préfixe `%dev,prod.` est posé sur ce qui ne doit pas s'appliquer aux tests : `quarkus.mongodb.connection-string` (sans elle, Dev Services démarre un conteneur MongoDB), `quarkus.oidc.auth-server-url` (sinon appel à Google pendant les tests : la clé publique locale de test est utilisée), `quarkus.http.cors.origins`.
 - ⚠️ **Piège** : SmallRye résout `%profil.clé` dans **toutes** les sources avant `clé`. Ne jamais définir la même clé avec préfixe de profil dans `communs` et sans préfixe dans un module : la version préfixée gagnerait toujours (c'est pourquoi la catégorie de log des métriques n'a volontairement aucune variante `%prod.`).
 - **Log `[CONFIG]` au démarrage** (`EffectiveConfigLogger`, INFO) : profils actifs et valeurs **effectives** d'une liste blanche de clés non sensibles (timeouts et pool Mongo, timeouts OIDC, issuer, timeouts des clients REST, niveau de masquage d'`OidcProvider`). Jamais de chaîne de connexion, d'URL ni de jeton ; toute valeur qui ressemble à une URL avec identifiants est remplacée par `<masquée>`. Sert à vérifier en QUA que la configuration de `communs` est bien prise en compte en natif.
+
+### Configuration OpenAPI (AP008)
+
+`/q/openapi` expose `info` (titre, description, version, contact, licence) et les `tags`, tous issus de **propriétés** :
+
+| Élément | Source |
+|---|---|
+| `info.version` | `quarkus.smallrye-openapi.info-version` = version de l'application (`communs`) |
+| `info.contact` (nom, email), `info.license` (nom, url) | `quarkus.smallrye-openapi.info-contact-*` / `info-license-*` (`communs`, commun aux 4 services) |
+| `info.title`, `info.description` | `quarkus.smallrye-openapi.info-title` / `info-description` (`application.properties` de chaque module) |
+| `tags` | `@Tag` sur les classes `*Resource` (dont `RootAPIResource`, tag `application`) |
+
+- **Cause du défaut corrigé** : les `@OpenAPIDefinition` des classes `OpenAPIConfig` étaient ignorées (titre par défaut « `<module>` API », ni description, contact, licence, tags) car SmallRye OpenAPI ne les lit que sur une `Application` JAX-RS (ou au niveau package) ; le dépôt n'en contient aucune.
+- Les 4 classes `OpenAPIConfig` ont été **supprimées** (par le 👤, sur `master`).
+- Pas de `servers` dans le schéma. Chemins et schémas générés inchangés (contrat d'API inchangé).
+- Garde-fou : `OpenApiSchemaVersionTest` (4 modules) vérifie `info.title`, `description`, `contact`, `licence`, `version` et la présence des tags.
 
 ---
 

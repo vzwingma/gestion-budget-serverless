@@ -841,7 +841,7 @@ Tous les points restants ont été traités par le 👤 le 2026-12-01 (fusions, 
 - **Exclusion des `*MongoTest` du natif non retirée (décision actée au Gate #4, commit 4de9e84)** : le profil `ci-sans-mongo` est toujours utilisé par les builds natifs (master, tags) et exclut les 5 classes Mongo réelles ; Docker requis pour les `@QuarkusTest` hors `ci-sans-mongo` (Dev Services, décision 👤 Gate #2).
 - **Exclusion des `*MongoTest` du natif non retirée (décision actée au Gate #4, commit 4de9e84)** : le profil `ci-sans-mongo` est toujours utilisé par les builds natifs (master, tags) et exclut les 5 classes Mongo réelles ; Docker requis pour les `@QuarkusTest` hors `ci-sans-mongo` (Dev Services, décision 👤 Gate #2).
 
-- **`@OpenAPIDefinition` non appliquée au schéma généré** (tags, contact, licence absents de `/q/openapi`). Défaut **préexistant**, hors périmètre de la Phase 2 : à traiter dans un ticket séparé, ne pas corriger ici. Le test `OpenApiSchemaVersionTest` ne vérifie que `info.version`.
+- ✅ corrigé par le plan 008 (TB.1/TB.2) — **`@OpenAPIDefinition` non appliquée au schéma généré** (tags, contact, licence absents de `/q/openapi`). Défaut **préexistant**, hors périmètre de la Phase 2 : à traiter dans un ticket séparé, ne pas corriger ici. Le test `OpenApiSchemaVersionTest` ne vérifie que `info.version`.
 
 ### ⚠️ Limites connues (Phase 1)
 
