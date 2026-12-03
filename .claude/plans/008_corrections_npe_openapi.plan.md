@@ -1,7 +1,7 @@
 # Plan d'Action 008 — Corrections hors plan : NPE opération sans sous-catégorie, `@OpenAPIDefinition` ignorée
 
 **Date création :** 2026-12-01
-**Statut :** 🟡 En attente du gate de validation groupé — code, tests et doc A + B + C livrés (2026-12-03)
+**Statut :** 🏁 Clôturé — gate de validation groupé A + B + C GO 2026-12-03 (push, PR et merge par le 👤)
 **Porteur :** ⚫ MAINa
 **Origine :** points restants après la clôture du plan 004 (dette « `@OpenAPIDefinition` non appliquée », NPE remontée par le 👤). Volet IHM associé : plan IHM 013, tâche C1 (message du 503 d'authentification), dépôt `gestion-budget-ihm`.
 **ADR :** aucun (correctifs sans décision d'architecture).
@@ -87,4 +87,4 @@ IHM : fix/ihm-013-message-503-auth : C1 (DEVon → QALvin) ───────
 | Gate | Date | Objet | Décision | Notes |
 |---|---|---|---|---|
 | #1 (groupé) | 2026-12-01 | Cadrage A + B + C | ✅ GO | A1, B1, C1 (plan IHM 013) ; pas de complément `etat`/`valeur` ; pas de `servers` ; `OpenAPIConfig` non supprimées ; 2 branches serverless + 1 IHM ; un seul gate de validation groupé |
-| Validation groupée (#2→#4) | — | Code + tests + doc A + B + C | ⏳ En attente 👤 | A : 62be32e, 884aa1d, 762154a (`fix/npe-operation-sans-sscategorie`). B : f6961f9, cc0a23e, fc30923 + ce journal (`fix/openapi-definition`). C1 (IHM `fix/ihm-013-message-503-auth`) : b32edf0, 79e259c, 653f6ef, b909c73. Rapports : `008_reports/TA_2_TESTS_REPORT.md`, `008_reports/TB_2_TESTS_REPORT.md` |
+| Validation groupée (#2→#4) | 2026-12-03 | Code + tests + doc A + B + C | ✅ GO | A : 62be32e, 884aa1d, 762154a (`fix/npe-operation-sans-sscategorie`). B : f6961f9, cc0a23e, fc30923 + ce journal (`fix/openapi-definition`). C1 (IHM `fix/ihm-013-message-503-auth`) : b32edf0, 79e259c, 653f6ef, b909c73, cc5dfd4 (docstrings), e0ec052 (journal 013). Rapports : `008_reports/TA_2_TESTS_REPORT.md`, `008_reports/TB_2_TESTS_REPORT.md` |
