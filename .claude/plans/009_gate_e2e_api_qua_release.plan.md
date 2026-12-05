@@ -2,7 +2,7 @@
 
 **Document :** `.claude/plans/009_gate_e2e_api_qua_release.plan.md`
 **Date de création :** 2026-12-05
-**Statut :** 🚧 En cours — Gates #0 et #1 ✅ GO 👤 (2026-12-05) ; Phases 1–2 livrées ([rapport](./009_reports/PHASE_1_2_COMPLETION_REPORT.md)), **attente Gate #2**
+**Statut :** 🚧 En cours — Gates #0 et #1 ✅ GO 👤 (2026-12-05) ; Phases 1–2 livrées ([rapport](./009_reports/PHASE_1_2_COMPLETION_REPORT.md)), Gate #2 ✅ GO (2026-12-05) — **Phase 3 (tests de la chaîne) à lancer**
 **Plan maître :** `gestion-budget-ihm` [`014_gate_e2e_qua_release.plan.md`](https://github.com/vzwingma/gestion-budget-ihm/blob/master/.claude/plans/014_gate_e2e_qua_release.plan.md) (décisions D1–D9, questions Q1–Q3, conception de l'authentification, risques)
 **ADR associé :** [ADR-012 — Gate tests d'API en QUA avant release PROD](../../docs/adr/012-gate-tests-api-qua-avant-release-prod.md) (`Acceptée`)
 
@@ -51,4 +51,4 @@ README, `docs/ARCHITECTURE.md` (CI/CD), ADR-012 `Acceptée`, index → **Gate #4
 |---|---|---|---|
 | #0 | 2026-12-05 | ✅ GO | Option C, tests d'API en Playwright TS |
 | #1 | 2026-12-05 | ✅ GO | Q1–Q3 tranchées (plan IHM 014) ; ADR-012 `Acceptée` |
-| #2 | — | ⏳ | Phases 1–2 livrées |
+| #2 | 2026-12-05 | ✅ GO | Suite API 10/10 verte sur QUA après PR #262 (droit DROIT_CREATE_OPERATION côté IHM uniquement ; test de dates en fuseau Paris) |
