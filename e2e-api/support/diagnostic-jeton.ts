@@ -7,7 +7,7 @@
 const ISSUERS_GOOGLE = ['accounts.google.com', 'https://accounts.google.com'];
 const SUFFIXE_CLIENT_GOOGLE = '.apps.googleusercontent.com';
 
-/** Client ID sans suffixe Google ni espaces (le secret peut être saisi avec ou sans suffixe) */
+/** Client ID sans suffixe Google ni espaces (comparaison de l'audience du jeton) */
 function normaliserClientId(valeur: string): string {
     const v = valeur.trim();
     return v.endsWith(SUFFIXE_CLIENT_GOOGLE) ? v.slice(0, -SUFFIXE_CLIENT_GOOGLE.length) : v;
@@ -33,6 +33,12 @@ export function verifierJeton(idToken: string, audienceAttendue: string): void {
     }
     if (claims.email_verified !== true && claims.email_verified !== 'true') {
         anomalies.push('email non vérifié');
+    }
+    // Le backend ajoute lui-même le suffixe Google (quarkus.oidc.token.audience=${OIDC_JWT_ID_APPUSERCONTENT}.apps.googleusercontent.com) :
+    // un secret saisi avec suffixe ou espaces produit une audience impossible et un 401 sur tous les appels.
+    if (audienceAttendue !== audienceAttendue.trim() || audienceAttendue.trim().endsWith(SUFFIXE_CLIENT_GOOGLE)) {
+        anomalies.push('le secret OIDC_JWT_ID_APPUSERCONTENT doit contenir le client ID SANS le suffixe '
+            + `'${SUFFIXE_CLIENT_GOOGLE}' ni espaces (le backend ajoute le suffixe : audience attendue invalide → 401)`);
     }
     const audiences = Array.isArray(claims.aud) ? claims.aud.map(String) : [String(claims.aud)];
     const attendue = normaliserClientId(audienceAttendue);
