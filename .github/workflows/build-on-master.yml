@@ -268,3 +268,19 @@ jobs:
           OIDC_JWT_ID_APPUSERCONTENT: ${{ secrets.OIDC_JWT_ID_APPUSERCONTENT }}
           QUARKUS_LOG_LEVEL: ${{ vars.QUARKUS_LOG_LEVEL }}
           MONGODB_LOG_LEVEL: ${{ vars.MONGODB_LOG_LEVEL }}
+
+  ###########################
+  #       E2E API QUA       #
+  ###########################
+  # Tests d'API sur la QUA déployée (AP 009) : bloquants pour la release PROD
+  e2e-api-qua:
+    name: E2E API QUA
+    needs:
+      - build-communs
+      - deploy-lambdas-apps
+    uses: ./.github/workflows/e2e-api-qua.yml
+    with:
+      version-attendue: ${{ needs.build-communs.outputs.version }}
+    secrets: inherit
+    permissions:
+      contents: read

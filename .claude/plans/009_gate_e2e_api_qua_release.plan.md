@@ -2,7 +2,7 @@
 
 **Document :** `.claude/plans/009_gate_e2e_api_qua_release.plan.md`
 **Date de création :** 2026-12-05
-**Statut :** 🚧 En cours — Gates #0 et #1 ✅ GO 👤 (2026-12-05) ; Phase 1 en cours
+**Statut :** 🚧 En cours — Gates #0 et #1 ✅ GO 👤 (2026-12-05) ; Phases 1–2 livrées ([rapport](./009_reports/PHASE_1_2_COMPLETION_REPORT.md)), **attente Gate #2**
 **Plan maître :** `gestion-budget-ihm` [`014_gate_e2e_qua_release.plan.md`](https://github.com/vzwingma/gestion-budget-ihm/blob/master/.claude/plans/014_gate_e2e_qua_release.plan.md) (décisions D1–D9, questions Q1–Q3, conception de l'authentification, risques)
 **ADR associé :** [ADR-012 — Gate tests d'API en QUA avant release PROD](../../docs/adr/012-gate-tests-api-qua-avant-release-prod.md) (`Acceptée`)
 
@@ -14,7 +14,7 @@ Volet backend de l'option C : suite de tests d'API **Playwright (TypeScript)** e
 
 ## Prérequis 👤
 
-Communs avec le plan IHM 014 (P1 à P4) : compte Google de test, utilisateur + compte bancaire E2E en base QUA, secrets environnement `QUA` (`E2E_GOOGLE_REFRESH_TOKEN`, `E2E_COMPTE_ID`) et variable `E2E_API_URL_*` (ou réutilisation de `APP_CONFIG_URL_BACKENDS`), *required reviewers* sur `PROD`.
+Communs avec le plan IHM 014 (P1 à P4) : compte Google de test, utilisateur + compte bancaire E2E en base QUA, secrets environnement `QUA` (`E2E_GOOGLE_REFRESH_TOKEN`, `E2E_COMPTE_ID`) et variable `E2E_API_URL_*` (ou réutilisation de `APP_CONFIG_URL_BACKENDS`), *required reviewers* sur un environnement dédié `PROD-VALIDATION` (approbation unique, voir rapport). Secrets backend : `E2E_OIDC_CLIENT_ID`, `E2E_OIDC_CLIENT_SECRET`, `E2E_API_KEY`.
 
 ## Phase 1 — Suite d'API — 🔵 DEVon
 
@@ -51,3 +51,4 @@ README, `docs/ARCHITECTURE.md` (CI/CD), ADR-012 `Acceptée`, index → **Gate #4
 |---|---|---|---|
 | #0 | 2026-12-05 | ✅ GO | Option C, tests d'API en Playwright TS |
 | #1 | 2026-12-05 | ✅ GO | Q1–Q3 tranchées (plan IHM 014) ; ADR-012 `Acceptée` |
+| #2 | — | ⏳ | Phases 1–2 livrées |

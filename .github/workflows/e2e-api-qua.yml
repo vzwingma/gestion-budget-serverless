@@ -1,0 +1,66 @@
+name: E2E API - QUA
+# Tests d'API Playwright sur la QUA réelle (AP 009). Bloquants pour la mise en PROD.
+# Appelé par : build-on-master.yml (après déploiement QUA), release.yml, build-on-tags.yml (tag manuel).
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: 'Référence git des tests à exécuter (défaut : commit courant)'
+        type: string
+        required: false
+        default: ''
+      version-attendue:
+        description: 'Version attendue sur /_info des 4 services (vide : non vérifiée)'
+        type: string
+        required: false
+        default: ''
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e-api-qua:
+    name: Tests d'API Playwright (QUA)
+    runs-on: ubuntu-latest
+    environment: QUA
+    timeout-minutes: 15
+    # Une seule exécution à la fois sur la QUA (données du compte de test partagées)
+    concurrency:
+      group: e2e-api-qua-serverless
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: e2e-api
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - name: Use Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: 'e2e-api/.nvmrc'
+          cache: 'npm'
+          cache-dependency-path: 'e2e-api/package-lock.json'
+      - run: npm ci --ignore-scripts
+        name: CI Install
+      - run: npm run e2e
+        name: Run API tests on QUA
+        env:
+          E2E_API_URL: ${{ vars.E2E_API_URL || vars.APP_CONFIG_URL_BACKENDS }}
+          E2E_API_KEY: ${{ secrets.E2E_API_KEY }}
+          E2E_COMPTE_LIBELLE: ${{ vars.E2E_COMPTE_LIBELLE }}
+          E2E_OIDC_CLIENT_ID: ${{ secrets.E2E_OIDC_CLIENT_ID }}
+          E2E_OIDC_CLIENT_SECRET: ${{ secrets.E2E_OIDC_CLIENT_SECRET }}
+          E2E_GOOGLE_REFRESH_TOKEN: ${{ secrets.E2E_GOOGLE_REFRESH_TOKEN }}
+          E2E_VERSION_ATTENDUE: ${{ inputs.version-attendue }}
+      - uses: actions/upload-artifact@v7
+        name: Upload Playwright report
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report-api
+          path: |
+            e2e-api/playwright-report
+            e2e-api/test-results
+          if-no-files-found: ignore
+          retention-days: 14

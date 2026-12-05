@@ -1,0 +1,87 @@
+name: Release backend (QUA → PROD)
+# Bouton Release (AP 009) : vérifie que la QUA exécute HEAD de master, relance les tests d'API QUA,
+# calcule la version (dernier tag + incrément), crée le tag puis appelle le déploiement PROD
+# (approbation manuelle via l'environnement PROD-VALIDATION).
+# Le tag est créé avec GITHUB_TOKEN : il ne déclenche pas build-on-tags.yml (appelé ici directement).
+on:
+  workflow_dispatch:
+    inputs:
+      increment:
+        description: Incrément de version
+        type: choice
+        options:
+          - mineure
+          - correctif
+          - majeure
+        default: mineure
+
+concurrency:
+  group: release-serverless
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  verification-qua:
+    name: Vérification QUA = HEAD master
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Branche master obligatoire
+        if: github.ref != 'refs/heads/master'
+        run: |
+          echo "::error::La release se lance depuis master (référence actuelle : $GITHUB_REF)"
+          exit 1
+      - uses: actions/checkout@v7
+      - name: Vérifier le dernier déploiement QUA
+        run: .github/scripts/verifier-commit-qua.sh build-on-master.yml "Deploy Lambda on QUA" "$GITHUB_SHA"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  e2e-qua:
+    name: E2E API QUA
+    needs: verification-qua
+    uses: ./.github/workflows/e2e-api-qua.yml
+    secrets: inherit
+    permissions:
+      contents: read
+
+  tag:
+    name: Version et tag
+    needs: e2e-qua
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Calculer la version
+        id: version
+        run: .github/scripts/calculer-version.sh "$INCREMENT"
+        env:
+          INCREMENT: ${{ inputs.increment }}
+      - name: Créer et pousser le tag
+        run: |
+          git tag "$TAG" "$GITHUB_SHA"
+          git push origin "refs/tags/$TAG"
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+
+  prod:
+    name: Release PROD
+    needs: tag
+    uses: ./.github/workflows/build-on-tags.yml
+    with:
+      version: ${{ needs.tag.outputs.version }}
+      ref: ${{ needs.tag.outputs.tag }}
+    secrets: inherit
+    permissions:
+      contents: read
+      packages: write
