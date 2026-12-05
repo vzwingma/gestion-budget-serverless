@@ -34,12 +34,12 @@ Communs avec le plan IHM 014 (P1 à P4) : compte Google de test, utilisateur + c
 - **T2.1** `.github/workflows/e2e-api-qua.yml` réutilisable (`workflow_call` + `workflow_dispatch`), rapport en artefact.
 - **T2.2** `build-on-master.yml` : job après `deploy-lambdas-apps` (push `master` uniquement).
 - **T2.3** `release.yml` (`workflow_dispatch`, input `increment`) : contrôle HEAD = dernier déploiement QUA vert → e2e → version calculée → tag → appel PROD.
-- **T2.4** `build-on-tags.yml` : `workflow_call` (input `version`, remplace la lecture de `GITHUB_REF`), `push: tags` conservé (D7), jobs de déploiement sous `environment: PROD`.
+- **T2.4** `build-on-tags.yml` : `workflow_call` (input `version`, remplace la lecture de `GITHUB_REF`) ; `push: tags` conservé mais précédé du contrôle de commit QUA et des tests d'API (D7, bloquants) ; jobs de déploiement sous `environment: PROD`.
 - Revue auto code + sécurité → **Gate #2**.
 
 ## Phase 3 — Tests de la chaîne — 🟢 QALvin
 
-Stabilité (3 runs verts), échec provoqué bloquant, release nominale, contournement tag → **Gate #3**.
+Stabilité (3 runs verts), échec provoqué bloquant, release nominale, tag manuel bloqué si tests KO → **Gate #3**.
 
 ## Phase 4 — Documentation — 🟣 DOCly
 
@@ -50,4 +50,4 @@ README, `docs/ARCHITECTURE.md` (CI/CD), ADR-012 `Acceptée`, index → **Gate #4
 | Gate | Date | Décision | Commentaire |
 |---|---|---|---|
 | #0 | 2026-12-05 | ✅ GO | Option C, tests d'API en Playwright TS |
-| #1 | — | ⏳ | Voir Q1–Q3 du plan IHM 014 |
+| #1 | — | ⏳ | Q1–Q3 tranchées (plan IHM 014) ; GO plan attendu |

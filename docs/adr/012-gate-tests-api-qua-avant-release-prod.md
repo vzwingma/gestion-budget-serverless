@@ -23,7 +23,7 @@ Un tag poussé à la main reconstruit et déploie les Lambdas en PROD sans véri
 - Aucun changement du code Java ni de la configuration OIDC.
 - Node/Playwright introduits dans le dépôt (CI uniquement) ; Renovate à étendre à `e2e-api/package.json`.
 - Secret longue durée à renouveler ; données `[E2E]` résiduelles tolérées en QUA.
-- Le push manuel d'un tag reste un contournement sans tests (approbation PROD seule).
+- Le push manuel d'un tag reste possible mais exécute aussi les tests d'API QUA avant la PROD.
 
 ## Références
 
