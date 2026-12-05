@@ -9,15 +9,65 @@ on:
 
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
+  # Appel par le bouton Release (release.yml, AP 009) : tests d'API QUA déjà joués, tag déjà créé
+  workflow_call:
+    inputs:
+      version:
+        description: Version à publier (X.Y.Z)
+        type: string
+        required: true
+      ref:
+        description: Tag git à construire (vX.Y.Z)
+        type: string
+        required: true
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  # Tag poussé à la main (décision 👤 D7, AP 009) : mêmes contrôles que le bouton Release
+  verification-qua:
+    name: Vérification QUA = commit du tag
+    if: ${{ inputs.version == '' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+      - name: Vérifier le dernier déploiement QUA
+        run: .github/scripts/verifier-commit-qua.sh build-on-master.yml "Deploy Lambda on QUA" "$GITHUB_SHA"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  e2e-api-qua:
+    name: E2E API QUA
+    if: ${{ inputs.version == '' }}
+    needs: verification-qua
+    uses: ./.github/workflows/e2e-api-qua.yml
+    with:
+      ref: ${{ github.sha }}
+    secrets: inherit
+    permissions:
+      contents: read
+
+  # Approbation manuelle de la mise en PROD (décision 👤 D9, AP 009) : environnement dédié,
+  # un seul point d'approbation (les jobs suivants utilisent PROD sans règle de protection)
+  approbation-prod:
+    name: Approbation PROD
+    needs: [ e2e-api-qua ]
+    if: ${{ !failure() && !cancelled() }}
+    runs-on: ubuntu-latest
+    environment: PROD-VALIDATION
+    permissions: {}
+    steps:
+      - run: echo "Mise en PROD approuvée"
+
   # BUILD COMMUNS
   build-communs:
     name: Build Communs
+    needs: [ approbation-prod ]
     # The type of runner that the job will run on
     runs-on: ubuntu-latest
     environment: PROD
@@ -30,6 +80,8 @@ jobs:
       # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
       - name: Checkout sources
         uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || github.ref }}
       - name: Set up JDK 25
         uses: actions/setup-java@v6
         with:
@@ -45,7 +97,15 @@ jobs:
       # Update version
       - name: Get tag Version
         id: get_version
-        run: echo VERSION=$(echo $GITHUB_REF | cut -d / -f 3 | cut -b 2- ) >> $GITHUB_OUTPUT
+        # Version fournie par release.yml, sinon déduite du tag poussé
+        run: |
+          if [ -n "$VERSION_INPUT" ]; then
+            echo "VERSION=$VERSION_INPUT" >> $GITHUB_OUTPUT
+          else
+            echo VERSION=$(echo $GITHUB_REF | cut -d / -f 3 | cut -b 2- ) >> $GITHUB_OUTPUT
+          fi
+        env:
+          VERSION_INPUT: ${{ inputs.version }}
       - name: Apply version
         run: mvn versions:set -DnewVersion=${{ steps.get_version.outputs.VERSION }}
       - name: Commit version
@@ -103,6 +163,8 @@ jobs:
     steps:
       # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || github.ref }}
       - name: Set up JDK 25
         uses: actions/setup-java@v6
         with:
