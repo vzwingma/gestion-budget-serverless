@@ -24,7 +24,7 @@ forme de fonctions AWS Lambda natives.
 <a href="https://sonarcloud.io/dashboard?id=vzwingma_gestion-budget-serverless"><img alt="Sonar Build Status" src="https://sonarcloud.io/api/project_badges/measure?project=vzwingma_gestion-budget-serverless&metric=reliability_rating" /></a>
 <a href="https://sonarcloud.io/dashboard?id=vzwingma_gestion-budget-serverless"><img alt="Sonar Build Status" src="https://sonarcloud.io/api/project_badges/measure?project=vzwingma_gestion-budget-serverless&metric=security_rating" /></a>
 
-### Frameworks utilisés
+### Frameworks utilisés 
 
 - Quarkus **4.0.1** / Java **25**
 - Mutiny ([guide](https://quarkus.io/guides/mutiny)): A reactive programming framework for Java.
