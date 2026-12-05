@@ -1,0 +1,15 @@
+{
+  "name": "gestion-budget-serverless-e2e-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tests d'API Playwright exécutés sur la QUA avant release PROD (AP 009)",
+  "scripts": {
+    "e2e": "playwright test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
+    "typescript": "^6.0.3"
+  }
+}

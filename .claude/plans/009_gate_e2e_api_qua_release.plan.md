@@ -2,9 +2,9 @@
 
 **Document :** `.claude/plans/009_gate_e2e_api_qua_release.plan.md`
 **Date de création :** 2026-12-05
-**Statut :** 📝 Proposé — Gate #0 ✅ GO 👤 (option C) ; **en attente Gate #1**
+**Statut :** 🚧 En cours — Gates #0 et #1 ✅ GO 👤 (2026-12-05) ; Phase 1 en cours
 **Plan maître :** `gestion-budget-ihm` [`014_gate_e2e_qua_release.plan.md`](https://github.com/vzwingma/gestion-budget-ihm/blob/master/.claude/plans/014_gate_e2e_qua_release.plan.md) (décisions D1–D9, questions Q1–Q3, conception de l'authentification, risques)
-**ADR associé :** [ADR-012 — Gate tests d'API en QUA avant release PROD](../../docs/adr/012-gate-tests-api-qua-avant-release-prod.md) (`Proposée`)
+**ADR associé :** [ADR-012 — Gate tests d'API en QUA avant release PROD](../../docs/adr/012-gate-tests-api-qua-avant-release-prod.md) (`Acceptée`)
 
 ---
 
@@ -50,4 +50,4 @@ README, `docs/ARCHITECTURE.md` (CI/CD), ADR-012 `Acceptée`, index → **Gate #4
 | Gate | Date | Décision | Commentaire |
 |---|---|---|---|
 | #0 | 2026-12-05 | ✅ GO | Option C, tests d'API en Playwright TS |
-| #1 | — | ⏳ | Q1–Q3 tranchées (plan IHM 014) ; GO plan attendu |
+| #1 | 2026-12-05 | ✅ GO | Q1–Q3 tranchées (plan IHM 014) ; ADR-012 `Acceptée` |
