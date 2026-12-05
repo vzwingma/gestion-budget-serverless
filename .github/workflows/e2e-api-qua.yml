@@ -54,6 +54,7 @@ jobs:
           E2E_OIDC_CLIENT_SECRET: ${{ secrets.E2E_OIDC_CLIENT_SECRET }}
           E2E_GOOGLE_REFRESH_TOKEN: ${{ secrets.E2E_GOOGLE_REFRESH_TOKEN }}
           E2E_VERSION_ATTENDUE: ${{ inputs.version-attendue }}
+          E2E_AUDIENCE_ATTENDUE: ${{ secrets.OIDC_JWT_ID_APPUSERCONTENT && format('{0}.apps.googleusercontent.com', secrets.OIDC_JWT_ID_APPUSERCONTENT) || '' }}
       - uses: actions/upload-artifact@v7
         name: Upload Playwright report
         if: ${{ !cancelled() }}

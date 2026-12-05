@@ -13,6 +13,8 @@ export const E2E_ENV = {
     googleRefreshToken: process.env.E2E_GOOGLE_REFRESH_TOKEN || '',
     /** id_token fourni directement (développement local) : court-circuite l'échange du refresh token */
     idToken: process.env.E2E_ID_TOKEN || '',
+    /** Audience attendue par le backend (client OAuth `<OIDC_JWT_ID_APPUSERCONTENT>.apps.googleusercontent.com`) ; vide = non vérifiée */
+    audienceAttendue: process.env.E2E_AUDIENCE_ATTENDUE || '',
     /** Libellé du compte bancaire dédié aux tests */
     compteLibelle: process.env.E2E_COMPTE_LIBELLE || 'Compte E2E',
     /** Version attendue des 4 services (CI : version QUA calculée par le build) ; vide = non vérifiée */
