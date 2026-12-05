@@ -5,6 +5,18 @@
  * Ne journalise ni le jeton ni l'email.
  */
 const ISSUERS_GOOGLE = ['accounts.google.com', 'https://accounts.google.com'];
+const SUFFIXE_CLIENT_GOOGLE = '.apps.googleusercontent.com';
+
+/** Client ID sans suffixe Google ni espaces (le secret peut être saisi avec ou sans suffixe) */
+function normaliserClientId(valeur: string): string {
+    const v = valeur.trim();
+    return v.endsWith(SUFFIXE_CLIENT_GOOGLE) ? v.slice(0, -SUFFIXE_CLIENT_GOOGLE.length) : v;
+}
+
+function apercu(valeur: string | undefined): string {
+    const v = normaliserClientId(valeur ?? '');
+    return `${v.slice(0, 8)}… (${v.length} car.)`;
+}
 
 export function verifierJeton(idToken: string, audienceAttendue: string): void {
     const segments = idToken.split('.');
@@ -23,9 +35,11 @@ export function verifierJeton(idToken: string, audienceAttendue: string): void {
         anomalies.push('email non vérifié');
     }
     const audiences = Array.isArray(claims.aud) ? claims.aud.map(String) : [String(claims.aud)];
-    if (audienceAttendue && !audiences.includes(audienceAttendue)) {
-        anomalies.push('audience ≠ client OAuth accepté par le backend : le refresh token et E2E_OIDC_CLIENT_ID '
-            + 'doivent provenir du client OIDC_JWT_ID_APPUSERCONTENT (.apps.googleusercontent.com)');
+    const attendue = normaliserClientId(audienceAttendue);
+    if (attendue && !audiences.map(normaliserClientId).includes(attendue)) {
+        // Les client IDs OAuth sont publics (présents dans le bundle de l'IHM) : préfixes affichés pour le diagnostic
+        anomalies.push(`audience (${apercu(audiences[0])}) ≠ client OAuth accepté par le backend (${apercu(attendue)}) : `
+            + 'le refresh token et E2E_OIDC_CLIENT_ID doivent provenir du client OIDC_JWT_ID_APPUSERCONTENT');
     }
     if (anomalies.length > 0) {
         throw new Error(`id_token du compte de test refusé d'avance : ${anomalies.join(' ; ')}`);
