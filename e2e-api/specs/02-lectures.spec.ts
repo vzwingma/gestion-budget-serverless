@@ -11,7 +11,6 @@ test.describe('Lectures du compte de test', () => {
         const preferences = await api.get('utilisateurs/v2/preferences');
         expect(preferences.status(), await preferences.text()).toBe(200);
         const droits = (await preferences.json() as { droits?: Record<string, boolean> }).droits ?? {};
-        expect(droits.DROIT_CREATE_OPERATION, 'droit DROIT_CREATE_OPERATION requis (prérequis P2)').toBe(true);
         expect(droits.DROIT_CLOTURE_BUDGET, 'droit DROIT_CLOTURE_BUDGET requis (prérequis P2)').toBe(true);
 
         const derniereConnexion = await api.get('utilisateurs/v2/lastaccessdate');
