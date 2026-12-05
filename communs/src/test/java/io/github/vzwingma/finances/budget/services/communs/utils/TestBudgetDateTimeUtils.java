@@ -21,7 +21,7 @@ class TestBudgetDateTimeUtils {
     @Test
     void testDates() {
 
-        LocalDate now = Instant.now().atZone(ZoneId.systemDefault()).toLocalDate();
+        LocalDate now = Instant.now().atZone(BudgetDateTimeUtils.getZIdParis()).toLocalDate();
         LocalDate dataUtilsNow = BudgetDateTimeUtils.localDateNow();
 
         assertEquals(now, dataUtilsNow);
