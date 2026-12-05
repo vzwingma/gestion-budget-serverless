@@ -10,7 +10,7 @@ Cet index est **synthétique** : liste des plans + statut global uniquement (pas
 
 ## 📂 Plans Actifs / En Cours
 
-_Aucun plan actif._
+- [`009_gate_e2e_api_qua_release.plan.md`](./009_gate_e2e_api_qua_release.plan.md) — 📝 **Proposé (Gate #0 ✅, attente Gate #1)**. Tests d'API Playwright en QUA + bouton Release (version calculée, tag, approbation PROD) ; plan maître IHM 014 ; ADR-012 `Proposée`.
 
 ---
 

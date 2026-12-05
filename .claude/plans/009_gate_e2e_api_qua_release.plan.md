@@ -1,0 +1,53 @@
+# Plan d'Action 009 — Gate tests d'API Playwright en QUA avant release PROD
+
+**Document :** `.claude/plans/009_gate_e2e_api_qua_release.plan.md`
+**Date de création :** 2026-12-05
+**Statut :** 📝 Proposé — Gate #0 ✅ GO 👤 (option C) ; **en attente Gate #1**
+**Plan maître :** `gestion-budget-ihm` [`014_gate_e2e_qua_release.plan.md`](https://github.com/vzwingma/gestion-budget-ihm/blob/master/.claude/plans/014_gate_e2e_qua_release.plan.md) (décisions D1–D9, questions Q1–Q3, conception de l'authentification, risques)
+**ADR associé :** [ADR-012 — Gate tests d'API en QUA avant release PROD](../../docs/adr/012-gate-tests-api-qua-avant-release-prod.md) (`Proposée`)
+
+---
+
+## Objectif
+
+Volet backend de l'option C : suite de tests d'API **Playwright (TypeScript)** exécutée sur la QUA après chaque déploiement `master`, relancée par un bouton Release qui calcule la version, crée le tag et appelle le déploiement PROD (approbation manuelle). Aucune modification du code Java.
+
+## Prérequis 👤
+
+Communs avec le plan IHM 014 (P1 à P4) : compte Google de test, utilisateur + compte bancaire E2E en base QUA, secrets environnement `QUA` (`E2E_GOOGLE_REFRESH_TOKEN`, `E2E_COMPTE_ID`) et variable `E2E_API_URL_*` (ou réutilisation de `APP_CONFIG_URL_BACKENDS`), *required reviewers* sur `PROD`.
+
+## Phase 1 — Suite d'API — 🔵 DEVon
+
+- **T1.1** Projet `e2e-api/` autonome (`package.json`, `playwright.config.ts`, `.nvmrc`) hors build Maven ; exclusions Sonar.
+- **T1.2** `global-setup` : refresh token → `id_token` Google, en-têtes `Authorization: Bearer` (+ `X-Api-Key` si exigée par API Gateway).
+- **T1.3** Scénarios (`APIRequestContext`) :
+  1. `/_info` public des 4 services (200, version = version QUA attendue).
+  2. Sécurité : sans jeton / jeton invalide → 401.
+  3. Comptes : liste contenant le compte E2E.
+  4. Budget du mois courant du compte E2E : lecture.
+  5. Opération : création → modification → suppression sur le budget E2E (libellé `[E2E] <run id>`).
+  6. Paramétrages : catégories non vides ; utilisateurs : préférences / date d'accès.
+- **Acceptation :** `npm run e2e` vert contre la QUA ; `mvn clean test` inchangé.
+
+## Phase 2 — CI/CD — 🔵 DEVon
+
+- **T2.1** `.github/workflows/e2e-api-qua.yml` réutilisable (`workflow_call` + `workflow_dispatch`), rapport en artefact.
+- **T2.2** `build-on-master.yml` : job après `deploy-lambdas-apps` (push `master` uniquement).
+- **T2.3** `release.yml` (`workflow_dispatch`, input `increment`) : contrôle HEAD = dernier déploiement QUA vert → e2e → version calculée → tag → appel PROD.
+- **T2.4** `build-on-tags.yml` : `workflow_call` (input `version`, remplace la lecture de `GITHUB_REF`), `push: tags` conservé (D7), jobs de déploiement sous `environment: PROD`.
+- Revue auto code + sécurité → **Gate #2**.
+
+## Phase 3 — Tests de la chaîne — 🟢 QALvin
+
+Stabilité (3 runs verts), échec provoqué bloquant, release nominale, contournement tag → **Gate #3**.
+
+## Phase 4 — Documentation — 🟣 DOCly
+
+README, `docs/ARCHITECTURE.md` (CI/CD), ADR-012 `Acceptée`, index → **Gate #4**.
+
+## Journal des gates
+
+| Gate | Date | Décision | Commentaire |
+|---|---|---|---|
+| #0 | 2026-12-05 | ✅ GO | Option C, tests d'API en Playwright TS |
+| #1 | — | ⏳ | Voir Q1–Q3 du plan IHM 014 |
