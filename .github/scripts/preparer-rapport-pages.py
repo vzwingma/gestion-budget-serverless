@@ -64,8 +64,19 @@ def controler(site: str, secrets: list) -> list:
     return fuites
 
 
+def chemin_dans_espace_de_travail(argument: str) -> str:
+    """Chemin absolu de l'argument, refusé s'il sort de l'espace de travail (pas de traversée de répertoires)."""
+    base = os.path.realpath(os.environ.get("GITHUB_WORKSPACE") or os.getcwd())
+    chemin = os.path.realpath(argument)
+    if not chemin.startswith(base + os.sep):
+        raise SystemExit(f"::error::Chemin hors de l'espace de travail refusé : {argument}")
+    return chemin
+
+
 def main() -> int:
-    rapport, site, titre = sys.argv[1], sys.argv[2], sys.argv[3]
+    rapport = chemin_dans_espace_de_travail(sys.argv[1])
+    site = chemin_dans_espace_de_travail(sys.argv[2])
+    titre = sys.argv[3]
     if not os.path.isfile(os.path.join(rapport, "index.html")):
         print(f"::warning::Aucun rapport Playwright dans {rapport} : rien à publier")
         return 3
