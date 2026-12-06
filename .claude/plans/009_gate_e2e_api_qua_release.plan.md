@@ -2,7 +2,7 @@
 
 **Document :** `.claude/plans/009_gate_e2e_api_qua_release.plan.md`
 **Date de création :** 2026-12-05
-**Statut :** 🚧 En cours — Gates #0 et #1 ✅ GO 👤 (2026-12-05) ; Phases 1–2 livrées ([rapport](./009_reports/PHASE_1_2_COMPLETION_REPORT.md)), Gate #2 ✅ GO (2026-12-05) — Phase 3 ✅ (Gate #3 GO 2026-12-06), Phase 4 (documentation) livrée — **attente Gate #4**, puis Phase 5 (rapport GitHub Pages)
+**Statut :** 🚧 En cours — Gates #0 et #1 ✅ GO 👤 (2026-12-05) ; Phases 1–2 livrées ([rapport](./009_reports/PHASE_1_2_COMPLETION_REPORT.md)), Gate #2 ✅ GO (2026-12-05) — Phase 3 ✅ (Gate #3 GO 2026-12-06), Phase 4 ✅ (Gate #4 GO 2026-12-06), Phase 5 (rapport GitHub Pages) livrée — **attente Gate #5**
 **Plan maître :** `gestion-budget-ihm` [`014_gate_e2e_qua_release.plan.md`](https://github.com/vzwingma/gestion-budget-ihm/blob/master/.claude/plans/014_gate_e2e_qua_release.plan.md) (décisions D1–D9, questions Q1–Q3, conception de l'authentification, risques)
 **ADR associé :** [ADR-012 — Gate tests d'API en QUA avant release PROD](../../docs/adr/012-gate-tests-api-qua-avant-release-prod.md) (`Acceptée`)
 
@@ -55,6 +55,7 @@ README, `docs/ARCHITECTURE.md` (CI/CD), ADR-012 `Acceptée`, index → **Gate #4
 - **T5.4** Lien dans `$GITHUB_STEP_SUMMARY` et `e2e-api/README.md`. URL : `https://vzwingma.github.io/gestion-budget-serverless/playwright/`.
 - ⚠️ **Prérequis 👤** : GitHub Pages est **déjà actif** sur ce dépôt (aucun workflow Pages dans `.github/workflows/`) ; un déploiement par Actions **remplace tout le site existant**. Pas de branche `gh-pages` : site probablement généré par Jekyll depuis `master` (README/docs). Contenu inconnu du 👤 (2026-12-06) → vérifier l'URL avant bascule Source = « GitHub Actions ».
 - **Acceptation** : rapport publié après un run master, écrasé au suivant, sans secret → **Gate #5**.
+- **Réalisation (2026-12-06)** : même mécanique que l'IHM (plan 014) : préparation dans le job `e2e-api-qua` (environnement QUA, secrets accessibles pour le contrôle) via `.github/scripts/preparer-rapport-pages.py` (copie sans `*.zip` ni viewer `trace/`, redirection racine, contrôle jetons JWT + valeurs de `E2E_API_KEY`, `E2E_OIDC_CLIENT_SECRET`, `E2E_GOOGLE_REFRESH_TOKEN`, y compris dans le rapport embarqué en base64) puis `upload-pages-artifact` ; job `publier-rapport` (`deploy-pages`, `continue-on-error`). Contrôle par **valeurs** plutôt que par noms d'en-têtes (`Bearer`/`X-Api-Key` figurent dans le code des specs). Appelants : `pages: write` + `id-token: write` (y compris `release.yml` → `build-on-tags.yml`).
 
 ## Journal des gates
 
@@ -64,4 +65,5 @@ README, `docs/ARCHITECTURE.md` (CI/CD), ADR-012 `Acceptée`, index → **Gate #4
 | #1 | 2026-12-05 | ✅ GO | Q1–Q3 tranchées (plan IHM 014) ; ADR-012 `Acceptée` |
 | #2 | 2026-12-05 | ✅ GO | Suite API 10/10 verte sur QUA après PR #262 (droit DROIT_CREATE_OPERATION côté IHM uniquement ; test de dates en fuseau Paris) |
 | #3 | 2026-12-06 | ✅ GO | Phase 3 : 3/3 verts, blocage QUA démontré, release v26.2.1 en PROD ; correctifs #262/#263 ; tag manuel backend non rejoué |
-| #4 | — | ⏳ | Phase 4 : README (Release), `docs/ARCHITECTURE.md` (gate tests d'API, tableau CI, ADR-012), `e2e-api/README.md` (CI, prérequis) |
+| #4 | 2026-12-06 | ✅ GO | Phase 4 : README (Release), `docs/ARCHITECTURE.md` (gate tests d'API, tableau CI, ADR-012), `e2e-api/README.md` (CI, prérequis) — PR #266 |
+| #5 | — | ⏳ | Phase 5 : publication GitHub Pages `/playwright` (à valider après un run `master`) |

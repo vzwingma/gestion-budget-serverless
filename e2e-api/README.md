@@ -42,4 +42,6 @@ En cas d'`invalid_grant` : renouveler le refresh token (procédure dans `gestion
 
 - `e2e-api-qua.yml` : après chaque déploiement QUA de `master`, et rappelé par le bouton Release (`release.yml`) et le tag manuel (`build-on-tags.yml`). Un échec bloque la PROD.
 - Artefact : `playwright-report-api` (rapport HTML).
+- Dernier rapport (runs `master`, Release et tags `v*`, réussis ou en échec) publié sur GitHub Pages : <https://vzwingma.github.io/gestion-budget-serverless/playwright/>. Chaque publication écrase la précédente (et l'ancien site Pages du dépôt). Les traces (`*.zip`, en-têtes `Authorization`/`X-Api-Key` en clair) sont retirées et le site est contrôlé (aucun jeton JWT ni valeur de secret, sinon pas de publication) par `.github/scripts/preparer-rapport-pages.py`. Les runs de PR ne publient pas. Un échec de publication ne bloque pas la release.
+- Prérequis Pages : Settings → Pages → Source = « GitHub Actions » ; environnement `github-pages` autorisant `master` et les tags `v*`.
 - Prérequis GitHub : environnement `QUA` (secrets `E2E_API_KEY`, `E2E_OIDC_CLIENT_ID`/`SECRET`, `E2E_GOOGLE_REFRESH_TOKEN`, `OIDC_JWT_ID_APPUSERCONTENT` **sans** suffixe `.apps.googleusercontent.com`) ; environnement `PROD-VALIDATION` avec relecteur obligatoire.
