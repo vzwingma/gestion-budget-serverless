@@ -23,7 +23,8 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Jamais d'annulation d'un run de release (AP 011)
+  cancel-in-progress: false
 
 jobs:
   # Tag poussé à la main (décision 👤 D7, AP 009) : mêmes contrôles que le bouton Release
