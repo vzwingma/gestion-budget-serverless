@@ -84,4 +84,6 @@ jobs:
     secrets: inherit
     permissions:
       contents: read
+      # verification-qua (build-on-tags.yml) lit l'historique des runs : un job appelé ne peut pas dépasser ces droits
+      actions: read
       packages: write

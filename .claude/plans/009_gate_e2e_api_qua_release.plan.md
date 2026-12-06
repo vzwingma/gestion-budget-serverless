@@ -45,6 +45,17 @@ Stabilité (3 runs verts), échec provoqué bloquant, release nominale, tag manu
 
 README, `docs/ARCHITECTURE.md` (CI/CD), ADR-012 `Acceptée`, index → **Gate #4**.
 
+## Phase 5 — Publication du rapport Playwright (GitHub Pages) — 🔵 DEVon puis 🟢 QALvin
+
+> Ajout 👤 (2026-12-06) : dernier rapport consultable en ligne, sans historique (chaque publication écrase la précédente). Mécanique commune avec le plan IHM 014 (Phase 5).
+
+- **T5.1** Job `publier-rapport` dans `e2e-api-qua.yml` (`if: always()`) : `upload-pages-artifact` (site = `playwright/` ← `e2e-api/playwright-report/`, + `index.html` racine redirigeant vers `playwright/`) + `deploy-pages`, `permissions: pages: write, id-token: write`, environnement `github-pages`, `concurrency: pages-e2e-api`.
+- **T5.2** Publication sur `master`, bouton Release et tag uniquement (décision 👤 Q5.2, 2026-12-06 ; rapport public accepté Q5.1).
+- **T5.3** Retrait des traces avant publication (en-têtes `Authorization` + `X-Api-Key` en clair) ; contrôle automatique `Bearer`/`X-Api-Key` dans l'artefact Pages.
+- **T5.4** Lien dans `$GITHUB_STEP_SUMMARY` et `e2e-api/README.md`. URL : `https://vzwingma.github.io/gestion-budget-serverless/playwright/`.
+- ⚠️ **Prérequis 👤** : GitHub Pages est **déjà actif** sur ce dépôt (aucun workflow Pages dans `.github/workflows/`) ; un déploiement par Actions **remplace tout le site existant**. Pas de branche `gh-pages` : site probablement généré par Jekyll depuis `master` (README/docs). Contenu inconnu du 👤 (2026-12-06) → vérifier l'URL avant bascule Source = « GitHub Actions ».
+- **Acceptation** : rapport publié après un run master, écrasé au suivant, sans secret → **Gate #5**.
+
 ## Journal des gates
 
 | Gate | Date | Décision | Commentaire |
