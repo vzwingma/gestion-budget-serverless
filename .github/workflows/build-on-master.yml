@@ -36,13 +36,18 @@ jobs:
         with:
           java-version: 25
           distribution: 'temurin'
-          cache: 'maven'
+      # Cache Maven propre à chaque job (clé = poms) : chaque job sauvegarde ses propres dépendances/plugins
+      # (ex. failsafe, natif) au lieu d'hériter du cache d'un autre job. Artefacts du projet exclus (SNAPSHOT).
       - name: Cache Maven packages
         uses: actions/cache@v6
         with:
-          path: ~/.m2
-          key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml', 'communs/src/**') }}
-          restore-keys: ${{ runner.os }}-m2
+          path: |
+            ~/.m2/repository
+            !~/.m2/repository/io/github/vzwingma
+          key: ${{ runner.os }}-maven-build-communs-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-build-communs-
+            ${{ runner.os }}-maven-
       - name: Calculate QUA application version
         id: get_version
         shell: bash
@@ -59,10 +64,10 @@ jobs:
       - name: Build Communs with Maven
         run: |
           echo "ci-sans-mongo: Surefire exclut TestMigrationRepository, TestMigrationRepositoryConcurrence, TestMigrationRepositoryPersistence, TestV003InitVersionBudgetsMongo, UtilisateurDatabaseAdaptorMongoTest, OperationDatabaseAdaptorMongoTest, BudgetVersionMongoTest et BudgetRestVersionMongoTest"
-          mvn clean install -B -Pci-sans-mongo --file communs/pom.xml
+          .github/scripts/mvn-retry.sh clean install -B -Pci-sans-mongo --file communs/pom.xml
       # Publish
       - name: Publish to GitHub Packages Apache Maven
-        run: mvn --batch-mode deploy -DskipTests=true
+        run: .github/scripts/mvn-retry.sh --batch-mode deploy -DskipTests=true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       # stack_name/s3_prefix ne peuvent pas être des Parameters SAM template (contrainte SAM CLI) : substitution sed conservée pour __ENV__ uniquement.
@@ -101,27 +106,32 @@ jobs:
         with:
           java-version: 25
           distribution: 'temurin'
-          cache: 'maven'
       - name: Cache SonarCloud packages
         uses: actions/cache@v6
         with:
           path: ~/.sonar/cache
           key: ${{ runner.os }}-sonar
           restore-keys: ${{ runner.os }}-sonar
+      # Cache Maven propre à chaque job (clé = poms) : chaque job sauvegarde ses propres dépendances/plugins
+      # (ex. failsafe, natif) au lieu d'hériter du cache d'un autre job. Artefacts du projet exclus (SNAPSHOT).
       - name: Cache Maven packages
         uses: actions/cache@v6
         with:
-          path: ~/.m2
-          key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml', 'communs/src/**') }}
-          restore-keys: ${{ runner.os }}-m2
+          path: |
+            ~/.m2/repository
+            !~/.m2/repository/io/github/vzwingma
+          key: ${{ runner.os }}-maven-sonar-scan-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-sonar-scan-
+            ${{ runner.os }}-maven-
       # Install communs module first
       - name: Install Communs with Maven
-        run: mvn clean install -B -DskipTests --file communs/pom.xml
+        run: .github/scripts/mvn-retry.sh clean install -B -DskipTests --file communs/pom.xml
       # Runs a single command using the runners shell
       - name: Build with Maven
         run: |
           echo "ci-sans-mongo: Surefire exclut TestMigrationRepository, TestMigrationRepositoryConcurrence, TestMigrationRepositoryPersistence, TestV003InitVersionBudgetsMongo, UtilisateurDatabaseAdaptorMongoTest, OperationDatabaseAdaptorMongoTest, BudgetVersionMongoTest et BudgetRestVersionMongoTest"
-          mvn -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -P sonar,ci-sans-mongo -Dsonar.host.url=$SONAR_HOST -Dsonar.token=$SONAR_TOKEN -Dsonar.organization=$SONAR_ORG -Dsonar.projectKey=vzwingma_gestion-budget-serverless --file pom.xml
+          .github/scripts/mvn-retry.sh -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -P sonar,ci-sans-mongo -Dsonar.host.url=$SONAR_HOST -Dsonar.token=$SONAR_TOKEN -Dsonar.organization=$SONAR_ORG -Dsonar.projectKey=vzwingma_gestion-budget-serverless --file pom.xml
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -157,18 +167,23 @@ jobs:
         with:
           java-version: 25
           distribution: 'temurin'
-          cache: 'maven'
-      # Step that does that actual cache save and restore
-      - uses: actions/cache@v6
+      # Cache Maven propre à chaque job (clé = poms) : chaque job sauvegarde ses propres dépendances/plugins
+      # (ex. failsafe, natif) au lieu d'hériter du cache d'un autre job. Artefacts du projet exclus (SNAPSHOT).
+      - name: Cache Maven packages
+        uses: actions/cache@v6
         with:
-          path: ~/.m2
-          key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml', 'communs/src/**') }}
-          restore-keys: ${{ runner.os }}-m2
+          path: |
+            ~/.m2/repository
+            !~/.m2/repository/io/github/vzwingma
+          key: ${{ runner.os }}-maven-build-quarkus-microservices-${{ matrix.module }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-build-quarkus-microservices-${{ matrix.module }}-
+            ${{ runner.os }}-maven-
       # Runs a single command using the runners shell
       - name: Build ${{ matrix.display }} Native App with Maven
         run: |
           echo "ci-sans-mongo: Surefire exclut TestMigrationRepository, TestMigrationRepositoryConcurrence, TestMigrationRepositoryPersistence, TestV003InitVersionBudgetsMongo, UtilisateurDatabaseAdaptorMongoTest, OperationDatabaseAdaptorMongoTest, BudgetVersionMongoTest et BudgetRestVersionMongoTest"
-          mvn install -B -P native,ci-sans-mongo -Dnative -Dquarkus.application.version="$VERSION" -Dquarkus.native.container-build=true -Dquarkus.native.builder-image=quay.io/quarkus/ubi-quarkus-mandrel-builder-image:jdk-25 --file ${{ matrix.module }}/pom.xml
+          .github/scripts/mvn-retry.sh install -B -P native,ci-sans-mongo -Dnative -Dquarkus.application.version="$VERSION" -Dquarkus.native.container-build=true -Dquarkus.native.builder-image=quay.io/quarkus/ubi-quarkus-mandrel-builder-image:jdk-25 --file ${{ matrix.module }}/pom.xml
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ needs.build-communs.outputs.version }}
