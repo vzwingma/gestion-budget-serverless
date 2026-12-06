@@ -2,7 +2,7 @@
 
 **Document :** `.claude/plans/009_gate_e2e_api_qua_release.plan.md`
 **Date de création :** 2026-12-05
-**Statut :** 🚧 En cours — Gates #0 et #1 ✅ GO 👤 (2026-12-05) ; Phases 1–2 livrées ([rapport](./009_reports/PHASE_1_2_COMPLETION_REPORT.md)), Gate #2 ✅ GO (2026-12-05) — Phase 3 ✅ (Gate #3 GO 2026-12-06), Phase 4 ✅ (Gate #4 GO 2026-12-06), Phase 5 (rapport GitHub Pages) livrée — **attente Gate #5**
+**Statut :** 🏁 Clôturé (2026-12-06) — Gates #0 à #5 ✅ GO 👤. Tests d'API QUA bloquants avant PROD, bouton Release, rapport Playwright publié sur <https://vzwingma.github.io/gestion-budget-serverless/playwright/>
 **Plan maître :** `gestion-budget-ihm` [`014_gate_e2e_qua_release.plan.md`](https://github.com/vzwingma/gestion-budget-ihm/blob/master/.claude/plans/014_gate_e2e_qua_release.plan.md) (décisions D1–D9, questions Q1–Q3, conception de l'authentification, risques)
 **ADR associé :** [ADR-012 — Gate tests d'API en QUA avant release PROD](../../docs/adr/012-gate-tests-api-qua-avant-release-prod.md) (`Acceptée`)
 
@@ -66,4 +66,9 @@ README, `docs/ARCHITECTURE.md` (CI/CD), ADR-012 `Acceptée`, index → **Gate #4
 | #2 | 2026-12-05 | ✅ GO | Suite API 10/10 verte sur QUA après PR #262 (droit DROIT_CREATE_OPERATION côté IHM uniquement ; test de dates en fuseau Paris) |
 | #3 | 2026-12-06 | ✅ GO | Phase 3 : 3/3 verts, blocage QUA démontré, release v26.2.1 en PROD ; correctifs #262/#263 ; tag manuel backend non rejoué |
 | #4 | 2026-12-06 | ✅ GO | Phase 4 : README (Release), `docs/ARCHITECTURE.md` (gate tests d'API, tableau CI, ADR-012), `e2e-api/README.md` (CI, prérequis) — PR #266 |
-| #5 | — | ⏳ | Phase 5 : publication GitHub Pages `/playwright` (à valider après un run `master`) |
+| #5 | 2026-12-06 | ✅ GO | Phase 5 : rapport publié depuis `master` (PR #267, correctif Sonar traversée de chemin) ; Source Pages = « GitHub Actions » réglée 👤 (l'ancien site Jekyll est remplacé). Clôture du plan |
+
+## Clôture (2026-12-06)
+
+- Livré : suite `e2e-api` (10 tests) bloquante sur `master`, bouton Release et tag manuel ; approbation PROD-VALIDATION ; rapport publié sur GitHub Pages (`/playwright`, sans traces, contrôle anti-fuite).
+- Suivis hors plan : `changeset OBSOLETE` quand des déploiements QUA (PR / `master`) se chevauchent ; rate-limit Maven Central (plan 010) ; test Opérations `parametrages_403_sansRetry_puis504_unRetry` instable ; script `preparer-rapport-pages.py` dupliqué avec l'IHM.
