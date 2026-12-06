@@ -927,7 +927,7 @@ BusinessTraceContext.getclear()
 |---|---|---|
 | Build JVM seul (pas de déploiement) | `build-on-all.yml` | Push sur toute branche hors `master` et `v**` (`branches-ignore`) : `mvn clean install -Pci-sans-mongo` de `communs` puis du pom racine |
 | QUA (staging) | `build-on-master.yml` | Push / PR sur `master` (ou déclenchement manuel) |
-| QUA — tests d'API | `e2e-api-qua.yml` (réutilisable) | Après le déploiement QUA de `build-on-master.yml` ; rappelé par `release.yml` et `build-on-tags.yml` |
+| QUA — tests d'API | `e2e-api-qua.yml` (réutilisable) | Après le déploiement QUA de `build-on-master.yml` ; rappelé par `release.yml` et `build-on-tags.yml` ; dernier rapport de `master`/Release/tag publié sur GitHub Pages sous `/playwright`, sans traces |
 | PROD — bouton Release | `release.yml` | `workflow_dispatch` (incrément `majeure`/`mineure`/`correctif`) : vérif QUA → tests d'API → tag calculé → `build-on-tags.yml` |
 | PROD — tag manuel | `build-on-tags.yml` | Push d'un tag (motif `'*'`) : vérif QUA → tests d'API → approbation → build/deploy |
 

@@ -51,6 +51,9 @@ jobs:
     secrets: inherit
     permissions:
       contents: read
+      # Publication du rapport Playwright sur GitHub Pages (e2e-api-qua.yml, Phase 5)
+      pages: write
+      id-token: write
 
   # Approbation manuelle de la mise en PROD (décision 👤 D9, AP 009) : environnement dédié,
   # un seul point d'approbation (les jobs suivants utilisent PROD sans règle de protection)

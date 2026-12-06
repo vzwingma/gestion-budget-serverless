@@ -10,7 +10,7 @@ Cet index est **synthétique** : liste des plans + statut global uniquement (pas
 
 ## 📂 Plans Actifs / En Cours
 
-- [`009_gate_e2e_api_qua_release.plan.md`](./009_gate_e2e_api_qua_release.plan.md) — 🚧 **En cours (Phases 1–4 livrées, attente Gate #4 ; Phase 5 rapport GitHub Pages à venir)**. Tests d'API Playwright en QUA + bouton Release (version calculée, tag, approbation PROD) ; plan maître IHM 014 ; ADR-012 `Acceptée`.
+- [`009_gate_e2e_api_qua_release.plan.md`](./009_gate_e2e_api_qua_release.plan.md) — 🚧 **En cours (Phases 1–5 livrées, Gate #4 GO, attente Gate #5 : rapport GitHub Pages)**. Tests d'API Playwright en QUA + bouton Release (version calculée, tag, approbation PROD) ; plan maître IHM 014 ; ADR-012 `Acceptée`.
 
 ---
 
