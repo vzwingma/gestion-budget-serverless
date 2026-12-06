@@ -88,7 +88,7 @@ jobs:
             ${{ secrets.E2E_API_KEY }}
             ${{ secrets.E2E_OIDC_CLIENT_SECRET }}
             ${{ secrets.E2E_GOOGLE_REFRESH_TOKEN }}
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         name: Upload Pages artifact
         if: ${{ !cancelled() && steps.site.outputs.publier == 'true' }}
         with:
