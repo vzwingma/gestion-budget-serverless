@@ -110,7 +110,7 @@ jobs:
       group: pages-e2e-api
       cancel-in-progress: false
     steps:
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@v5
         id: deploiement
       - name: Lien du rapport
         run: echo "📊 [Rapport Playwright tests d'API](${{ steps.deploiement.outputs.page_url }}playwright/)" >> "$GITHUB_STEP_SUMMARY"
