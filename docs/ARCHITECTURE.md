@@ -797,6 +797,7 @@ V002 liste d'abord les index existants et ne crée l'index que si aucun index de
 |---|---|---|---|
 | Unitaires (service) | JUnit 5 + Mockito | `src/test/java/` | `mvn test` |
 | Intégration (REST) | @QuarkusTest + REST Assured | `src/test/java/` | `mvn test` |
+| Tests d'API QUA (e2e) | Playwright TS (`@playwright/test`) | `e2e-api/specs/` | `cd e2e-api && npm run e2e` (CI : `e2e-api-qua.yml`) |
 | Intégration Mongo (`*MongoTest`) | @QuarkusTest + MongoDB réel (Testcontainers `mongo:7.0`) | `operations` (`OperationDatabaseAdaptorMongoTest`, `BudgetVersionMongoTest`, `BudgetRestVersionMongoTest`), `utilisateurs` (`UtilisateurDatabaseAdaptorMongoTest`) (`src/test/java/`) | `mvn test` (Docker requis) |
 | Intégration Mongo (`communs`) | @QuarkusTest + MongoDB réel ou Dev Services | `communs/src/test/java/.../migrations/` (`TestMigrationRepository*`) et `.../migrations/scripts/` (`TestV003InitVersionBudgetsMongo`) | `mvn test` (MongoDB accessible ou Docker pour Dev Services) |
 | Couverture | JaCoCo | `target/jacoco-report/` | `mvn verify -Psonar` |
@@ -926,7 +927,9 @@ BusinessTraceContext.getclear()
 |---|---|---|
 | Build JVM seul (pas de déploiement) | `build-on-all.yml` | Push sur toute branche hors `master` et `v**` (`branches-ignore`) : `mvn clean install -Pci-sans-mongo` de `communs` puis du pom racine |
 | QUA (staging) | `build-on-master.yml` | Push / PR sur `master` (ou déclenchement manuel) |
-| PROD | `build-on-tags.yml` | Push d'un tag (motif `'*'`, tout tag) ou déclenchement manuel |
+| QUA — tests d'API | `e2e-api-qua.yml` (réutilisable) | Après le déploiement QUA de `build-on-master.yml` ; rappelé par `release.yml` et `build-on-tags.yml` |
+| PROD — bouton Release | `release.yml` | `workflow_dispatch` (incrément `majeure`/`mineure`/`correctif`) : vérif QUA → tests d'API → tag calculé → `build-on-tags.yml` |
+| PROD — tag manuel | `build-on-tags.yml` | Push d'un tag (motif `'*'`) : vérif QUA → tests d'API → approbation → build/deploy |
 
 ### Pipeline CI/CD (GitHub Actions)
 
@@ -958,6 +961,27 @@ sam deploy --config-file samconfig.template.toml --parameter-overrides \
   AppConfigUrlIhm=<url> AppConfigUrlBackends=<url> \
   OidcJwtIdAppUserContent=<id> QuarkusLogLevel=INFO MongodbLogLevel=INFO
 ```
+
+### Gate « tests d'API QUA » avant PROD (AP 009, ADR-012)
+
+Aucun chemin vers la PROD sans tests verts sur la QUA réelle :
+
+```
+Bouton Release (release.yml)            Tag manuel (push vX.Y.Z)
+  1. Vérif QUA = HEAD master              1. Vérif QUA = commit du tag
+  2. e2e-api-qua.yml (bloquant)           2. e2e-api-qua.yml (bloquant)
+  3. Version calculée + tag (GITHUB_TOKEN)
+  4. build-on-tags.yml (workflow_call) ─┐
+                                        ├─ Approbation PROD (environnement PROD-VALIDATION, relecteur 👤)
+                                        └─ Build communs → µS natifs → Deploy Lambda on PROD
+```
+
+- **Vérification QUA** (`.github/scripts/verifier-commit-qua.sh`) : le dernier déploiement QUA réussi doit être un *push* sur `master` du commit livré. Les PR (Renovate compris) déploient aussi en QUA : une release lancée juste après est **bloquée** → relancer le pipeline master, puis la release.
+- **Version** (`.github/scripts/calculer-version.sh`) : dernier tag `vX.Y.Z` + incrément.
+- Le tag créé par `GITHUB_TOKEN` ne déclenche pas `push: tags` : `release.yml` appelle `build-on-tags.yml` directement (`workflow_call`, input `version`), qui saute alors ses propres jobs QUA. Les jobs aval portent `if: ${{ !failure() && !cancelled() }}` (sinon le statut « skipped » se propage et rien n'est déployé).
+- Le job appelant `prod` accorde `contents: read`, `actions: read`, `packages: write` (un job appelé ne peut pas dépasser ces droits).
+- Tests : `e2e-api/` (Playwright TS, compte Google de test, détails et secrets dans [`e2e-api/README.md`](../e2e-api/README.md)).
+- Connu : job préexistant `clean-github-packages` exécuté avant l'approbation ; rate-limit ponctuel de Maven Central sur les builds (relancer les jobs en échec).
 
 ### Renovate — synchronisation version Quarkus (pom.xml vs docs)
 
@@ -1005,6 +1029,7 @@ mvn clean package -Pnative -Dquarkus.native.container-build=true
 | [009](./adr/009-mutualisation-communs-et-resilience-appels-inter-services.md) | Mutualisation partielle dans `communs`, configuration commune et résilience des appels REST inter-services (timeouts, retry ciblé, erreurs typées 503, cache catégories) | Acceptée (mise en œuvre : PR #233, #234, #235, #241) |
 | [010](./adr/010-observabilite-par-logs-retrait-opentelemetry.md) | Observabilité par les logs CloudWatch, retrait d'OpenTelemetry, corrélation par `X-Amzn-Trace-Id` | Acceptée |
 | [011](./adr/011-integrite-ecritures-budgets-verrou-optimiste.md) | Intégrité des écritures de budgets : verrou optimiste par champ `version`, 409 « modification concurrente », migration V003 | Acceptée |
+| [012](./adr/012-gate-tests-api-qua-avant-release-prod.md) | Gate de tests d'API Playwright sur la QUA avant release PROD (bouton Release, version calculée, approbation) | Acceptée |
 
 > 💡 Toute nouvelle décision architecturale majeure (nouveau framework, changement de pattern, décision de sécurité) doit faire l'objet d'un ADR délégué à l'agent 🟣 DOCly.
 

@@ -208,6 +208,16 @@ sam deploy --config-file samconfig.template.toml --parameter-overrides \
   OidcJwtIdAppUserContent=<id> QuarkusLogLevel=INFO MongodbLogLevel=INFO
 ```
 
+### Mise en production (Release)
+
+La PROD n'est déployée qu'après des **tests d'API Playwright verts sur la QUA** (AP 009, [ADR-012](docs/adr/012-gate-tests-api-qua-avant-release-prod.md)) :
+
+- **Bouton Release** : Actions → *Release backend (QUA → PROD)* → *Run workflow* sur `master`, choisir l'incrément. Le workflow vérifie que la QUA exécute HEAD de `master`, relance les tests d'API, crée le tag `vX.Y.Z` puis attend l'approbation (environnement `PROD-VALIDATION`).
+- **Tag manuel** : `git tag vX.Y.Z origin/master && git push origin vX.Y.Z` → mêmes contrôles (QUA, tests d'API) puis approbation.
+- Ne pas fusionner/mettre à jour une PR (Renovate compris) juste avant : elle redéploie la QUA et bloque la release.
+
+Détails : [Architecture — Déploiement](docs/ARCHITECTURE.md#-déploiement), [`e2e-api/README.md`](e2e-api/README.md).
+
 Voir le [Wiki – Opérations sur AWS](https://github.com/vzwingma/gestion-budget-serverless/wiki/Opérations-sur-AWS) pour le détail complet.
 
 ---
