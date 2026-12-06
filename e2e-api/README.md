@@ -37,3 +37,9 @@ npm run typecheck
 ```
 
 En cas d'`invalid_grant` : renouveler le refresh token (procédure dans `gestion-budget-ihm/e2e/README.md`) et mettre à jour le secret dans les deux dépôts.
+
+## Dans la CI
+
+- `e2e-api-qua.yml` : après chaque déploiement QUA de `master`, et rappelé par le bouton Release (`release.yml`) et le tag manuel (`build-on-tags.yml`). Un échec bloque la PROD.
+- Artefact : `playwright-report-api` (rapport HTML).
+- Prérequis GitHub : environnement `QUA` (secrets `E2E_API_KEY`, `E2E_OIDC_CLIENT_ID`/`SECRET`, `E2E_GOOGLE_REFRESH_TOKEN`, `OIDC_JWT_ID_APPUSERCONTENT` **sans** suffixe `.apps.googleusercontent.com`) ; environnement `PROD-VALIDATION` avec relecteur obligatoire.
