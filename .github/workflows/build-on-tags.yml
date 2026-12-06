@@ -89,13 +89,18 @@ jobs:
         with:
           java-version: 25
           distribution: 'temurin'
-          cache: 'maven'
+      # Cache Maven propre à chaque job (clé = poms) : chaque job sauvegarde ses propres dépendances/plugins
+      # (ex. failsafe, natif) au lieu d'hériter du cache d'un autre job. Artefacts du projet exclus (SNAPSHOT).
       - name: Cache Maven packages
         uses: actions/cache@v6
         with:
-          path: ~/.m2
-          key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml', 'communs/src/**') }}
-          restore-keys: ${{ runner.os }}-m2
+          path: |
+            ~/.m2/repository
+            !~/.m2/repository/io/github/vzwingma
+          key: ${{ runner.os }}-maven-build-communs-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-build-communs-
+            ${{ runner.os }}-maven-
       # Update version
       - name: Get tag Version
         id: get_version
@@ -109,17 +114,17 @@ jobs:
         env:
           VERSION_INPUT: ${{ inputs.version }}
       - name: Apply version
-        run: mvn versions:set -DnewVersion=${{ steps.get_version.outputs.VERSION }}
+        run: .github/scripts/mvn-retry.sh versions:set -DnewVersion=${{ steps.get_version.outputs.VERSION }}
       - name: Commit version
-        run: mvn versions:commit
+        run: .github/scripts/mvn-retry.sh versions:commit
       # Runs the Build with Maven
       - name: Build Communs with Maven
         run: |
           echo "ci-sans-mongo: Surefire exclut TestMigrationRepository, TestMigrationRepositoryConcurrence, TestMigrationRepositoryPersistence, TestV003InitVersionBudgetsMongo, UtilisateurDatabaseAdaptorMongoTest, OperationDatabaseAdaptorMongoTest, BudgetVersionMongoTest et BudgetRestVersionMongoTest"
-          mvn clean install -B -Pci-sans-mongo --file communs/pom.xml
+          .github/scripts/mvn-retry.sh clean install -B -Pci-sans-mongo --file communs/pom.xml
       # Publish
       - name: Publish to GitHub Packages Apache Maven
-        run: mvn --batch-mode deploy -DskipTests=true
+        run: .github/scripts/mvn-retry.sh --batch-mode deploy -DskipTests=true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       # Upload SAM configurations
@@ -174,23 +179,28 @@ jobs:
         with:
           java-version: 25
           distribution: 'temurin'
-          cache: 'maven'
-      # Step that does that actual cache save and restore
-      - uses: actions/cache@v6
+      # Cache Maven propre à chaque job (clé = poms) : chaque job sauvegarde ses propres dépendances/plugins
+      # (ex. failsafe, natif) au lieu d'hériter du cache d'un autre job. Artefacts du projet exclus (SNAPSHOT).
+      - name: Cache Maven packages
+        uses: actions/cache@v6
         with:
-          path: ~/.m2
-          key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml', 'communs/src/**') }}
-          restore-keys: ${{ runner.os }}-m2
+          path: |
+            ~/.m2/repository
+            !~/.m2/repository/io/github/vzwingma
+          key: ${{ runner.os }}-maven-build-quarkus-microservices-${{ matrix.module }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-build-quarkus-microservices-${{ matrix.module }}-
+            ${{ runner.os }}-maven-
       # Apply version (calculée une seule fois par build-communs)
       - name: Apply version
-        run: mvn versions:set -DnewVersion=${{ needs.build-communs.outputs.version }}
+        run: .github/scripts/mvn-retry.sh versions:set -DnewVersion=${{ needs.build-communs.outputs.version }}
       - name: Commit version
-        run: mvn versions:commit
+        run: .github/scripts/mvn-retry.sh versions:commit
       # Runs a single command using the runners shell
       - name: Build ${{ matrix.display }} Native App with Maven
         run: |
           echo "ci-sans-mongo: Surefire exclut TestMigrationRepository, TestMigrationRepositoryConcurrence, TestMigrationRepositoryPersistence, TestV003InitVersionBudgetsMongo, UtilisateurDatabaseAdaptorMongoTest, OperationDatabaseAdaptorMongoTest, BudgetVersionMongoTest et BudgetRestVersionMongoTest"
-          mvn install -B -P native,ci-sans-mongo -Dnative -Dquarkus.native.container-build=true -Dquarkus.native.builder-image=quay.io/quarkus/ubi-quarkus-mandrel-builder-image:jdk-25 --file ${{ matrix.module }}/pom.xml
+          .github/scripts/mvn-retry.sh install -B -P native,ci-sans-mongo -Dnative -Dquarkus.native.container-build=true -Dquarkus.native.builder-image=quay.io/quarkus/ubi-quarkus-mandrel-builder-image:jdk-25 --file ${{ matrix.module }}/pom.xml
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       # Upload Releases Snapshot
