@@ -1,7 +1,7 @@
 # Plan d'Action 012 — Conformité hexagonale : ports sortants, contrats URL, noyau transverse
 
 **Date création :** 2026-12-07
-**Statut :** 🚧 En cours — Phase 5 (DOCly), branche `refactor/conformite-hexagonale`
+**Statut :** 🏁 Clôturé (Gate #4 GO, 2026-12-07) — branche `refactor/conformite-hexagonale` commitée par 👤 (3c9a5e0, a1b8bef), wiki serverless (dc43782) ; PR, CI (tests Mongo, natif, e2e QUA, test intermittent) à charge 👤
 **Porteur :** ⚫ MAINa
 **Origine :** analyse Archify (`.archify/analysis.config.json`, rapport `.archify/analysis-hexagonal-20261207-092115/run-2/`) : 2 diagnostics `architecture/boundary` (14 imports).
 **ADR :** [`docs/adr/013-conformite-hexagonale-ports-sortants-noyau-transverse.md`](../../docs/adr/013-conformite-hexagonale-ports-sortants-noyau-transverse.md) (`Acceptée`, Gate #1 2026-12-07)
@@ -221,3 +221,4 @@ Gate #0 ✅ → ADR-013 Proposée → Gate #1
 | #2 | 2026-12-07 | Validation code Phases 1-3 | 🔁 AJUSTER | Build réacteur vert (-Pci-sans-mongo, 1053 tests) ; code-review : 0 bloquant, 1 important (adaptateurs non testés), nits. Retours : DEVon = alias `ComptesAPIEnum.PARAM_ID_COMPTE` + `ComptesAPIEnumTest` ciblé + `TraceAws.AWS_TRACE_HEADER_MAX_LENGTH` package ; QALvin = tests unitaires adaptateurs (nominal/404/503, P-REST). Archify (config actuelle) relancé par 👤 : 0 finding. Suppressions 2 `*ApiUrlEnum` + dossiers vides à charge 👤 (non confirmées). |
 | #2 | 2026-12-07 | Validation code Phases 1-3 (après AJUSTER) | ✅ GO | Réacteur `-Pci-sans-mongo` vert (communs 289, parametrages 97, utilisateurs 95, comptes 172, operations 417) ; alias `ComptesAPIEnum.PARAM_ID_COMPTE`, `TraceAws` package, 17 tests adaptateurs (P-REST, mutation 11/17 détectée). 👤 a supprimé `ComptesApiUrlEnum`, `ParametragesApiUrlEnum` et les dossiers vides. Tests Mongo + natif : CI. |
 | #3 | 2026-12-07 | Validation tests Phase 4 | ✅ GO | P-URL (comptes captor + operations faux aval JDK `ContratsUrlRestClientQuarkusTest`), P-REST (17 tests adaptateurs), `TestTraceAws` 7, contrats 4 ; mutations détectées. Archify (couche `transverse`, 7 fichiers) : 0 finding. Réacteur : 1 échec intermittent préexistant `ServicesDistantsTimeoutsReelsQuarkusTest.parametrages_403_sansRetry_puis504_unRetry` (operations seul : 421/421 vert) → vigilance CI. JaCoCo non mesuré (estimation 100 % code modifié). |
+| #4 | 2026-12-07 | Validation doc Phase 5 + clôture | ✅ GO | ARCHITECTURE.md, CLAUDE.md serverless/workspace, 4 skills conventions, wiki `Conception-globale.md`, ADR-013 (bloc Réalisé) ; grep anciens noms = 0. Commits 👤 : branche 3c9a5e0, a1b8bef ; wiki dc43782. Suivi CI à charge 👤 : tests Mongo, natif, e2e QUA, test intermittent, JaCoCo ; `graphify update .` après merge. Plan clôturé. |

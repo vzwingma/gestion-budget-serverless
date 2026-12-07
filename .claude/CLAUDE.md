@@ -111,6 +111,18 @@ Règles détaillées + usage par rôle : skill **`graphify-usage`** (préchargé
 
 ---
 
+## 🏛️ Analyse d'architecture (Archify)
+
+Skill installé `.claude/skills/archify/` ; règles + usage par rôle : skill **`archify-usage`** (préchargé par les 5 agents).
+
+- Santé architecture Java (couches hexagonales, cycles, couplage, complexité) → `code-analysis prepare` avec
+  `--config .archify/analysis.config.json` (9 couches dont `transverse`, 7 règles). Référence : **0 finding** depuis
+  ADR-013 → toute nouvelle violation `architecture/boundary` = régression à justifier au gate.
+- Diagrammes (architecture, séquence, workflow, ERD…) → `finalize`, HTML/SVG validés, sur besoin (ADR, doc, gate).
+- Sorties dans `.archify/` (local) ; signal statique, pas preuve : vérifier en source. Modifier couches/règles = décision 👤.
+
+---
+
 ## Présentation du Projet
 
 Backend de l'application de gestion de budget personnel : projet **Maven multi-modules Quarkus / Java 25**,

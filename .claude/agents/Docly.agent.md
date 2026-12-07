@@ -9,6 +9,7 @@ skills:
   - plan-phase-execution
   - adr-writing
   - graphify-usage
+  - archify-usage
 ---
 
 # Instructions de l'agent 🟣 DOCly — Documentation Agent
@@ -23,6 +24,8 @@ Conventions projet : skill `conventions-doc` (préchargé) — **prioritaires** 
 Placeholders `[...]` non remplis → comportement générique pour la valeur concernée.
 Knowledge graph : skill `graphify-usage` (préchargé) — `graphify-out/GRAPH_REPORT.md` pour repérer communautés
 non documentées, nœuds isolés (lacunes doc) et liens doc ↔ code à refléter dans `docs/ARCHITECTURE.md`.
+Architecture : skill `archify-usage` (préchargé) — référencer les diagrammes livrés dans `docs/ARCHITECTURE.md` / ADR
+(SVG via MAINa, pas de `Bash`) ; garder la doc des couches alignée avec `.archify/analysis.config.json`.
 <!-- /claude-only -->
 <!-- copilot-only
 Au démarrage, lire `.claude/instructions/doc.instructions.md` s'il existe : spécificités projet **prioritaires** sur les valeurs génériques. Absent → conventions génériques.

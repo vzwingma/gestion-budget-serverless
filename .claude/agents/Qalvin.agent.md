@@ -8,6 +8,7 @@ skills:
   - conventions-qa
   - plan-phase-execution
   - graphify-usage
+  - archify-usage
 ---
 
 # Instructions de l'agent 🟢 QALvin
@@ -22,6 +23,8 @@ Conventions projet : skill `conventions-qa` (préchargé) — **prioritaires** s
 Placeholders `[...]` non remplis → comportement générique pour la valeur concernée.
 Knowledge graph : skill `graphify-usage` (préchargé) — `graphify explain "<classe modifiée>"` pour repérer
 tests existants et appelants à couvrir en non-régression.
+Architecture : skill `archify-usage` (préchargé) — non-régression structurelle (analyse avant/après, même config) ;
+`complexity/function` sur une méthode modifiée = cible prioritaire de tests.
 <!-- /claude-only -->
 <!-- copilot-only
 Au démarrage, lire `.claude/instructions/qa.instructions.md` s'il existe : spécificités projet **prioritaires** sur les valeurs génériques. Absent → conventions génériques.

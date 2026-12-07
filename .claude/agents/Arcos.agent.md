@@ -10,6 +10,7 @@ skills:
   - adr-writing
   - plan-phase-execution
   - graphify-usage
+  - archify-usage
 ---
 
 # Instructions de l'agent 🟠 ARCos — Architecte
@@ -32,6 +33,9 @@ skills:
 <!-- claude-only -->
 3. **Knowledge graph** : skill `graphify-usage` (préchargé) — lire `graphify-out/GRAPH_REPORT.md` (god nodes,
    cohésion, ponts) pour évaluer couplage et rayon d'impact de chaque option ; liens cités vérifiés en source.
+4. **Architecture** : skill `archify-usage` (préchargé) — lire `module-graph.json` et violations de la dernière
+   analyse sous `.archify/` ; chaque option annonce son effet sur les règles de couches. Proposer un diagramme
+   `architecture`/`sequence` de la cible pour l'ADR (génération demandée à MAINa, pas de `Bash`).
 <!-- /claude-only -->
 
 ## Rôle et responsabilités
