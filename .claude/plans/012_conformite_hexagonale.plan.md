@@ -1,7 +1,7 @@
 # Plan d'Action 012 — Conformité hexagonale : ports sortants, contrats URL, noyau transverse
 
 **Date création :** 2026-12-07
-**Statut :** 🚧 En cours — Phase 1-3 (DEVon), branche `refactor/conformite-hexagonale`
+**Statut :** 🚧 En cours — Phase 5 (DOCly), branche `refactor/conformite-hexagonale`
 **Porteur :** ⚫ MAINa
 **Origine :** analyse Archify (`.archify/analysis.config.json`, rapport `.archify/analysis-hexagonal-20261207-092115/run-2/`) : 2 diagnostics `architecture/boundary` (14 imports).
 **ADR :** [`docs/adr/013-conformite-hexagonale-ports-sortants-noyau-transverse.md`](../../docs/adr/013-conformite-hexagonale-ports-sortants-noyau-transverse.md) (`Acceptée`, Gate #1 2026-12-07)
@@ -202,6 +202,7 @@ Gate #0 ✅ → ADR-013 Proposée → Gate #1
 | Double retry / double cache si annotations recopiées | Adaptateur sans annotation FT/cache (revue Gate #2) |
 | Codecs / CDI non découverts en natif | `clean` complet, T4.5 (CI + e2e QUA, 👤) |
 | Suppression de fichiers interdite aux agents | Orphelins signalés au 👤 (T3.7) |
+| Test intermittent `ServicesDistantsTimeoutsReelsQuarkusTest.parametrages_403_sansRetry_puis504_unRetry` (timing retry 504, préexistant) | **Vigilance CI** (Gate #3) : surveiller les runs de la PR ; si récurrent → suivi hors plan 012 |
 
 ## 🚀 Plan d'exécution
 
@@ -218,3 +219,5 @@ Gate #0 ✅ → ADR-013 Proposée → Gate #1
 | #0 | 2026-12-07 | Choix solution (analyse ARCos) | ✅ GO | a1 contrats `communs/contrats` + couche `transverse` ; b1 déplacement direct PR unique ; c1 adaptateur mince (`@RestClient` sur l'injection adaptateur, port `@Inject` dans le métier) ; d1 couche Archify feuille. `git mv` autorisé, aucune suppression pure. Ajouts périmètre acceptés. Consignes : preuves P-URL et P-REST. |
 | #1 | 2026-12-07 | Validation plan 012 + ADR-013 | ✅ GO | ADR-013 → `Acceptée`. Branche `refactor/conformite-hexagonale` créée par 👤 ; ni commit ni push sans demande. Risque PR parallèles caduc (`gh pr list` vide). Build natif (T4.5) = CI + e2e QUA à charge 👤 (ni Docker ni native-image local). |
 | #2 | 2026-12-07 | Validation code Phases 1-3 | 🔁 AJUSTER | Build réacteur vert (-Pci-sans-mongo, 1053 tests) ; code-review : 0 bloquant, 1 important (adaptateurs non testés), nits. Retours : DEVon = alias `ComptesAPIEnum.PARAM_ID_COMPTE` + `ComptesAPIEnumTest` ciblé + `TraceAws.AWS_TRACE_HEADER_MAX_LENGTH` package ; QALvin = tests unitaires adaptateurs (nominal/404/503, P-REST). Archify (config actuelle) relancé par 👤 : 0 finding. Suppressions 2 `*ApiUrlEnum` + dossiers vides à charge 👤 (non confirmées). |
+| #2 | 2026-12-07 | Validation code Phases 1-3 (après AJUSTER) | ✅ GO | Réacteur `-Pci-sans-mongo` vert (communs 289, parametrages 97, utilisateurs 95, comptes 172, operations 417) ; alias `ComptesAPIEnum.PARAM_ID_COMPTE`, `TraceAws` package, 17 tests adaptateurs (P-REST, mutation 11/17 détectée). 👤 a supprimé `ComptesApiUrlEnum`, `ParametragesApiUrlEnum` et les dossiers vides. Tests Mongo + natif : CI. |
+| #3 | 2026-12-07 | Validation tests Phase 4 | ✅ GO | P-URL (comptes captor + operations faux aval JDK `ContratsUrlRestClientQuarkusTest`), P-REST (17 tests adaptateurs), `TestTraceAws` 7, contrats 4 ; mutations détectées. Archify (couche `transverse`, 7 fichiers) : 0 finding. Réacteur : 1 échec intermittent préexistant `ServicesDistantsTimeoutsReelsQuarkusTest.parametrages_403_sansRetry_puis504_unRetry` (operations seul : 421/421 vert) → vigilance CI. JaCoCo non mesuré (estimation 100 % code modifié). |

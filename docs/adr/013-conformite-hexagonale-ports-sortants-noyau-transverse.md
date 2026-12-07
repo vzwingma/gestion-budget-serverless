@@ -106,6 +106,13 @@
   - DEVon : plan 012, Phases 1 à 3 ;
   - QALvin : plan 012, Phase 4 (P-URL, P-REST, Archify 0 violation, build natif) ;
   - DOCly : plan 012, Phase 5 (`docs/ARCHITECTURE.md`, `.claude/CLAUDE.md`, conventions).
+- **Réalisé (Phases 1 à 4, plan 012)** :
+  - nom retenu pour la constante d'en-tête : `securite/EnTetesSecurite.HTTP_HEADER_API_KEY` ; `TraceAws` porte `HTTP_HEADER_AMZN_TRACE_ID`, `MDC_AWS_TRACE_ID` et `extractAwsTraceRoot` ;
+  - alias conservés pour compatibilité des appelants : `AbstractAPIInterceptors.HTTP_HEADER_AMZN_TRACE_ID` / `MDC_AWS_TRACE_ID` (→ `TraceAws`), `AbstractAPISecurityFilter.HTTP_HEADER_API_KEY` (→ `EnTetesSecurite`), `ComptesAPIEnum.PARAM_ID_COMPTE` (→ `ComptesContrat.PARAM_ID_COMPTE`, désormais le nom nu `idCompte`, sans accolades) ;
+  - preuve P-URL côté `operations` : faux aval JDK `HttpServer` (`ContratsUrlRestClientQuarkusTest`) et non WireMock ; côté `comptes`, test de liaison `@RestPath idCompte` ;
+  - preuve P-REST : 17 tests unitaires d'adaptateurs (succès, 404, 503 propagés) ;
+  - `ComptesApiUrlEnum` et `ParametragesApiUrlEnum` supprimés par le 👤 ; `OperationsAPIEnum` hors périmètre (conserve son `PARAM_ID_COMPTE = "{idCompte}"`) ;
+  - Archify : couche `transverse` en place, 0 diagnostic `architecture/boundary`.
 - **Date d'effet** : au `GO` du Gate #1 (statut `Acceptée`), branche `refactor/conformite-hexagonale`.
 
 ---

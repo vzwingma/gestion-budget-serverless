@@ -35,7 +35,7 @@ Pas de lint/format configuré (ni Checkstyle ni Spotless) : qualité contrôlée
 - Code source : `<module>/src/main/java/io/github/vzwingma/finances/budget/services/<module>/` ;
   organisation **par couche** : `api/` → `business/` (+ `business/ports/`, `business/model/`) → `spi/` ; `config/`, `utils/`
 - Classes : `XxxResource` (REST), `XxxService` (métier), `IXxxAppProvider` / `IXxxRepository` (ports),
-  `XxxDatabaseAdaptor` (Mongo), `IXxxServiceProvider` (client REST inter-µService), `XxxAPIEnum` (chemins + rôles)
+  `XxxDatabaseAdaptor` (Mongo), `IXxxDistantPort` (port sortant), `XxxServiceAdapter` (adaptateur), `IXxxRestClient` (client REST inter-µService), `XxxAPIEnum` (rôles + chemins ; chemins inter-services : `communs/contrats`)
 - Identifiants : camelCase, libellés métier en français (`chargeCompte`, `idCompte`)
 
 ## Conventions de code
@@ -48,10 +48,10 @@ Pas de lint/format configuré (ni Checkstyle ni Spotless) : qualité contrôlée
   `BadParametersException`, `CompteClosedException`, `UserNotAuthorizedException`…) propagées dans le `Uni`.
 - Entrées : path params sanitisés `idParam.replaceAll(SecurityUtils.ESCAPE_INPUT_REGEX, "_")` ; traçage via
   `BusinessTraceContext.getclear().put(BusinessTraceContextKeyEnum.XXX, valeur)`.
-- Accès données : via `IXxxRepository` (`spi/XxxDatabaseAdaptor`) ; autre µService : via `IXxxServiceProvider`
-  (`spi/`, client REST Quarkus), jamais d'appel direct.
+- Accès données : via `IXxxRepository` (`spi/XxxDatabaseAdaptor`) ; autre µService : via `IXxxDistantPort`
+  (`business/ports/`) → `spi/XxxServiceAdapter` → `spi/IXxxRestClient` (annotations @Retry/@CacheResult sur le client REST uniquement), jamais d'appel direct.
 - Modèles : `business/model/` (partagés : `communs/.../data/model/`) ; codecs Panache dans `spi/codecs/` (ex. `communs/.../spi/codecs/ComptePanacheCodec`).
-- Constantes : chemins + rôles dans `api/enums/XxxAPIEnum` ; clés de trace dans `BusinessTraceContextKeyEnum`.
+- Constantes : rôles dans `api/enums/XxxAPIEnum`, chemins inter-services dans `communs/contrats/*Contrat` ; clés de trace dans `BusinessTraceContextKeyEnum`.
 - Dates : injecter `Clock` (ADR-004), jamais `.now()` direct.
 - Ajout de champ dans `LigneOperation.Categorie` / `SsCategorie` → l'ajouter aussi dans
   `BudgetDataUtils.cloneOperationToMoisSuivant()`.

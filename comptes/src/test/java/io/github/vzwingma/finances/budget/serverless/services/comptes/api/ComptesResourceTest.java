@@ -12,12 +12,16 @@ import jakarta.inject.Inject;
 import jakarta.ws.rs.core.HttpHeaders;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 import java.util.List;
 
 import static org.mockito.Mockito.anyString;
 import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.Mockito.when;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.CoreMatchers.containsStringIgnoringCase;
@@ -29,9 +33,13 @@ class ComptesResourceTest {
     @Inject
     ComptesService comptesService;
 
+    // Reference directe au mock (le bean injecte est un proxy : verify() exige le mock lui-meme)
+    private static ComptesService mockComptesService;
+
     @BeforeAll
     static void init() {
-        QuarkusMock.installMockForType(mock(ComptesService.class), ComptesService.class);
+        mockComptesService = mock(ComptesService.class);
+        QuarkusMock.installMockForType(mockComptesService, ComptesService.class);
     }
 
     
@@ -94,6 +102,24 @@ class ComptesResourceTest {
                 .when().get(ComptesAPIEnum.COMPTES_BASE + "/INCONNU")
                 .then()
                 .statusCode(404);
+    }
+
+    @Test
+    void testGetCompteUtilisateur_variableDeCheminTransmiseAuService() {
+        when(comptesService.getCompteById(eq("ID-P-URL-42"), anyString()))
+                .thenReturn(Uni.createFrom().item(MockDataComptes.getCompte1()));
+
+        given()
+                .header(HttpHeaders.AUTHORIZATION, getTestJWTAuthHeader())
+                .header(AbstractAPISecurityFilter.HTTP_HEADER_API_KEY, "123")
+                .when().get(ComptesAPIEnum.COMPTES_BASE + "/ID-P-URL-42")
+                .then()
+                .statusCode(200);
+
+        ArgumentCaptor<String> idCaptor = ArgumentCaptor.forClass(String.class);
+        verify(mockComptesService).getCompteById(idCaptor.capture(), anyString());
+        assertEquals("ID-P-URL-42", idCaptor.getValue(), "@RestPath idCompte doit recevoir la valeur du chemin");
+        assertFalse(idCaptor.getValue().contains("{") || idCaptor.getValue().contains("}"), "pas de template litteral");
     }
 
     // ---- helpers ----
