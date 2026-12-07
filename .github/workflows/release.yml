@@ -1,7 +1,7 @@
 name: Release backend (QUA → PROD)
 # Bouton Release (AP 009) : vérifie que la QUA exécute HEAD de master, relance les tests d'API QUA,
 # calcule la version (dernier tag + incrément), crée le tag puis appelle le déploiement PROD
-# (approbation manuelle via l'environnement PROD-VALIDATION).
+# (approbation manuelle via l'environnement PROD-VALIDATION), enfin crée la GitHub Release (notes générées).
 # Le tag est créé avec GITHUB_TOKEN : il ne déclenche pas build-on-tags.yml (appelé ici directement).
 on:
   workflow_dispatch:
@@ -93,3 +93,17 @@ jobs:
       # e2e-qua de build-on-tags.yml (sauté ici) déclare ces droits
       pages: write
       id-token: write
+
+  github-release:
+    name: GitHub Release
+    # Après déploiement PROD réussi : release GitHub avec notes générées (équivalent « Generate release notes »)
+    needs: [tag, prod]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Créer la release GitHub
+        run: gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.tag.outputs.tag }}
