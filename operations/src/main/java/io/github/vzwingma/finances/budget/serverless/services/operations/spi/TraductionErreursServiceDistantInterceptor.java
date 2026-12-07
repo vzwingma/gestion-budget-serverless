@@ -1,6 +1,6 @@
 package io.github.vzwingma.finances.budget.serverless.services.operations.spi;
 
-import io.github.vzwingma.finances.budget.services.communs.api.metrics.MetricsLog;
+import io.github.vzwingma.finances.budget.services.communs.observabilite.MetricsLog;
 import io.github.vzwingma.finances.budget.services.communs.utils.exceptions.AbstractBusinessException;
 import io.github.vzwingma.finances.budget.services.communs.utils.exceptions.ServiceDistantIndisponibleException;
 import io.quarkus.arc.ArcInvocationContext;

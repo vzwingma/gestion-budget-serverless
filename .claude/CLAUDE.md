@@ -111,6 +111,18 @@ Règles détaillées + usage par rôle : skill **`graphify-usage`** (préchargé
 
 ---
 
+## 🏛️ Analyse d'architecture (Archify)
+
+Skill installé `.claude/skills/archify/` ; règles + usage par rôle : skill **`archify-usage`** (préchargé par les 5 agents).
+
+- Santé architecture Java (couches hexagonales, cycles, couplage, complexité) → `code-analysis prepare` avec
+  `--config .archify/analysis.config.json` (9 couches dont `transverse`, 7 règles). Référence : **0 finding** depuis
+  ADR-013 → toute nouvelle violation `architecture/boundary` = régression à justifier au gate.
+- Diagrammes (architecture, séquence, workflow, ERD…) → `finalize`, HTML/SVG validés, sur besoin (ADR, doc, gate).
+- Sorties dans `.archify/` (local) ; signal statique, pas preuve : vérifier en source. Modifier couches/règles = décision 👤.
+
+---
+
 ## Présentation du Projet
 
 Backend de l'application de gestion de budget personnel : projet **Maven multi-modules Quarkus / Java 25**,
@@ -198,7 +210,7 @@ public class ComptesResource extends AbstractAPIInterceptors {
 
 **Sécurité** : `JwtSecurityFilter` (concrétisation d'`AbstractAPISecurityFilter` + `IJwtSecurityContext`) est **mutualisé dans `communs`** (découvert par Jandex), de même que les mappers d'exceptions (`APIExceptionsHandler`, `SPIExceptionsHandler`) et les filtres de trace (`APITraceFilters`) ; ne pas les recréer dans un module (seuls `RootAPIResource` et `OpenAPIConfig` restent par module). Endpoints déclarent `@RolesAllowed` avec constantes rôle de leur propre `*APIEnum`. Voir ADR-009 et `docs/ARCHITECTURE.md`.
 
-**Appels inter-services** : services besoin données autres microservices injectent interface provider dans `spi/` (ex. `IComptesServiceProvider`, `IParametragesServiceProvider`) appuyée client REST Quarkus (timeouts, `@Retry` ciblé, erreurs typées en 503 : ADR-009, `docs/ARCHITECTURE.md`).
+**Appels inter-services** : services besoin données autres microservices injectent un port sortant `business/ports/I*DistantPort` (ex. `IComptesDistantPort`, `IParametragesDistantPort`, sans annotation), implémenté par un adaptateur `spi/*ServiceAdapter` (`@Inject @RestClient`, délégation pure) → client REST Quarkus `spi/I*RestClient` (timeouts, `@Retry` ciblé, erreurs typées en 503 : ADR-009, ADR-013, `docs/ARCHITECTURE.md`). Annotations FT/cache/traduction restent sur le client REST, jamais sur l'adaptateur. Chemins/paramètres inter-services = `communs/contrats/*Contrat` (partagés avec `*APIEnum`).
 
 ### Base de données
 - **MongoDB** via Quarkus MongoDB Panache (pattern repository, pas Active Record).
@@ -211,6 +223,7 @@ Partagé tous microservices :
 - `api/AbstractAPIResource` – endpoint base `/info`
 - `api/AbstractAPIInterceptors` – intercepteurs logs requête/réponse
 - `api/security/AbstractAPISecurityFilter` + `JwtSecurityFilter` – identité validée par `quarkus-oidc` (provider concret mutualisé)
+- Noyau transverse feuille (ADR-013, aucune dépendance vers `api`/`spi`/`business`/`config`) : `contrats/` (`ComptesContrat`, `ParametragesContrat`), `observabilite/` (`MetricsLog`, `TraceAws`), `securite/` (`IJwtSecurityContext`, `JwtSecurityContext`, `EnTetesSecurite`)
 - `api/APIExceptionsHandler`, `spi/SPIExceptionsHandler`, `api/APITraceFilters` – providers concrets mutualisés (exceptions → HTTP, trace + `[HTTP-METRIC]`)
 - `META-INF/microprofile-config.properties` – configuration commune aux 4 services
 - `api/security/OidcIndisponibleFailureHandler`, `OidcRequestTimeoutFilter` – OIDC injoignable ou lent → 503 générique (`budget.oidc.request-timeout`)

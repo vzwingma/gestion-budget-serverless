@@ -8,6 +8,7 @@ skills:
   - conventions-dev
   - plan-phase-execution
   - graphify-usage
+  - archify-usage
 ---
 
 # Instructions agent 🔵 DEVon
@@ -22,6 +23,8 @@ Conventions projet : skill `conventions-dev` (préchargé) — **prioritaires** 
 Placeholders `[...]` non remplis → comportement générique pour la valeur concernée.
 Knowledge graph : skill `graphify-usage` (préchargé) — avant de toucher un god node ou `communs`,
 `graphify explain` / `graphify path` pour lister appelants et modules impactés ; impacts hors périmètre → `handoff`.
+Architecture : skill `archify-usage` (préchargé) — après implémentation, relancer `code-analysis` → **zéro nouvelle**
+violation `architecture/boundary` ni cycle ; `counts` avant/après dans le `handoff`. Jamais masquer une violation dans la config.
 <!-- /claude-only -->
 <!-- copilot-only
 Au démarrage, lire `.claude/instructions/dev.instructions.md` s'il existe : spécificités projet **prioritaires** sur les valeurs génériques. Absent → conventions génériques.

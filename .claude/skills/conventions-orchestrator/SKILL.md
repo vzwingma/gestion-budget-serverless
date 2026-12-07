@@ -12,7 +12,7 @@ user-invocable: false
 ## Contexte à vérifier avant délégation
 
 - `README.md`, `docs/ARCHITECTURE.md`, ADR existants (`docs/adr/`)
-- Plans existants `.claude/plans/` (index `README.md`), `pom.xml` (versions), `*APIEnum.java` (contrats API)
+- Plans existants `.claude/plans/` (index `README.md`), `pom.xml` (versions), `communs/.../contrats/*Contrat.java` + `*APIEnum.java` (contrats API)
 
 ## Règles d'orchestration propres au projet
 

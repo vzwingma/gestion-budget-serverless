@@ -1,4 +1,4 @@
-package io.github.vzwingma.finances.budget.services.communs.api.security;
+package io.github.vzwingma.finances.budget.services.communs.securite;
 
 import java.security.Principal;
 

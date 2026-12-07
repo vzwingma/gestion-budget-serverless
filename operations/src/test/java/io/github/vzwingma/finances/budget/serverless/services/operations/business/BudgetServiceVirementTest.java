@@ -6,8 +6,8 @@ import io.github.vzwingma.finances.budget.serverless.services.operations.busines
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.LigneOperation;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.OperationEtatEnum;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IOperationsRepository;
-import io.github.vzwingma.finances.budget.serverless.services.operations.spi.IComptesServiceProvider;
-import io.github.vzwingma.finances.budget.serverless.services.operations.spi.IParametragesServiceProvider;
+import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IComptesDistantPort;
+import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IParametragesDistantPort;
 import io.github.vzwingma.finances.budget.serverless.services.operations.test.data.MockDataBudgets;
 import io.github.vzwingma.finances.budget.serverless.services.operations.test.data.MockDataOperations;
 import io.github.vzwingma.finances.budget.services.communs.data.model.CompteBancaire;
@@ -70,7 +70,7 @@ class BudgetServiceVirementTest {
     private BudgetService budgetService;
     private OperationsService operationsService;
     private IOperationsRepository repository;
-    private IComptesServiceProvider comptes;
+    private IComptesDistantPort comptes;
 
     private BudgetMensuel budgetSource;
     private BudgetMensuel budgetDestination;
@@ -80,7 +80,7 @@ class BudgetServiceVirementTest {
     @BeforeEach
     void setup() {
         repository = mock(IOperationsRepository.class);
-        comptes = mock(IComptesServiceProvider.class);
+        comptes = mock(IComptesDistantPort.class);
 
         operationsService = spy(new OperationsService());
         operationsService.setDataOperationsProvider(repository);
@@ -90,7 +90,7 @@ class BudgetServiceVirementTest {
         budgetService.setDataOperationsProvider(repository);
         budgetService.setComptesService(comptes);
         budgetService.setOperationsAppProvider(operationsService);
-        budgetService.setParametragesService(mock(IParametragesServiceProvider.class));
+        budgetService.setParametragesService(mock(IParametragesDistantPort.class));
         budgetService.setClock(clockFixe);
 
         budgetSource = MockDataBudgets.getBudgetActifCompteC1et1operationPrevue();

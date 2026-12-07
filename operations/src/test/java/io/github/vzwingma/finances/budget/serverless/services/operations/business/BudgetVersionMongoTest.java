@@ -10,8 +10,8 @@ import io.github.vzwingma.finances.budget.serverless.services.operations.busines
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.OperationTypeEnum;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.admin.LibelleAvantApres;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IOperationsRepository;
-import io.github.vzwingma.finances.budget.serverless.services.operations.spi.IComptesServiceProvider;
-import io.github.vzwingma.finances.budget.serverless.services.operations.spi.IParametragesServiceProvider;
+import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IComptesDistantPort;
+import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IParametragesDistantPort;
 import io.github.vzwingma.finances.budget.serverless.services.operations.spi.OperationDatabaseAdaptor;
 import io.github.vzwingma.finances.budget.serverless.services.operations.test.aval.ProfilMongoFauxAval;
 import io.github.vzwingma.finances.budget.services.communs.data.model.CategorieOperationTypeEnum;
@@ -328,7 +328,7 @@ class BudgetVersionMongoTest {
     }
 
     private BudgetService service(IOperationsRepository depot, String... idComptes) {
-        IComptesServiceProvider comptes = mock(IComptesServiceProvider.class);
+        IComptesDistantPort comptes = mock(IComptesDistantPort.class);
         for (String idCompte : idComptes) {
             CompteBancaire compte = new CompteBancaire();
             compte.setId(idCompte);
@@ -339,12 +339,12 @@ class BudgetVersionMongoTest {
         OperationsService operations = new OperationsService();
         operations.setDataOperationsProvider(depot);
         operations.setClock(CLOCK);
-        operations.setParametragesService(mock(IParametragesServiceProvider.class));
+        operations.setParametragesService(mock(IParametragesDistantPort.class));
         BudgetService service = new BudgetService();
         service.setDataOperationsProvider(depot);
         service.setComptesService(comptes);
         service.setOperationsAppProvider(operations);
-        service.setParametragesService(mock(IParametragesServiceProvider.class));
+        service.setParametragesService(mock(IParametragesDistantPort.class));
         service.setClock(CLOCK);
         return service;
     }

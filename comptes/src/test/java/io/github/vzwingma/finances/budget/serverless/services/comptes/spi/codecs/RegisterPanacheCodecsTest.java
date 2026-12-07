@@ -1,4 +1,4 @@
-package io.github.vzwingma.finances.budget.serverless.services.comptes.business.model;
+package io.github.vzwingma.finances.budget.serverless.services.comptes.spi.codecs;
 
 import io.github.vzwingma.finances.budget.services.communs.data.model.CompteBancaire;
 import org.bson.codecs.configuration.CodecRegistry;

@@ -53,9 +53,9 @@ class CacheCategoriesTtlCourtQuarkusTest {
 
     @Inject
     @RestClient
-    IParametragesServiceProvider parametrages;
+    IParametragesRestClient parametrages;
 
-    @CacheName(IParametragesServiceProvider.CATEGORIES_CACHE)
+    @CacheName(IParametragesRestClient.CATEGORIES_CACHE)
     Cache cacheCategories;
 
     private FauxAval aval;

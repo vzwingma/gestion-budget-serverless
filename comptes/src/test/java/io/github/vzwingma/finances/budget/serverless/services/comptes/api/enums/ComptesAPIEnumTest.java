@@ -21,7 +21,7 @@ class ComptesAPIEnumTest {
     @Test
     void testParamIdCompte() {
         assertNotNull(ComptesAPIEnum.PARAM_ID_COMPTE);
-        assertEquals("{idCompte}", ComptesAPIEnum.PARAM_ID_COMPTE);
+        assertEquals("idCompte", ComptesAPIEnum.PARAM_ID_COMPTE);
     }
 }
 

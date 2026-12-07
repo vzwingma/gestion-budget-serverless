@@ -60,18 +60,21 @@ api/
   ├── override/
   │   └── RootAPIResource.java  ← Endpoint /_info (propre à chaque module)
   └── enums/
-      └── XxxAPIEnum.java       ← Constantes de routes et rôles (source de vérité)
+      └── XxxAPIEnum.java       ← Rôles + exposition ; chemins inter-services = contrats de `communs/contrats` (ADR-013)
 
 business/
   ├── ports/
   │   ├── IXxxAppProvider.java  ← Interface injectée dans la ressource REST
-  │   └── IXxxRepository.java   ← Interface injectée dans le service (port pur, sans type Panache ni BSON)
+  │   ├── IXxxRepository.java   ← Interface injectée dans le service (port pur, sans type Panache ni BSON)
+  │   └── IYyyDistantPort.java  ← Port sortant vers un autre µService, sans annotation (`operations`, ADR-013)
   ├── model/                    ← Modèles métier (POJO)
   └── XxxService.java           ← Implémentation @ApplicationScoped
 
 spi/
   ├── XxxDatabaseAdaptor.java   ← Implémentation repository MongoDB Panache (`implements IXxxRepository, ReactivePanacheMongoRepository<X>`)
-  ├── IYyyServiceProvider.java  ← Interface appel inter-µService (REST client)
+  ├── YyyServiceAdapter.java    ← Adaptateur du port sortant (`@Inject @RestClient`, délégation pure du `Uni`)
+  ├── IYyyRestClient.java       ← Client REST MicroProfile vers un autre µService (@Retry, @CacheResult, traduction d'erreurs)
+  ├── codecs/                   ← Codecs Panache (`RegisterPanacheCodecs`, `XxxPanacheCodec`)
   └── RequestJWTHeaderFactory.java ← Propagation JWT + X-Amzn-Trace-Id vers les µServices appelés (`operations` uniquement)
 
 config/  (OpenAPIConfig.java supprimée (AP008) : configuration OpenAPI dans les propriétés `quarkus.smallrye-openapi.info-*`)
@@ -101,6 +104,26 @@ Les ports de `business/ports` ne dépendent d'aucun type de persistance :
 
 Option P2 = ports purs **partiels** (pas de mappers entité ↔ domaine : les modèles existants restent les types échangés par les ports) ; pas d'ADR dédié (voir `.claude/plans/004_revue_architecture_backend.plan.md`, Phase 4).
 
+### Ports sortants inter-services et noyau transverse (ADR-013)
+
+Décision : [ADR-013](./adr/013-conformite-hexagonale-ports-sortants-noyau-transverse.md) (plan 012).
+
+```
+business/BudgetService, OperationsService
+    @Inject IComptesDistantPort / IParametragesDistantPort   (port, sans annotation)
+                ↓ implémenté par
+    spi/ComptesServiceAdapter, ParametragesServiceAdapter    (@ApplicationScoped, délégation pure du Uni)
+        @Inject @RestClient IComptesRestClient / IParametragesRestClient
+                ↓ HTTP (chemins = communs/contrats)
+    µService comptes / parametrages
+```
+
+- `@Retry`, `@CacheResult`, `@TraductionErreursServiceDistant`, `@RegisterProvider` restent sur le client REST ; jamais recopiés sur l'adaptateur (double retry / double cache).
+- **Contrats d'URL uniques** : `communs/contrats/{ComptesContrat,ParametragesContrat}` (base, chemins, noms de paramètres `idCompte` / `idCategorie`) utilisés par les `*APIEnum` serveur (qui gardent les rôles) et par les clients REST. Les noms de paramètres sont figés : la liaison `@RestPath` / client en dépend.
+- **Noyau transverse** de `communs`, couche feuille (aucune dépendance vers `api`, `spi`, `business`, `config`) : `observabilite` (`MetricsLog`, `TraceAws`), `securite` (`IJwtSecurityContext`, `JwtSecurityContext`, `EnTetesSecurite`), `contrats`. Les filtres OIDC/JWT restent dans `api/security` (découverte Jandex, ADR-009).
+- **Archify** : couche `transverse` déclarée dans `.archify/analysis.config.json` ; 0 diagnostic `architecture/boundary`.
+- Contrat HTTP, OpenAPI et SAM inchangés.
+
 ---
 
 ## 📂 Structure détaillée des dossiers
@@ -116,17 +139,24 @@ gestion-budget-serverless/
 │   │   │   ├── APIExceptionsHandler.java          # @Provider concret (Jandex), mutualisé ×4
 │   │   │   ├── APITraceFilters.java               # Filtres pre/post-matching de trace, mutualisés ×4
 │   │   │   ├── metrics/
-│   │   │   │   ├── HttpMetricsRecorder.java       # Ligne [HTTP-METRIC]
-│   │   │   │   └── MetricsLog.java                # Catégorie de log des métriques (INFO)
+│   │   │   │   └── HttpMetricsRecorder.java       # Ligne [HTTP-METRIC]
 │   │   │   ├── security/
 │   │   │   │   ├── AbstractAPISecurityFilter.java # Identité validée + propagation du jeton
 │   │   │   │   ├── JwtSecurityFilter.java         # @Provider @PreMatching concret, mutualisé ×4
 │   │   │   │   ├── JwtRolesAugmentor.java         # Contrôle issuer, email, rôles applicatifs
 │   │   │   │   ├── InfoPublicTenantResolver.java  # Tenant OIDC /_info (ADR-008)
 │   │   │   │   ├── OidcIndisponibleFailureHandler.java # OIDC injoignable → 503 générique
-│   │   │   │   ├── OidcRequestTimeoutFilter.java  # Délais de connexion et d'inactivité OIDC (budget.oidc.request-timeout)
-│   │   │   │   ├── JwtSecurityContext.java        # Contexte mince alimenté par SecurityIdentity
-│   │   │   │   └── IJwtSecurityContext.java
+│   │   │   │   └── OidcRequestTimeoutFilter.java  # Délais de connexion et d'inactivité OIDC (budget.oidc.request-timeout)
+│   │   ├── contrats/                                 # Noyau transverse (ADR-013) : URLs inter-services uniques serveur/client
+│   │   │   ├── ComptesContrat.java                    # Base, chemins, paramètres `idCompte`
+│   │   │   └── ParametragesContrat.java               # Base, chemins, paramètres `idCategorie`
+│   │   ├── observabilite/                            # Noyau transverse (ADR-013)
+│   │   │   ├── MetricsLog.java                        # Catégorie de log des métriques (INFO)
+│   │   │   └── TraceAws.java                          # En-tête X-Amzn-Trace-Id, clé MDC awsTraceId, extractAwsTraceRoot
+│   │   ├── securite/                                 # Noyau transverse (ADR-013)
+│   │   │   ├── IJwtSecurityContext.java
+│   │   │   ├── JwtSecurityContext.java                # Contexte mince alimenté par SecurityIdentity (@RequestScoped)
+│   │   │   └── EnTetesSecurite.java                   # Constante de l'en-tête X-Api-Key
 │   │   ├── data/
 │   │   │   ├── abstrait/                         # Classes de base des modèles (AbstractAPIObjectModel, AbstractCategorieOperations)
 │   │   │   ├── model/                            # Modèles partagés (CompteBancaire, etc.)
@@ -168,25 +198,28 @@ gestion-budget-serverless/
 ├── utilisateurs/src/main/java/...utilisateurs/
 │   ├── api/UtilisateursResource.java
 │   ├── business/UtilisateursService.java
-│   ├── config/codec/                             # RegisterPanacheCodecs, UtilisateurPanacheCodec
-│   └── spi/UtilisateurDatabaseAdaptor.java
+│   └── spi/
+│       ├── UtilisateurDatabaseAdaptor.java
+│       └── codecs/                               # RegisterPanacheCodecs, UtilisateurPanacheCodec
 │
 ├── comptes/src/main/java/...comptes/
 │   ├── api/ComptesResource.java
 │   ├── business/
-│   │   ├── ComptesService.java
-│   │   └── model/RegisterPanacheCodecs.java      # Enregistre ComptePanacheCodec (défini dans communs)
-│   └── spi/ComptesDatabaseAdaptator.java         # (orthographe du nom de classe : « Adaptator »)
+│   │   └── ComptesService.java
+│   └── spi/
+│       ├── ComptesDatabaseAdaptator.java         # (orthographe du nom de classe : « Adaptator »)
+│       └── codecs/RegisterPanacheCodecs.java     # Enregistre ComptePanacheCodec (défini dans communs)
 │
 ├── operations/src/main/java/...operations/
 │   ├── api/
 │   │   ├── BudgetsResource.java                  # Endpoints budget & opérations
 │   │   ├── AdminBudgetResource.java              # Endpoints administration
 │   │   └── enums/
-│   │       ├── OperationsAPIEnum.java            # Routes et rôle du module
-│   │       ├── ComptesApiUrlEnum.java            # Constantes d'URL du client REST comptes
-│   │       └── ParametragesApiUrlEnum.java       # Constantes d'URL du client REST parametrages
+│   │       └── OperationsAPIEnum.java            # Routes et rôle du module
 │   ├── business/
+│   │   ├── ports/
+│   │   │   ├── IComptesDistantPort.java          # Port sortant vers le µService comptes (sans annotation)
+│   │   │   └── IParametragesDistantPort.java     # Port sortant vers le µService parametrages (sans annotation)
 │   │   ├── BudgetService.java
 │   │   ├── OperationsService.java
 │   │   ├── BudgetAdminService.java
@@ -196,8 +229,10 @@ gestion-budget-serverless/
 │   │       └── operation/
 │   │           └── LibelleBrutOperations.java    # Record : résultat brut de l'agrégation des libellés (port pur)
 │   ├── spi/
-│   │   ├── IComptesServiceProvider.java          # Client REST → µService comptes (@Retry, intercepteur de traduction)
-│   │   ├── IParametragesServiceProvider.java     # Client REST → µService parametrages (+ cache des catégories)
+│   │   ├── ComptesServiceAdapter.java            # Adaptateur du port comptes (délégation pure au client REST)
+│   │   ├── ParametragesServiceAdapter.java       # Adaptateur du port parametrages (délégation pure au client REST)
+│   │   ├── IComptesRestClient.java               # Client REST → µService comptes (@Retry, intercepteur de traduction)
+│   │   ├── IParametragesRestClient.java          # Client REST → µService parametrages (+ cache des catégories)
 │   │   ├── ServicesDistantsResponseExceptionMapper.java      # Réponse HTTP en erreur → exception typée
 │   │   ├── TraductionErreursServiceDistant*.java             # Liaison + intercepteur CDI : échecs de transport → exception typée
 │   │   ├── ServiceDistantTransitoireException.java           # Seul cas rejoué par @Retry
@@ -439,8 +474,8 @@ Les écritures de la collection `budgets` sont protégées par un **verrou optim
 | AWS Lambda | FaaS | Exécution des microservices (binaires natifs) |
 | AWS API Gateway | HTTP | Point d'entrée, routage, X-Api-Key |
 | Google OIDC (discovery + JWKS) | JWT | Authentification utilisateurs, gérée par `quarkus-oidc` |
-| µService `comptes` | REST interne | Appelé par `operations` via `IComptesServiceProvider` |
-| µService `parametrages` | REST interne | Appelé par `operations` via `IParametragesServiceProvider` |
+| µService `comptes` | REST interne | Appelé par `operations` via `IComptesDistantPort` → `ComptesServiceAdapter` → `IComptesRestClient` |
+| µService `parametrages` | REST interne | Appelé par `operations` via `IParametragesDistantPort` → `ParametragesServiceAdapter` → `IParametragesRestClient` |
 | GitHub Packages | Maven registry | Distribution du module `communs` |
 
 ---
@@ -497,7 +532,7 @@ Reste dans **chaque module** : `RootAPIResource` (chemin `/_info` lié à `tenan
 
 ## 🔁 Appels inter-services et résilience
 
-Décision : [ADR-009](./adr/009-mutualisation-communs-et-resilience-appels-inter-services.md). Concerne les clients REST `IComptesServiceProvider` et `IParametragesServiceProvider` du module `operations` (appels via l'API Gateway, JWT propagé par `RequestJWTHeaderFactory`). Contexte : budget Lambda de **15 s**, Mongo inclus ; avant la Phase 2, aucun timeout (défauts Quarkus 15 s / 30 s).
+Décision : [ADR-009](./adr/009-mutualisation-communs-et-resilience-appels-inter-services.md). Concerne les clients REST `IComptesRestClient` et `IParametragesRestClient` du module `operations` (anciennement `I*ServiceProvider`, renommés par l'[ADR-013](./adr/013-conformite-hexagonale-ports-sortants-noyau-transverse.md) ; appels via l'API Gateway, JWT propagé par `RequestJWTHeaderFactory`). Contexte : budget Lambda de **15 s**, Mongo inclus ; avant la Phase 2, aucun timeout (défauts Quarkus 15 s / 30 s).
 
 ### Timeouts et retry
 
@@ -528,7 +563,7 @@ Un aval lent donne un **503 en moins de 6 s** (4 s de lecture, sans retry). Le p
 - **Échecs de transport** (timeout, connexion refusée) : les `ResponseExceptionMapper` et `ClientResponseFilter` ne les voient pas. Ils sont traduits par un **intercepteur CDI** (`TraductionErreursServiceDistantInterceptor`, lié par `@TraductionErreursServiceDistant(client, method)` sur chaque méthode de client). Il est *interne* à l'intercepteur de fault tolerance : le `@Retry` voit déjà l'exception typée et distingue connexion refusée (rejeu) et timeout (pas de rejeu). Client et méthode sont lus dans la liaison d'intercepteur (`ArcInvocationContext`), **sans réflexion** (sûr en natif), avec repli sur un libellé `inconnu`.
 - **Liaison illisible** : les `RuntimeException` et `LinkageError` lors de la lecture des métadonnées de trace sont journalisées en DEBUG, sans casser l'appel. Les autres `Error`, notamment les erreurs fatales de la JVM, restent propagées.
 
-> ⚠️ **Risque** : une méthode de client ajoutée **sans** la liaison `@TraductionErreursServiceDistant` n'aurait ni traduction des timeouts / connexions refusées, ni retry ciblé, ni `[REST-METRIC]` d'échec de transport (seules les réponses HTTP resteraient traduites par le mapper). Toute nouvelle méthode des interfaces `I*ServiceProvider` doit porter la liaison (et `@Retry` si c'est une lecture rejouable).
+> ⚠️ **Risque** : une méthode de client ajoutée **sans** la liaison `@TraductionErreursServiceDistant` n'aurait ni traduction des timeouts / connexions refusées, ni retry ciblé, ni `[REST-METRIC]` d'échec de transport (seules les réponses HTTP resteraient traduites par le mapper). Toute nouvelle méthode des interfaces `I*RestClient` doit porter la liaison (et `@Retry` si c'est une lecture rejouable).
 
 ### Lecture en parallèle du compte et du budget
 
@@ -536,7 +571,7 @@ Un aval lent donne un **503 en moins de 6 s** (4 s de lecture, sans retry). Le p
 
 ### Cache des catégories
 
-- `@CacheResult(cacheName = "categories")` (`quarkus-cache`, Caffeine) sur `IParametragesServiceProvider.getCategories()` et `getSsCategorieParId(id)` ; `quarkus.cache.caffeine."categories".expire-after-write=1H`.
+- `@CacheResult(cacheName = "categories")` (`quarkus-cache`, Caffeine) sur `IParametragesRestClient.getCategories()` et `getSsCategorieParId(id)` ; `quarkus.cache.caffeine."categories".expire-after-write=1H`.
 - Deux lectures dans le TTL = **un seul appel HTTP**. Une **erreur n'est jamais mise en cache** (le cache ne mémorise que les succès). Log DEBUG `[CACHE] miss` (nom du cache et client, sans paramètre donc sans identifiant).
 - **Copie défensive** : les catégories en cache ne sont jamais modifiées par les appelants (`OperationsService` travaille sur une copie locale de la sous-catégorie de remboursement).
 - Le **compte n'est pas mis en cache** : un compte clos resterait vu actif et contournerait la garde 406 (reporté, ADR-009).
@@ -911,7 +946,7 @@ BusinessTraceContext.getclear()
 
 ### Appels inter-µServices
 - Jamais d'appel direct entre µServices.
-- Toujours via une interface SPI : `spi/IXxxServiceProvider` → client REST Quarkus.
+- Toujours via un port sortant `business/ports/IXxxDistantPort`, implémenté par un adaptateur `spi/XxxServiceAdapter` (`@Inject @RestClient`) qui délègue au client REST Quarkus `spi/IXxxRestClient` ([ADR-013](./adr/013-conformite-hexagonale-ports-sortants-noyau-transverse.md)).
 - Le JWT est propagé via `RequestJWTHeaderFactory`.
 - Toute méthode d'un client doit porter `@TraductionErreursServiceDistant` (et `@Retry` ciblé si c'est une lecture), et le client enregistrer `ServicesDistantsResponseExceptionMapper` : voir [Appels inter-services et résilience](#-appels-inter-services-et-résilience).
 

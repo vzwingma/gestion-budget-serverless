@@ -22,14 +22,19 @@ Lire `docs/ARCHITECTURE.md` et les ADR `docs/adr/` (001 modernisation stack, 002
   `@ApplicationScoped`, `business/ports/`, `business/model/`) → `spi/` (adaptateurs Mongo Panache, clients REST
   inter-µServices) ; `config/` (OpenAPI, hints réflexion GraalVM), `utils/`.
 - **Ports & adapters** : chaque couche dépend de la suivante via **interface** (`IXxxAppProvider`,
-  `IXxxRepository`, `IXxxServiceProvider`) ; injection CDI de l'interface, jamais de l'implémentation.
+  `IXxxRepository`, `IXxxDistantPort`) ; injection CDI de l'interface, jamais de l'implémentation.
+  `business/` ne dépend jamais de `spi/` ni de `api/`, ni de MicroProfile REST Client (ADR-013).
+- **Noyau transverse** (`communs`, couche feuille, ADR-013) : `contrats/` (URLs inter-services), `observabilite/`
+  (`MetricsLog`, `TraceAws`), `securite/` (`IJwtSecurityContext`, `JwtSecurityContext`, `EnTetesSecurite`) ;
+  utilisable depuis toute couche, ne dépend d'aucune ; couche `transverse` dans `.archify/analysis.config.json`.
 - **État partagé** : aucun état applicatif en mémoire (Lambda sans état) ; persistance MongoDB uniquement ;
   contexte de requête via `BusinessTraceContext` (style MDC, réinitialisé après chaque réponse).
-- **Accès réseau / données** : Mongo via `spi/XxxDatabaseAdaptor` ; autre µService via `spi/IXxxServiceProvider`
-  (client REST Quarkus, JWT propagé par `RequestJWTHeaderFactory`) ; jamais d'appel direct depuis `api/`.
+- **Accès réseau / données** : Mongo via `spi/XxxDatabaseAdaptor` ; autre µService via port
+  `business/ports/IXxxDistantPort` → adaptateur `spi/XxxServiceAdapter` → client REST `spi/IXxxRestClient`
+  (JWT propagé par `RequestJWTHeaderFactory`) ; jamais d'appel direct depuis `api/`.
 - **Réactif** : tout service et accès DB retourne `Uni<T>` / `Multi<T>` (Mutiny), jamais bloquant hors tests.
-- **Routage / points d'entrée** : JAX-RS, chemins + rôles déclarés dans `api/enums/XxxAPIEnum.java`
-  (source de vérité pour l'IHM) ; bases `/parametres/v2/`, `/utilisateurs/v2/`, `/comptes/v2/`, `/budgets/v2/`,
+- **Routage / points d'entrée** : JAX-RS, rôles + exposition dans `api/enums/XxxAPIEnum.java`, chemins
+  inter-services dans `communs/contrats/*Contrat` (source de vérité pour l'IHM) ; bases `/parametres/v2/`, `/utilisateurs/v2/`, `/comptes/v2/`, `/budgets/v2/`,
   `/budgets/v2/admin/` ; routes API Gateway/Lambda dans `communs/src/aws-deploy/` (SAM).
 - **Sécurité** : surcharge `AbstractAPISecurityFilter` + `IJwtSecurityContext` par µService (JWT Google OIDC,
   JWKS en cache Mongo), `@RolesAllowed` avec constantes `*APIEnum` ; `X-Api-Key` validé par API Gateway.

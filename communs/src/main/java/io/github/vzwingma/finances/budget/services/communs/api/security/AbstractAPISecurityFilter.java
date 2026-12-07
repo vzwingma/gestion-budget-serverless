@@ -1,5 +1,7 @@
 package io.github.vzwingma.finances.budget.services.communs.api.security;
 
+import io.github.vzwingma.finances.budget.services.communs.securite.EnTetesSecurite;
+import io.github.vzwingma.finances.budget.services.communs.securite.JwtSecurityContext;
 import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.container.ContainerRequestContext;
@@ -17,7 +19,8 @@ import org.slf4j.LoggerFactory;
 public abstract class AbstractAPISecurityFilter implements ContainerRequestFilter {
 
 
-    public static final String HTTP_HEADER_API_KEY = "X-Api-Key";
+    /** En-tête portant la clé API (délègue à {@link EnTetesSecurite}). */
+    public static final String HTTP_HEADER_API_KEY = EnTetesSecurite.HTTP_HEADER_API_KEY;
     private final Logger logger = LoggerFactory.getLogger(AbstractAPISecurityFilter.class);
 
     @Inject

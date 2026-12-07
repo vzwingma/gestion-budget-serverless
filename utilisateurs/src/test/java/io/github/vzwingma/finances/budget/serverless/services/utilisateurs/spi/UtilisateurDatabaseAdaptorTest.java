@@ -4,7 +4,7 @@ import com.mongodb.MongoClientSettings;
 import com.mongodb.MongoTimeoutException;
 import com.mongodb.client.result.UpdateResult;
 import io.github.vzwingma.finances.budget.serverless.services.utilisateurs.business.model.Utilisateur;
-import io.github.vzwingma.finances.budget.serverless.services.utilisateurs.config.codec.UtilisateurPanacheCodec;
+import io.github.vzwingma.finances.budget.serverless.services.utilisateurs.spi.codecs.UtilisateurPanacheCodec;
 import io.github.vzwingma.finances.budget.serverless.services.utilisateurs.data.MockDataUtilisateur;
 import io.github.vzwingma.finances.budget.services.communs.utils.data.BudgetDateTimeUtils;
 import io.quarkus.mongodb.panache.reactive.ReactivePanacheQuery;

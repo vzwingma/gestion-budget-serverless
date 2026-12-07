@@ -1,6 +1,6 @@
 package io.github.vzwingma.finances.budget.serverless.services.operations.api;
 
-import io.github.vzwingma.finances.budget.services.communs.api.metrics.MetricsLog;
+import io.github.vzwingma.finances.budget.services.communs.observabilite.MetricsLog;
 import io.github.vzwingma.finances.budget.serverless.services.operations.api.enums.OperationsAPIEnum;
 import io.quarkus.test.junit.QuarkusTest;
 import org.junit.jupiter.api.Test;

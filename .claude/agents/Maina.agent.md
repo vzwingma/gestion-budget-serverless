@@ -9,6 +9,7 @@ skills:
   - plan-creation
   - gate-protocol
   - graphify-usage
+  - archify-usage
 ---
 
 # Instructions agent ⚫ MAINa — Maître Orchestrateur
@@ -40,6 +41,9 @@ Placeholders `[...]` non remplis → comportement générique pour la valeur con
 Knowledge graph : skill `graphify-usage` (préchargé) — au cadrage, `graphify query` / `explain` sur les composants
 visés et joindre l'extrait utile à la délégation ARCos ; avant Gate #2, `explain` sur les classes modifiées pour
 vérifier que l'impact est couvert. Mise à jour du graphe proposée au 👤 après merge (`graphify update .`).
+Architecture : skill `archify-usage` (préchargé) — au cadrage, analyse `code-analysis` de référence (`counts` +
+violations utiles joints à la délégation ARCos) ; avant Gate #2, relance sur la branche : nouvelle violation
+`architecture/boundary`, nouveau cycle ou complexité ≥ seuil = preuve au gate. Génère les diagrammes demandés par ARCos/DOCly.
 <!-- /claude-only -->
 <!-- copilot-only
 Au démarrage, lire `.claude/instructions/orchestrator.instructions.md` s'il existe : spécificités projet **prioritaires** sur les valeurs génériques. Absent → conventions génériques.

@@ -38,7 +38,7 @@ Mettre à jour si les procédures changent (cohérence avec `.claude/PLANS.md`) 
 - **Index des plans** `.claude/plans/README.md` : plans + statut global uniquement.
 - **Versions** : toujours lues dans `pom.xml` (`maven.compiler.release`, `quarkus.platform.version`) ; ne pas
   dupliquer la version Quarkus hors fichiers suivis par Renovate (check CI « Quarkus version sync », AP 002).
-- **Endpoints** : source de vérité = `*APIEnum.java` + annotations JAX-RS + `@RolesAllowed` ; format par endpoint :
+- **Endpoints** : source de vérité = `communs/contrats/*Contrat.java` + `*APIEnum.java` + annotations JAX-RS + `@RolesAllowed` ; format par endpoint :
   description, méthode HTTP, chemin, rôles, paramètres, réponses (200/401/403/404…).
 - Changement d'architecture / contrat API / flux inter-services → vérifier alignement `README.md`,
   `docs/ARCHITECTURE.md`, wiki serverless, diagrammes C4, et liens wiki → rendus C4.

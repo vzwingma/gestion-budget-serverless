@@ -6,8 +6,8 @@ import io.github.vzwingma.finances.budget.serverless.services.operations.busines
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.OperationEtatEnum;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IOperationsAppProvider;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IOperationsRepository;
-import io.github.vzwingma.finances.budget.serverless.services.operations.spi.IComptesServiceProvider;
-import io.github.vzwingma.finances.budget.serverless.services.operations.spi.IParametragesServiceProvider;
+import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IComptesDistantPort;
+import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IParametragesDistantPort;
 import io.github.vzwingma.finances.budget.serverless.services.operations.test.data.MockDataBudgets;
 import io.github.vzwingma.finances.budget.serverless.services.operations.test.data.MockDataOperations;
 import io.github.vzwingma.finances.budget.serverless.services.operations.utils.BudgetDataUtils;
@@ -60,8 +60,8 @@ class BudgetServiceTest {
 
     private BudgetService budgetAppProvider;
     private IOperationsRepository mockOperationDataProvider;
-    private IComptesServiceProvider mockCompteServiceProvider;
-    private IParametragesServiceProvider mockParametragesServiceProvider;
+    private IComptesDistantPort mockCompteServiceProvider;
+    private IParametragesDistantPort mockParametragesServiceProvider;
 
     /**
      * Horloge fixe (ADR-004) pour rendre déterministes les assertions sur les dates de mise à jour de budget.
@@ -72,8 +72,8 @@ class BudgetServiceTest {
     @BeforeEach
     void setup() {
         mockOperationDataProvider = mock(IOperationsRepository.class);
-        mockCompteServiceProvider = mock(IComptesServiceProvider.class);
-        mockParametragesServiceProvider = mock(IParametragesServiceProvider.class);
+        mockCompteServiceProvider = mock(IComptesDistantPort.class);
+        mockParametragesServiceProvider = mock(IParametragesDistantPort.class);
 
         OperationsService operationsService = spy(new OperationsService());
         operationsService.setDataOperationsProvider(mockOperationDataProvider);

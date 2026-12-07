@@ -11,9 +11,9 @@ import io.github.vzwingma.finances.budget.serverless.services.operations.busines
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.OperationPeriodiciteEnum;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IBudgetAppProvider;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IOperationsAppProvider;
+import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IComptesDistantPort;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IOperationsRepository;
-import io.github.vzwingma.finances.budget.serverless.services.operations.spi.IComptesServiceProvider;
-import io.github.vzwingma.finances.budget.serverless.services.operations.spi.IParametragesServiceProvider;
+import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IParametragesDistantPort;
 import io.github.vzwingma.finances.budget.serverless.services.operations.utils.BudgetDataUtils;
 import io.github.vzwingma.finances.budget.services.communs.data.model.CategorieOperationTypeEnum;
 import io.github.vzwingma.finances.budget.services.communs.data.model.CompteBancaire;
@@ -34,7 +34,6 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.eclipse.microprofile.rest.client.inject.RestClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -70,16 +69,14 @@ public class BudgetService implements IBudgetAppProvider {
     @Inject
     IOperationsRepository dataOperationsProvider;
 
-    @RestClient
-    @ApplicationScoped
-    IComptesServiceProvider comptesService;
+    @Inject
+    IComptesDistantPort comptesService;
 
     @Inject
     IOperationsAppProvider operationsAppProvider;
 
-    @RestClient
-    @ApplicationScoped
-    IParametragesServiceProvider parametragesService;
+    @Inject
+    IParametragesDistantPort parametragesService;
 
     /**
      * Nombre maximal de mois intermédiaires sans budget créés pour un compte actif (F4)
