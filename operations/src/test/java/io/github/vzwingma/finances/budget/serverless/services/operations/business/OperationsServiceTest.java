@@ -7,7 +7,7 @@ import io.github.vzwingma.finances.budget.serverless.services.operations.busines
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.OperationEtatEnum;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.OperationPeriodiciteEnum;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IOperationsRepository;
-import io.github.vzwingma.finances.budget.serverless.services.operations.spi.IParametragesServiceProvider;
+import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IParametragesDistantPort;
 import io.github.vzwingma.finances.budget.serverless.services.operations.test.data.MockDataBudgets;
 import io.github.vzwingma.finances.budget.serverless.services.operations.test.data.MockDataOperations;
 import io.github.vzwingma.finances.budget.serverless.services.operations.utils.BudgetDataUtils;
@@ -54,7 +54,7 @@ class OperationsServiceTest {
         mockOperationDataProvider = mock(IOperationsRepository.class);
         operationsAppProvider = spy(new OperationsService());
         operationsAppProvider.setDataOperationsProvider(mockOperationDataProvider);
-        IParametragesServiceProvider mockParam = mock(IParametragesServiceProvider.class);
+        IParametragesDistantPort mockParam = mock(IParametragesDistantPort.class);
         operationsAppProvider.setParametragesService(mockParam);
         operationsAppProvider.setClock(clockFixe);
     }

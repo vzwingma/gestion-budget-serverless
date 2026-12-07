@@ -2,7 +2,7 @@ package io.github.vzwingma.finances.budget.serverless.services.operations.busine
 
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.LibelleCategorieOperation;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IOperationsRepository;
-import io.github.vzwingma.finances.budget.serverless.services.operations.spi.IParametragesServiceProvider;
+import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IParametragesDistantPort;
 import io.github.vzwingma.finances.budget.serverless.services.operations.test.data.LibellesReference;
 import io.github.vzwingma.finances.budget.serverless.services.operations.test.data.LibellesReference.OperationBrute;
 import io.smallrye.mutiny.Multi;
@@ -41,7 +41,7 @@ class OperationsServiceLibellesTest {
     @BeforeEach
     void setup() {
         repository = mock(IOperationsRepository.class);
-        IParametragesServiceProvider parametrages = mock(IParametragesServiceProvider.class);
+        IParametragesDistantPort parametrages = mock(IParametragesDistantPort.class);
         operationsService = new OperationsService();
         operationsService.setDataOperationsProvider(repository);
         operationsService.setParametragesService(parametrages);

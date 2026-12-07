@@ -1,6 +1,6 @@
 package io.github.vzwingma.finances.budget.services.communs.api;
 
-import io.github.vzwingma.finances.budget.services.communs.api.security.IJwtSecurityContext;
+import io.github.vzwingma.finances.budget.services.communs.securite.IJwtSecurityContext;
 import jakarta.ws.rs.container.ContainerRequestContext;
 import jakarta.ws.rs.container.ContainerResponseContext;
 import jakarta.ws.rs.core.MultivaluedHashMap;

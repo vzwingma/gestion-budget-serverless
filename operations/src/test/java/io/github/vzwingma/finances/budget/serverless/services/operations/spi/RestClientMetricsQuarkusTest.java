@@ -1,6 +1,6 @@
 package io.github.vzwingma.finances.budget.serverless.services.operations.spi;
 
-import io.github.vzwingma.finances.budget.services.communs.api.metrics.MetricsLog;
+import io.github.vzwingma.finances.budget.services.communs.observabilite.MetricsLog;
 import com.sun.net.httpserver.HttpServer;
 import io.quarkus.test.junit.QuarkusTest;
 import org.eclipse.microprofile.rest.client.RestClientBuilder;
@@ -52,9 +52,9 @@ class RestClientMetricsQuarkusTest {
         server.start();
         jul.addHandler(handler);
         try {
-            IComptesServiceProvider client = RestClientBuilder.newBuilder()
+            IComptesRestClient client = RestClientBuilder.newBuilder()
                     .baseUri(URI.create("http://127.0.0.1:" + server.getAddress().getPort()))
-                    .build(IComptesServiceProvider.class);
+                    .build(IComptesRestClient.class);
             try {
                 client.getCompteById("compte-secret-id").await().indefinitely();
             } catch (RuntimeException _) {

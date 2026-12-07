@@ -2,7 +2,7 @@ package io.github.vzwingma.finances.budget.serverless.services.operations.spi;
 
 import io.github.vzwingma.finances.budget.serverless.services.operations.test.aval.FauxAval;
 import io.github.vzwingma.finances.budget.serverless.services.operations.test.aval.ProfilFauxAvalTimeoutsReels;
-import io.github.vzwingma.finances.budget.services.communs.api.metrics.MetricsLog;
+import io.github.vzwingma.finances.budget.services.communs.observabilite.MetricsLog;
 import io.github.vzwingma.finances.budget.services.communs.utils.exceptions.DataNotFoundException;
 import io.github.vzwingma.finances.budget.services.communs.utils.exceptions.ServiceDistantIndisponibleException;
 import io.quarkus.cache.Cache;
@@ -54,13 +54,13 @@ class ServicesDistantsTimeoutsReelsQuarkusTest {
 
     @Inject
     @RestClient
-    IComptesServiceProvider comptes;
+    IComptesRestClient comptes;
 
     @Inject
     @RestClient
-    IParametragesServiceProvider parametrages;
+    IParametragesRestClient parametrages;
 
-    @CacheName(IParametragesServiceProvider.CATEGORIES_CACHE)
+    @CacheName(IParametragesRestClient.CATEGORIES_CACHE)
     Cache cacheCategories;
 
     private FauxAval avalComptes;

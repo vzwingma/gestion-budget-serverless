@@ -12,6 +12,7 @@ Cet index est **synthétique** : liste des plans + statut global uniquement (pas
 
 - [`010_ci_cache_maven_relances.plan.md`](./010_ci_cache_maven_relances.plan.md) — 🚧 **En cours (PR ouverte, attente gate groupé)**. CI backend : cache Maven par job (fin du cache figé par le premier job) et relances automatiques sur 429 Maven Central (resolver + relance d'étape ciblée). Hors plan 009.
 - [`011_concurrence_e2e_pr_master.plan.md`](./011_concurrence_e2e_pr_master.plan.md) — 🚧 **En cours (PR ouverte)**. CI : les runs PR n'annulent plus les e2e/déploiements QUA de master (groupes de concurrence séparés, file sans annulation). Plan jumeau IHM 015.
+- [`012_conformite_hexagonale.plan.md`](./012_conformite_hexagonale.plan.md) — 🚧 **En cours (Gate #1 GO, Phases 1-3 DEVon)**. Conformité hexagonale (Archify, 14 violations) : ports sortants operations + adaptateurs spi, contrats URL uniques `communs/contrats`, noyau transverse `communs/observabilite` + `communs/securite`, codecs en `spi/codecs`. ADR-013 `Acceptée`.
 
 ---
 
@@ -96,5 +97,5 @@ Pour contribuer ou modifier un plan existant :
 
 ---
 
-**Dernière mise à jour :** 2026-12-01 (plans 007, 004 et 002 clôturés)
+**Dernière mise à jour :** 2026-12-07 (plan 012 créé)
 **Gestionnaire des Plans :** ⚫ MAINa & 👤 Développeur humain

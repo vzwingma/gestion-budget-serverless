@@ -1,6 +1,7 @@
 package io.github.vzwingma.finances.budget.serverless.services.operations.spi;
 
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.OperationsService;
+import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IParametragesDistantPort;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.budget.BudgetMensuel;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.budget.ProjectionBudgetSoldes;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.budget.TotauxCategorie;
@@ -482,7 +483,7 @@ class OperationDatabaseAdaptorMongoTest {
         List<OperationBrute> brutes = LibellesReference.jeuDeDonnees();
         sauvegardeJeuDeDonnees(idCompte, brutes);
 
-        IParametragesServiceProvider parametrages = mock(IParametragesServiceProvider.class);
+        IParametragesDistantPort parametrages = mock(IParametragesDistantPort.class);
         when(parametrages.getCategories()).thenReturn(Uni.createFrom().item(LibellesReference.categories()));
         OperationsService service = new OperationsService();
         service.setDataOperationsProvider(adaptor);

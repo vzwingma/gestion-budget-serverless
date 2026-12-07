@@ -1,4 +1,4 @@
-package io.github.vzwingma.finances.budget.serverless.services.utilisateurs.config.codec;
+package io.github.vzwingma.finances.budget.serverless.services.utilisateurs.spi.codecs;
 
 import io.github.vzwingma.finances.budget.serverless.services.utilisateurs.business.model.Utilisateur;
 import org.bson.codecs.Codec;

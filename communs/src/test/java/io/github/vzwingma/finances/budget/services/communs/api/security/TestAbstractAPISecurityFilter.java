@@ -1,5 +1,6 @@
 package io.github.vzwingma.finances.budget.services.communs.api.security;
 
+import io.github.vzwingma.finances.budget.services.communs.securite.JwtSecurityContext;
 import io.quarkus.oidc.AccessTokenCredential;
 import io.quarkus.security.identity.SecurityIdentity;
 import io.quarkus.security.runtime.QuarkusSecurityIdentity;

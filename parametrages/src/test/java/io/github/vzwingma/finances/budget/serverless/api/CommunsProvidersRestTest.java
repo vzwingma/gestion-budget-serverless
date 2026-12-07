@@ -1,6 +1,6 @@
 package io.github.vzwingma.finances.budget.serverless.api;
 
-import io.github.vzwingma.finances.budget.services.communs.api.metrics.MetricsLog;
+import io.github.vzwingma.finances.budget.services.communs.observabilite.MetricsLog;
 import com.mongodb.MongoException;
 import io.github.vzwingma.finances.budget.serverless.services.parametrages.api.enums.ParametragesAPIEnum;
 import io.github.vzwingma.finances.budget.serverless.services.parametrages.business.ParametragesService;

@@ -5,8 +5,8 @@ import io.github.vzwingma.finances.budget.serverless.services.operations.busines
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.LigneOperation;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.OperationEtatEnum;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IOperationsRepository;
-import io.github.vzwingma.finances.budget.serverless.services.operations.spi.IComptesServiceProvider;
-import io.github.vzwingma.finances.budget.serverless.services.operations.spi.IParametragesServiceProvider;
+import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IComptesDistantPort;
+import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IParametragesDistantPort;
 import io.github.vzwingma.finances.budget.serverless.services.operations.test.data.MockDataBudgets;
 import io.github.vzwingma.finances.budget.serverless.services.operations.test.data.MockDataOperations;
 import io.github.vzwingma.finances.budget.serverless.services.operations.utils.BudgetDataUtils;
@@ -56,14 +56,14 @@ class BudgetServiceVersionTest {
 
     private BudgetService budgetService;
     private IOperationsRepository repository;
-    private IComptesServiceProvider comptes;
+    private IComptesDistantPort comptes;
 
     private final Clock clockFixe = Clock.fixed(Instant.parse("2026-07-10T10:15:30Z"), ZoneOffset.UTC);
 
     @BeforeEach
     void setup() {
         repository = mock(IOperationsRepository.class);
-        comptes = mock(IComptesServiceProvider.class);
+        comptes = mock(IComptesDistantPort.class);
 
         OperationsService operationsService = spy(new OperationsService());
         operationsService.setDataOperationsProvider(repository);
@@ -73,7 +73,7 @@ class BudgetServiceVersionTest {
         budgetService.setDataOperationsProvider(repository);
         budgetService.setComptesService(comptes);
         budgetService.setOperationsAppProvider(operationsService);
-        budgetService.setParametragesService(mock(IParametragesServiceProvider.class));
+        budgetService.setParametragesService(mock(IParametragesDistantPort.class));
         budgetService.setClock(clockFixe);
 
         when(comptes.getCompteById("C1")).thenReturn(Uni.createFrom().item(MockDataBudgets.getCompteC1()));

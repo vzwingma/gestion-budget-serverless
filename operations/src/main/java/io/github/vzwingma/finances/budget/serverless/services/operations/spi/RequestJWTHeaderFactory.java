@@ -1,8 +1,8 @@
 package io.github.vzwingma.finances.budget.serverless.services.operations.spi;
 
-import io.github.vzwingma.finances.budget.services.communs.api.AbstractAPIInterceptors;
-import io.github.vzwingma.finances.budget.services.communs.api.security.AbstractAPISecurityFilter;
-import io.github.vzwingma.finances.budget.services.communs.api.security.IJwtSecurityContext;
+import io.github.vzwingma.finances.budget.services.communs.observabilite.TraceAws;
+import io.github.vzwingma.finances.budget.services.communs.securite.EnTetesSecurite;
+import io.github.vzwingma.finances.budget.services.communs.securite.IJwtSecurityContext;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.core.*;
 import org.eclipse.microprofile.rest.client.ext.ClientHeadersFactory;
@@ -31,10 +31,10 @@ public class RequestJWTHeaderFactory implements ClientHeadersFactory {
     public MultivaluedMap<String, String> update(MultivaluedMap<String, String> incomingHeaders, MultivaluedMap<String, String> clientOutgoingHeaders) {
         MultivaluedMap<String, String> headers = new MultivaluedHashMap<>();
         // Corrélation des logs (ADR-010) : on repropage le Root validé du MDC, jamais l'en-tête entrant brut
-        String awsTraceRoot = AbstractAPIInterceptors.extractAwsTraceRoot(
-                "Root=" + MDC.get(AbstractAPIInterceptors.MDC_AWS_TRACE_ID));
+        String awsTraceRoot = TraceAws.extractAwsTraceRoot(
+                "Root=" + MDC.get(TraceAws.MDC_AWS_TRACE_ID));
         if (awsTraceRoot != null) {
-            headers.add(AbstractAPIInterceptors.HTTP_HEADER_AMZN_TRACE_ID, "Root=" + awsTraceRoot);
+            headers.add(TraceAws.HTTP_HEADER_AMZN_TRACE_ID, "Root=" + awsTraceRoot);
         }
         // Ajout du JWT Token et Ajout de l'API Key
         if (securityContext != null) {
@@ -47,7 +47,7 @@ public class RequestJWTHeaderFactory implements ClientHeadersFactory {
 
             String apiKey = securityContext.getApiKey();
             if (apiKey != null) {
-                headers.add(AbstractAPISecurityFilter.HTTP_HEADER_API_KEY, apiKey);
+                headers.add(EnTetesSecurite.HTTP_HEADER_API_KEY, apiKey);
             } else {
                 LOG.warn("L'appel n'est pas authentifié pour l'API Gateway : l'API Key est nulle");
             }

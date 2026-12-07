@@ -1,6 +1,8 @@
-package io.github.vzwingma.finances.budget.serverless.services.utilisateurs.business.model;
+package io.github.vzwingma.finances.budget.serverless.services.utilisateurs.spi.codecs;
 
-import io.github.vzwingma.finances.budget.serverless.services.utilisateurs.config.codec.UtilisateurPanacheCodec;
+import io.github.vzwingma.finances.budget.serverless.services.utilisateurs.business.model.Utilisateur;
+import io.github.vzwingma.finances.budget.serverless.services.utilisateurs.business.model.UtilisateurDroitsEnum;
+import io.github.vzwingma.finances.budget.serverless.services.utilisateurs.business.model.UtilisateurPrefsEnum;
 import org.bson.BsonReader;
 import org.bson.BsonWriter;
 import org.bson.codecs.EncoderContext;

@@ -2,8 +2,8 @@ package io.github.vzwingma.finances.budget.serverless.services.operations.busine
 
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.budget.BudgetMensuel;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IOperationsRepository;
-import io.github.vzwingma.finances.budget.serverless.services.operations.spi.IComptesServiceProvider;
-import io.github.vzwingma.finances.budget.serverless.services.operations.spi.IParametragesServiceProvider;
+import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IComptesDistantPort;
+import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IParametragesDistantPort;
 import io.github.vzwingma.finances.budget.serverless.services.operations.test.data.MockDataBudgets;
 import io.github.vzwingma.finances.budget.services.communs.api.APIExceptionsHandler;
 import io.github.vzwingma.finances.budget.services.communs.utils.exceptions.BudgetNotFoundException;
@@ -39,17 +39,17 @@ class BudgetServiceLectureParalleleTest {
 
     private BudgetService budgetService;
     private IOperationsRepository repository;
-    private IComptesServiceProvider comptes;
+    private IComptesDistantPort comptes;
     private BudgetMensuel budget;
 
     @BeforeEach
     void setup() {
         repository = mock(IOperationsRepository.class);
-        comptes = mock(IComptesServiceProvider.class);
+        comptes = mock(IComptesDistantPort.class);
         budgetService = new BudgetService();
         budgetService.setDataOperationsProvider(repository);
         budgetService.setComptesService(comptes);
-        budgetService.setParametragesService(mock(IParametragesServiceProvider.class));
+        budgetService.setParametragesService(mock(IParametragesDistantPort.class));
         budgetService.setClock(Clock.fixed(Instant.parse("2026-07-10T10:15:30Z"), ZoneOffset.UTC));
         budget = MockDataBudgets.getBudgetActifCompteC1et1operationPrevue();
     }

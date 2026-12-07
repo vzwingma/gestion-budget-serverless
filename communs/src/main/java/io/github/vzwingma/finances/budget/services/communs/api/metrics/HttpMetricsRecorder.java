@@ -1,5 +1,6 @@
 package io.github.vzwingma.finances.budget.services.communs.api.metrics;
 
+import io.github.vzwingma.finances.budget.services.communs.observabilite.MetricsLog;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.container.ContainerRequestContext;

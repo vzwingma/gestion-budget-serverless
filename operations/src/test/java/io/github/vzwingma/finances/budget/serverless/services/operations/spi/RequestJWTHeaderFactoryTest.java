@@ -1,8 +1,8 @@
 package io.github.vzwingma.finances.budget.serverless.services.operations.spi;
 
-import io.github.vzwingma.finances.budget.services.communs.api.security.AbstractAPISecurityFilter;
-import io.github.vzwingma.finances.budget.services.communs.api.security.IJwtSecurityContext;
-import io.github.vzwingma.finances.budget.services.communs.api.AbstractAPIInterceptors;
+import io.github.vzwingma.finances.budget.services.communs.securite.EnTetesSecurite;
+import io.github.vzwingma.finances.budget.services.communs.securite.IJwtSecurityContext;
+import io.github.vzwingma.finances.budget.services.communs.observabilite.TraceAws;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MultivaluedHashMap;
 import jakarta.ws.rs.core.MultivaluedMap;
@@ -54,7 +54,7 @@ class RequestJWTHeaderFactoryTest {
         MultivaluedMap<String, String> headers = update();
 
         assertEquals("Bearer raw.jwt.token", headers.getFirst(HttpHeaders.AUTHORIZATION));
-        assertEquals("KEY-123", headers.getFirst(AbstractAPISecurityFilter.HTTP_HEADER_API_KEY));
+        assertEquals("KEY-123", headers.getFirst(EnTetesSecurite.HTTP_HEADER_API_KEY));
     }
 
     @Test
@@ -65,7 +65,7 @@ class RequestJWTHeaderFactoryTest {
         MultivaluedMap<String, String> headers = update();
 
         assertNull(headers.getFirst(HttpHeaders.AUTHORIZATION), "aucun Bearer ne doit être inventé");
-        assertEquals("KEY-123", headers.getFirst(AbstractAPISecurityFilter.HTTP_HEADER_API_KEY));
+        assertEquals("KEY-123", headers.getFirst(EnTetesSecurite.HTTP_HEADER_API_KEY));
     }
 
     @Test
@@ -83,7 +83,7 @@ class RequestJWTHeaderFactoryTest {
         MultivaluedMap<String, String> headers = update();
 
         assertEquals("Bearer t", headers.getFirst(HttpHeaders.AUTHORIZATION));
-        assertNull(headers.getFirst(AbstractAPISecurityFilter.HTTP_HEADER_API_KEY));
+        assertNull(headers.getFirst(EnTetesSecurite.HTTP_HEADER_API_KEY));
     }
 
     @Test
@@ -99,46 +99,46 @@ class RequestJWTHeaderFactoryTest {
 
     @AfterEach
     void nettoieMdc() {
-        MDC.remove(AbstractAPIInterceptors.MDC_AWS_TRACE_ID);
+        MDC.remove(TraceAws.MDC_AWS_TRACE_ID);
     }
 
     @Test
     void mdcValide_propageRootSeul_jamaisLEnteteBrut() {
         // Le MDC ne contient que le Root validé : Parent / Sampled de l'en-tête entrant ne sont jamais repropagés
-        MDC.put(AbstractAPIInterceptors.MDC_AWS_TRACE_ID, ROOT);
+        MDC.put(TraceAws.MDC_AWS_TRACE_ID, ROOT);
         when(securityContext.getRawToken()).thenReturn("t");
 
         MultivaluedMap<String, String> headers = update();
 
-        assertEquals("Root=" + ROOT, headers.getFirst(AbstractAPIInterceptors.HTTP_HEADER_AMZN_TRACE_ID));
-        assertEquals(1, headers.get(AbstractAPIInterceptors.HTTP_HEADER_AMZN_TRACE_ID).size());
+        assertEquals("Root=" + ROOT, headers.getFirst(TraceAws.HTTP_HEADER_AMZN_TRACE_ID));
+        assertEquals(1, headers.get(TraceAws.HTTP_HEADER_AMZN_TRACE_ID).size());
     }
 
     @Test
     void mdcAbsent_aucunEnteteDeCorrelation() {
         when(securityContext.getRawToken()).thenReturn("t");
 
-        assertNull(update().getFirst(AbstractAPIInterceptors.HTTP_HEADER_AMZN_TRACE_ID));
+        assertNull(update().getFirst(TraceAws.HTTP_HEADER_AMZN_TRACE_ID));
     }
 
     @Test
     void mdcInvalide_aucunEnteteDeCorrelation_noteDeLInjection() {
         for (String invalide : new String[]{"nimportequoi", ROOT.toUpperCase(), ROOT + "\r\nX-Injecte: oui", "1-67891233-abcdef0123456789012345", "Root=" + ROOT + ";Parent=1"}) {
-            MDC.put(AbstractAPIInterceptors.MDC_AWS_TRACE_ID, invalide);
+            MDC.put(TraceAws.MDC_AWS_TRACE_ID, invalide);
             when(securityContext.getRawToken()).thenReturn("t");
 
-            assertNull(update().getFirst(AbstractAPIInterceptors.HTTP_HEADER_AMZN_TRACE_ID), "valeur MDC invalide non propagée : " + invalide);
+            assertNull(update().getFirst(TraceAws.HTTP_HEADER_AMZN_TRACE_ID), "valeur MDC invalide non propagée : " + invalide);
         }
     }
 
     @Test
     void mdcValide_contexteSecuriteNull_correlationQuandMemePropagee() throws ReflectiveOperationException {
         inject(null);
-        MDC.put(AbstractAPIInterceptors.MDC_AWS_TRACE_ID, ROOT);
+        MDC.put(TraceAws.MDC_AWS_TRACE_ID, ROOT);
 
         MultivaluedMap<String, String> headers = update();
 
-        assertEquals("Root=" + ROOT, headers.getFirst(AbstractAPIInterceptors.HTTP_HEADER_AMZN_TRACE_ID));
+        assertEquals("Root=" + ROOT, headers.getFirst(TraceAws.HTTP_HEADER_AMZN_TRACE_ID));
         assertNull(headers.getFirst(HttpHeaders.AUTHORIZATION));
     }
 

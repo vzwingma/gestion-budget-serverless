@@ -1,4 +1,4 @@
-package io.github.vzwingma.finances.budget.services.communs.api.metrics;
+package io.github.vzwingma.finances.budget.services.communs.observabilite;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

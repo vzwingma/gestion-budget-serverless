@@ -5,8 +5,8 @@ import io.github.vzwingma.finances.budget.serverless.services.utilisateurs.busin
 import io.github.vzwingma.finances.budget.serverless.services.utilisateurs.business.model.UtilisateurPrefsEnum;
 import io.github.vzwingma.finances.budget.serverless.services.utilisateurs.business.ports.IUtilisateursAppProvider;
 import io.github.vzwingma.finances.budget.serverless.services.utilisateurs.business.ports.IUtilisateursRepository;
-import io.github.vzwingma.finances.budget.serverless.services.utilisateurs.config.codec.RegisterPanacheCodecs;
-import io.github.vzwingma.finances.budget.serverless.services.utilisateurs.config.codec.UtilisateurPanacheCodec;
+import io.github.vzwingma.finances.budget.serverless.services.utilisateurs.spi.codecs.RegisterPanacheCodecs;
+import io.github.vzwingma.finances.budget.serverless.services.utilisateurs.spi.codecs.UtilisateurPanacheCodec;
 import io.github.vzwingma.finances.budget.serverless.services.utilisateurs.data.MockDataUtilisateur;
 import io.github.vzwingma.finances.budget.services.communs.utils.exceptions.DataNotFoundException;
 import io.github.vzwingma.finances.budget.services.communs.utils.exceptions.UserAccessForbiddenException;

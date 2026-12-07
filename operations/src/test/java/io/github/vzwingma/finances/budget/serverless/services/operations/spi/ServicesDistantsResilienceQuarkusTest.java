@@ -1,6 +1,6 @@
 package io.github.vzwingma.finances.budget.serverless.services.operations.spi;
 
-import io.github.vzwingma.finances.budget.services.communs.api.metrics.MetricsLog;
+import io.github.vzwingma.finances.budget.services.communs.observabilite.MetricsLog;
 import com.sun.net.httpserver.HttpServer;
 import io.github.vzwingma.finances.budget.services.communs.utils.exceptions.DataNotFoundException;
 import io.github.vzwingma.finances.budget.services.communs.utils.exceptions.ServiceDistantIndisponibleException;
@@ -70,13 +70,13 @@ class ServicesDistantsResilienceQuarkusTest {
 
     @Inject
     @RestClient
-    IComptesServiceProvider comptes;
+    IComptesRestClient comptes;
 
     @Inject
     @RestClient
-    IParametragesServiceProvider parametrages;
+    IParametragesRestClient parametrages;
 
-    @CacheName(IParametragesServiceProvider.CATEGORIES_CACHE)
+    @CacheName(IParametragesRestClient.CATEGORIES_CACHE)
     Cache cacheCategories;
 
     private HttpServer serveurComptes;

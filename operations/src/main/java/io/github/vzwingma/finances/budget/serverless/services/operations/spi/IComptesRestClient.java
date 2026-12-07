@@ -1,6 +1,6 @@
 package io.github.vzwingma.finances.budget.serverless.services.operations.spi;
 
-import io.github.vzwingma.finances.budget.serverless.services.operations.api.enums.ComptesApiUrlEnum;
+import io.github.vzwingma.finances.budget.services.communs.contrats.ComptesContrat;
 import io.github.vzwingma.finances.budget.services.communs.data.model.CompteBancaire;
 import io.smallrye.mutiny.Uni;
 import jakarta.ws.rs.GET;
@@ -12,15 +12,15 @@ import org.eclipse.microprofile.rest.client.annotation.RegisterProvider;
 import org.eclipse.microprofile.rest.client.inject.RegisterRestClient;
 
 /**
- * Service Provider Interface de {@link }
+ * Client REST MicroProfile du service {@code comptes} (détail technique du SPI ; le métier dépend du port {@code IComptesDistantPort}).
  */
 @Produces("application/json")
-@Path(ComptesApiUrlEnum.COMPTES_BASE)
+@Path(ComptesContrat.COMPTES_BASE)
 @RegisterRestClient(configKey = "comptes-service")
 @RegisterClientHeaders(RequestJWTHeaderFactory.class)
 @RegisterProvider(ComptesRestClientMetricsFilter.class)
 @RegisterProvider(ServicesDistantsResponseExceptionMapper.class)
-public interface IComptesServiceProvider {
+public interface IComptesRestClient {
 
     /**
      * Recherche du compte
@@ -31,7 +31,7 @@ public interface IComptesServiceProvider {
      */
     @GET
     @TraductionErreursServiceDistant(client = "comptes", method = "GET")
-    @Path(ComptesApiUrlEnum.COMPTES_ID)
+    @Path(ComptesContrat.COMPTES_ID)
     @Retry(maxRetries = 1, delay = 200, jitter = 100, retryOn = ServiceDistantTransitoireException.class)
     Uni<CompteBancaire> getCompteById(String idCompte);
 }
