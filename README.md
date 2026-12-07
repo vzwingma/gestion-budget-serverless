@@ -212,7 +212,7 @@ sam deploy --config-file samconfig.template.toml --parameter-overrides \
 
 La PROD n'est déployée qu'après des **tests d'API Playwright verts sur la QUA** (AP 009, [ADR-012](docs/adr/012-gate-tests-api-qua-avant-release-prod.md)) :
 
-- **Bouton Release** : Actions → *Release backend (QUA → PROD)* → *Run workflow* sur `master`, choisir l'incrément. Le workflow vérifie que la QUA exécute HEAD de `master`, relance les tests d'API, crée le tag `vX.Y.Z` puis attend l'approbation (environnement `PROD-VALIDATION`).
+- **Bouton Release** : Actions → *Release backend (QUA → PROD)* → *Run workflow* sur `master`, choisir l'incrément. Le workflow vérifie que la QUA exécute HEAD de `master`, relance les tests d'API, crée le tag `vX.Y.Z` puis attend l'approbation (environnement `PROD-VALIDATION`). Après déploiement PROD réussi, une GitHub Release est créée avec notes générées automatiquement (un tag poussé à la main n'en crée pas).
 - **Tag manuel** : `git tag vX.Y.Z origin/master && git push origin vX.Y.Z` → mêmes contrôles (QUA, tests d'API) puis approbation.
 - Ne pas fusionner/mettre à jour une PR (Renovate compris) juste avant : elle redéploie la QUA et bloque la release.
 
