@@ -11,12 +11,12 @@ Cet index est **synthétique** : liste des plans + statut global uniquement (pas
 ## 📂 Plans Actifs / En Cours
 
 - [`010_ci_cache_maven_relances.plan.md`](./010_ci_cache_maven_relances.plan.md) — 🚧 **En cours (PR ouverte, attente gate groupé)**. CI backend : cache Maven par job (fin du cache figé par le premier job) et relances automatiques sur 429 Maven Central (resolver + relance d'étape ciblée). Hors plan 009.
+- [`011_concurrence_e2e_pr_master.plan.md`](./011_concurrence_e2e_pr_master.plan.md) — 🚧 **En cours (PR ouverte)**. CI : les runs PR n'annulent plus les e2e/déploiements QUA de master (groupes de concurrence séparés, file sans annulation). Plan jumeau IHM 015.
 
 ---
 
 ## 📋 Plans Archivés / Complétés
 
-- [`009_gate_e2e_api_qua_release.plan.md`](./009_gate_e2e_api_qua_release.plan.md) — 🏁 **Clôturé (Gate #5, 2026-12-06)**. Tests d'API Playwright en QUA bloquants + bouton Release (version calculée, tag, approbation PROD-VALIDATION) ; rapport publié sur GitHub Pages `/playwright` ; plan maître IHM 014 ; ADR-012 `Acceptée`.
 - [`008_corrections_npe_openapi.plan.md`](./008_corrections_npe_openapi.plan.md) — 🏁 **Clôturé (gate groupé GO, 2026-12-03)**. Correctifs hors plan : NPE d'une opération sans sous-catégorie (A1 : tolérance, 200) et `@OpenAPIDefinition` ignorée (B1 : propriétés `info-*` + `@Tag`, `OpenAPIConfig` vidées en attente de suppression par le 👤). Volet IHM : plan IHM 013 (C1). Push, PR et merge par le 👤.
 - [`002_fix_desync_quarkus_renovate.plan.md`](./002_fix_desync_quarkus_renovate.plan.md) — 🏁 **Clôturé (2026-12-01, décision 👤)**. Fix désync version Quarkus (`pom.xml` vs docs) : `customManager` Renovate retiré (89ad412) et contrôle CI de synchronisation abandonné ; Phase 2 non réalisée ; vérification des versions documentaires manuelle.
 - [`004_revue_architecture_backend.plan.md`](./004_revue_architecture_backend.plan.md) — 🏁 **Clôturé (2026-12-01)**. Revue architecture backend : Phases 0 à 5 livrées (OIDC, fiabilité Mongo, mutualisation `communs` et résilience, observabilité par logs, nettoyage JWT, ports purs, verrou optimiste, documentation alignée) et T4.6 (`ParametragesService` 88,9 % branches) ; ADR-005 à 011 `Acceptée`. Points restants traités par le 👤 le 2026-12-01 (fusions, wikis, QUA, drop `jwks_auth_signing_keys`, tags PROD `'*'` voulus, plan 002 clôturé).
