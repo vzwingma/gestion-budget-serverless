@@ -1,0 +1,117 @@
+{
+  "exclude": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/build/**",
+    "**/target/**/*.java",
+    "**/coverage/**",
+    "**/*.d.ts",
+    "**/venv/**",
+    "**/venv-*/**",
+    "**/.venv/**",
+    "**/site-packages/**",
+    "**/__pycache__/**",
+    "**/.pytest_cache/**",
+    "**/.git/**",
+    "**/_archive/**",
+    ".claude/**",
+    ".archify/**",
+    ".github/**",
+    "graphify-out/**"
+  ],
+  "boundaries": {
+    "layers": {
+      "ports": [
+        "*/src/main/java/**/business/ports/**"
+      ],
+      "business": [
+        "*/src/main/java/**/business/**"
+      ],
+      "api": [
+        "*/src/main/java/**/api/**"
+      ],
+      "spi": [
+        "*/src/main/java/**/spi/**"
+      ],
+      "config": [
+        "*/src/main/java/**/config/**"
+      ],
+      "utils": [
+        "*/src/main/java/**/utils/**"
+      ],
+      "data": [
+        "communs/src/main/java/**/data/**"
+      ],
+      "migrations": [
+        "communs/src/main/java/**/migrations/**"
+      ],
+      "transverse": [
+        "communs/src/main/java/**/contrats/**",
+        "communs/src/main/java/**/observabilite/**",
+        "communs/src/main/java/**/securite/**"
+      ]
+    },
+    "rules": [
+      {
+        "from": "business",
+        "disallow": [
+          "api",
+          "spi",
+          "config"
+        ],
+        "reason": "hexagonal: domain logic must not depend on adapters; reach them through business/ports"
+      },
+      {
+        "from": "ports",
+        "disallow": [
+          "api",
+          "spi",
+          "config"
+        ],
+        "reason": "hexagonal: ports are contracts, independent of adapters (communs utils/exceptions = domain exceptions, allowed)"
+      },
+      {
+        "from": "api",
+        "disallow": [
+          "spi"
+        ],
+        "reason": "hexagonal: inbound adapters reach outbound adapters only via business ports"
+      },
+      {
+        "from": "spi",
+        "disallow": [
+          "api"
+        ],
+        "reason": "hexagonal: outbound adapters must not depend on inbound adapters"
+      },
+      {
+        "from": "utils",
+        "disallow": [
+          "api",
+          "spi"
+        ],
+        "reason": "utilities stay adapter-free"
+      },
+      {
+        "from": "data",
+        "disallow": [
+          "api",
+          "spi",
+          "business",
+          "config"
+        ],
+        "reason": "shared model in communs is a leaf"
+      },
+      {
+        "from": "transverse",
+        "disallow": [
+          "api",
+          "spi",
+          "business",
+          "config"
+        ],
+        "reason": "noyau transverse partagé (contrats, observabilite, securite) : feuille, autorisée depuis toutes les couches (ADR-013)"
+      }
+    ]
+  }
+}
