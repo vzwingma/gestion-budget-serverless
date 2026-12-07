@@ -7,7 +7,10 @@
 /.idea
 # Knowledge graph graphify (local, régénérable : graphify update . / /graphify --update)
 /graphify-out/
-/.claude/skills/archify
+# Archify skill : sorties générées (diagrammes)
+.archify/
+.claude/skills/archify
+
 .env
 .env.qua
 .env.prod
