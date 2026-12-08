@@ -56,6 +56,13 @@ public class SsCategorieOperations extends AbstractCategorieOperations implement
     private CategorieOperationTypeEnum type;
 
     /**
+     * Une réserve mensuelle (enveloppe) peut être créée sur cette sous-catégorie (ADR-014).
+     * Valorisé uniquement en base (aucun écran) : absent = false.
+     */
+    @Schema(description = "Une réserve mensuelle est autorisée sur cette sous-catégorie")
+    private boolean reserveAutorisee;
+
+    /**
      * Constructeur pour Spring Data MongDB
      */
     public SsCategorieOperations() {

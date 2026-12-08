@@ -244,7 +244,7 @@ Partagé tous microservices :
 - `cloneOperationToMoisSuivant(LigneOperation)` – clone opération mois suivant : tous champs `SsCategorie` copiés explicitement (id, libelle, **type**).
 - `cloneOperationPeriodiqueToMoisSuivant(...)` – appelle `cloneOperationToMoisSuivant()` interne, puis gère périodicité. Fix sur `cloneOperationToMoisSuivant` propage auto aux deux cas.
 
-> ⚠️ Ajout champ dans `LigneOperation.SsCategorie` ou `LigneOperation.Categorie` → ajouter aussi `cloneOperationToMoisSuivant()`.
+> ⚠️ Ajout champ dans `LigneOperation.SsCategorie` ou `LigneOperation.Categorie` → ajouter aussi `cloneOperationToMoisSuivant()`. Idem pour `LigneOperation.reserve` (réserves mensuelles, ADR-014 : calcul dans `ReserveUtils`, état figé « prévue », flag `reserveAutorisee` en base).
 
 ---
 

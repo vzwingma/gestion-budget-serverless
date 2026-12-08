@@ -12,6 +12,7 @@ Cet index est **synthétique** : liste des plans + statut global uniquement (pas
 
 - [`010_ci_cache_maven_relances.plan.md`](./010_ci_cache_maven_relances.plan.md) — 🚧 **En cours (PR ouverte, attente gate groupé)**. CI backend : cache Maven par job (fin du cache figé par le premier job) et relances automatiques sur 429 Maven Central (resolver + relance d'étape ciblée). Hors plan 009.
 - [`011_concurrence_e2e_pr_master.plan.md`](./011_concurrence_e2e_pr_master.plan.md) — 🚧 **En cours (PR ouverte)**. CI : les runs PR n'annulent plus les e2e/déploiements QUA de master (groupes de concurrence séparés, file sans annulation). Plan jumeau IHM 015.
+- [`013_reserves_budget.plan.md`](./013_reserves_budget.plan.md) — 🚧 **Implémenté (Gates #0 à #3 GO, doc livrée, attente Gate #4 et PR)**. Issue #215 : réserves de budget (enveloppe mensuelle par sous-catégorie, décompte à la lecture des opérations réalisées et prévues, sans état, restant plafonné à 0 avec alerte, solde de fin de mois). ADR-014 `Acceptée`. Plan jumeau IHM 016.
 
 ---
 
