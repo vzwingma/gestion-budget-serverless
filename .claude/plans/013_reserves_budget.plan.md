@@ -9,14 +9,22 @@
 
 ---
 
-## 🎯 Besoin (cadrage 👤, 2026-12-08)
+## 🎯 Besoin (cadrage 👤, 2026-12-08, complété après Gate #0)
 
-- Une **réserve** est une **enveloppe mensuelle rattachée à une sous-catégorie** (ex. Courses 300 €, Carburant).
-- Au début du mois elle est initialisée à l'état **« à valider »** (montant prévu) : elle alimente la **projection du solde de fin de mois**.
-- Le **décompte est automatique** : seules les opérations **réalisées** de la sous-catégorie consomment la réserve. Calcul **à la lecture** si c'est le plus pertinent.
-- Indicateurs attendus : **restant / prévu** et **alerte** de dépassement. Dépassement **autorisé** (restant négatif, jamais de blocage).
-- Aujourd'hui : opération mensuelle manuelle « Courses - Prévision (300€) » décrémentée à la main. La réserve doit remplacer ce geste.
-- Réajustement possible chaque mois ; porteur (budget mensuel vs définition par compte) **à trancher à la conception**.
+- Une **réserve** est une **enveloppe mensuelle rattachée à une sous-catégorie**, une seule par sous-catégorie et par mois. Périmètre initial (configuration, pas toutes les catégories) :
+  - « Alimentation & Restau » / « Supermarché / Epicerie »
+  - « Transport » / « Carburant »
+  - « Transport » / « Recharge »
+- Elle se crée et se modifie **comme une opération normale** (libellé, montant de réserve) ; le **restant est calculé par l'API**.
+- Elle **n'a pas d'états** (ni « à valider », « validé », « à reporter ») et **ne peut pas en changer** ; elle est comptée dans les soldes de fin de mois **comme une opération prévue**.
+- **Règle de solde (à valider)** : solde de fin de mois = Σ opérations réalisées de la sous-catégorie + Σ opérations prévues de la sous-catégorie (comportement actuel) + montant de réserve restant.
+- Si Σ (réalisées + prévues) de la sous-catégorie **dépasse** le montant de la réserve, la réserve est **affichée à 0** (pas de restant négatif) et une **alerte** de dépassement est levée. Aucun blocage de saisie.
+- **Reconduction** : montant du mois précédent repris tel quel.
+- Aujourd'hui : opération mensuelle manuelle « Courses - Prévision (300€) » décrémentée à la main ; la réserve la remplace.
+
+> ⚠️ Lecture à confirmer (Gate #0) : prise littéralement, « opérations + montant de la réserve » double compterait la dépense (réserve 300 + dépenses 120 = 420). Interprétation retenue : contribution de la réserve = `restant = max(0, réserve − Σ(réalisées + prévues))`, donc solde = Σ opérations + `restant` ; la prévision totale de la sous-catégorie vaut ainsi `max(réserve, Σ opérations)`.
+
+Exemples chiffrés (réserve 300) : dépenses 0 → restant 300, prévision 300 ; dépenses 120 → restant 180, prévision 300 ; dépenses 350 → restant 0, prévision 350, alerte.
 
 ## 🔎 Impact backend (état des lieux)
 
@@ -29,7 +37,7 @@
 
 | | Option | Idée | Pour | Contre |
 |---|---|---|---|---|
-| A | **Réserve = `LigneOperation` marquée** (nouveau sous-objet optionnel `reserve`, état « prévue/à valider ») | La ligne « prévision » existante devient une vraie réserve ; reconduite par le clonage mensuel ; `restant` calculé à la lecture et exposé dans le budget | Migration minimale, conforme au geste actuel, pas de nouvelle collection, projection déjà branchée sur les lignes | Réserve non « définie » hors budget : réajustement = modifier la ligne chaque mois |
+| A | **Réserve = `LigneOperation` marquée** (sous-objet optionnel `reserve` ou état dédié non modifiable) | La ligne « prévision » existante devient une vraie réserve ; reconduite par le clonage mensuel ; `restant` calculé à la lecture et exposé dans le budget | Migration minimale, conforme au geste actuel, pas de nouvelle collection, projection déjà branchée sur les lignes | Réserve non « définie » hors budget : réajustement = modifier la ligne chaque mois |
 | B | **Définition de réserve par compte** (collection/API `reserves` dans `comptes` ou `parametrages`), instanciée chaque mois | Montant par défaut réutilisé, historique clair | Réajustement central | Nouveau modèle + nouvel appel inter-service + synchro avec le budget : plus lourd |
 | C | **Calcul 100 % IHM** | Aucun changement backend | Rapide | Projection de solde fausse côté API, logique dupliquée, hors règle de calcul des totaux |
 
@@ -37,11 +45,13 @@
 
 ## ❓ Points ouverts (à trancher au Gate #0 / dans l'ADR)
 
-1. **Règle de projection** : contribution de la réserve au solde projeté = `max(restant, 0)` en plus du réalisé (pas de double comptage), puis négatif si dépassement ? À valider avec des exemples chiffrés.
-2. **Clé de rattachement** : sous-catégorie seule, ou catégorie parente possible ?
-3. **Reconduction** : montant du mois précédent repris tel quel ou remis à l'état « à valider » (recommandé : repris, état « à valider »).
-4. **Unicité** : une seule réserve par sous-catégorie et par mois ?
-5. **Statuts** : la ligne réserve elle-même ne doit pas être comptée dans sa propre consommation ni dans le réalisé.
+1. **Confirmer la lecture de la règle de solde** (voir encadré ci-dessus, exemples chiffrés).
+2. **Périmètre des réserves** : liste fixe des 3 sous-catégories (config/paramétrage) ou toute sous-catégorie autorisée ? Recommandation : liste configurée, extensible sans code.
+3. **Représentation de l'absence d'état** : état dédié `RESERVE` (nouvelle valeur d'`OperationEtatEnum`, état non modifiable) ou sous-objet `reserve` avec état figé ? Impact sur filtres/totaux IHM.
+4. **Unicité** : contrôle d'une seule réserve par sous-catégorie et par mois à l'écriture (erreur typée si doublon).
+5. **Exclusion** : la ligne réserve n'est jamais comptée dans sa propre consommation.
+
+Tranché par le 👤 : reconduction à l'identique ; unicité par sous-catégorie et par mois ; restant calculé par l'API ; dépassement sans blocage.
 
 ---
 
@@ -57,16 +67,16 @@
 ## Phase 2 — Implémentation (🔵 DEVon) → **Gate #2**
 (Hypothèse option A, à ajuster.)
 - T2.1 Modèle : sous-objet `reserve` optionnel sur `LigneOperation` (+ `@Schema`/OpenAPI, champs compatibles ascendants : absent = opération normale, aucune migration Mongo bloquante).
-- T2.2 Calcul à la lecture : consommation = Σ opérations **réalisées** de la même sous-catégorie hors ligne réserve ; exposer `restant` et indicateur de dépassement dans la réponse budget.
+- T2.2 Calcul à la lecture : consommation = Σ opérations **réalisées + prévues** de la même sous-catégorie hors ligne réserve ; `restant = max(0, réserve − consommation)` ; exposer `restant` et indicateur de dépassement dans la réponse budget.
 - T2.3 Intégrer la règle de projection dans le calcul des totaux de `BudgetMensuel`.
-- T2.4 `cloneOperationToMoisSuivant` : copier `reserve` ; initialiser l'état « à valider » au mois suivant.
-- T2.5 Validation d'entrée (sanitation, montant, unicité) ; dépassement jamais bloquant.
+- T2.4 `cloneOperationToMoisSuivant` : copier `reserve` à l'identique (montant repris).
+- T2.5 Validation d'entrée (sanitation, montant, unicité par sous-catégorie/mois, sous-catégories autorisées) ; refus de tout changement d'état de la réserve ; dépassement jamais bloquant.
 - **Preuves :** `mvn clean test -f operations/pom.xml`, revue code + sécurité, contrat OpenAPI.
 
 ## Phase 3 — Tests (🟢 QALvin) → **Gate #3**
-- Nominal : consommation par opérations réalisées uniquement ; restant ; projection.
-- Erreurs : montant invalide, sous-catégorie absente, doublon de réserve.
-- Limites : dépassement (restant négatif), réserve à 0, opération sans sous-catégorie (cf. plan 008), changement d'état réalisée ↔ prévue, mois suivant (clonage), concurrence (ADR-011).
+- Nominal : consommation par opérations réalisées et prévues ; restant ; solde de fin de mois (exemples chiffrés ci-dessus).
+- Erreurs : montant invalide, sous-catégorie non autorisée ou absente, doublon de réserve, tentative de changement d'état.
+- Limites : dépassement (restant plafonné à 0 + alerte), réserve à 0, consommation exactement égale, opération sans sous-catégorie (cf. plan 008), changement d'état réalisée ↔ prévue, mois suivant (clonage), concurrence (ADR-011).
 - Couverture ≥ 80 %, aucune régression.
 
 ## Phase 4 — Documentation (🟣 DOCly) → **Gate #4 (clôture)**

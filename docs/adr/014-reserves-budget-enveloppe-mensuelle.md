@@ -8,11 +8,11 @@
 
 ## Contexte
 
-Issue #215 : gérer des réserves (Courses, Carburant…) avec décompte automatique. Aujourd'hui, une opération mensuelle manuelle (« Courses - Prévision (300€) ») est ajustée à la main. La réserve doit alimenter la projection du solde de fin de mois et se décompter avec les opérations **réalisées** de sa sous-catégorie. Dépassement autorisé (restant négatif).
+Issue #215 : gérer des réserves (Courses, Carburant…) avec décompte automatique. Aujourd'hui, une opération mensuelle manuelle (« Courses - Prévision (300€) ») est ajustée à la main. La réserve doit alimenter la projection du solde de fin de mois et se décompter avec les opérations **réalisées et prévues** de sa sous-catégorie. Une seule réserve par sous-catégorie et par mois, sans changement d'état possible, comptée comme une opération prévue dans les soldes. Dépassement autorisé : restant affiché à 0 avec alerte. Périmètre initial : Supermarché / Epicerie, Carburant, Recharge.
 
 ## Décision (proposée, à confirmer au Gate #0)
 
-**Nous proposons de** modéliser la réserve comme une `LigneOperation` portant un sous-objet optionnel `reserve`, reconduite au mois suivant, avec un `restant` **calculé à la lecture** (jamais stocké) à partir des opérations réalisées de la même sous-catégorie.
+**Nous proposons de** modéliser la réserve comme une `LigneOperation` portant un sous-objet optionnel `reserve`, reconduite au mois suivant, avec un `restant` **calculé à la lecture** (jamais stocké) à partir des opérations réalisées et prévues de la même sous-catégorie : `restant = max(0, réserve − Σ opérations)`, solde = Σ opérations + `restant` (la prévision de la sous-catégorie vaut `max(réserve, Σ opérations)`, sans double comptage).
 
 ## Alternatives considérées
 
@@ -31,7 +31,7 @@ Issue #215 : gérer des réserves (Courses, Carburant…) avec décompte automat
 ## Conséquences
 
 - Champ `reserve` à copier dans `cloneOperationToMoisSuivant`.
-- Règle de projection à figer avec exemples chiffrés (éviter le double comptage).
+- Règle de solde à confirmer par le 👤 (exemples chiffrés dans le plan 013) ; absence d'état à modéliser (état dédié ou sous-objet figé) ; liste des sous-catégories autorisées configurable.
 - Contrat API étendu de façon optionnelle ; plan IHM 016 associé.
 - Écritures soumises au verrou optimiste (ADR-011).
 
