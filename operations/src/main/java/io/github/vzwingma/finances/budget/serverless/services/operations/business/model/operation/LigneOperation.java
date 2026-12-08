@@ -74,6 +74,10 @@ public class LigneOperation extends AbstractAPIObjectModel implements Comparable
 
     private List<OperationStatutEnum> statuts;
 
+    // Réserve mensuelle (ADR-014) : absent = opération normale. L'état d'une réserve est figé à PREVUE.
+    @Schema(description = "Réserve mensuelle (enveloppe) : absent pour une opération normale. Le restant et l'alerte sont calculés par l'API")
+    private Reserve reserve;
+
 
     /**
      * Constructeur
@@ -298,5 +302,24 @@ public class LigneOperation extends AbstractAPIObjectModel implements Comparable
         public String toString() {
             return "Mensualite = { période = " + rangPeriode + "/" + periode + " , prochaine échéance dans " + prochaineEcheance + " mois, fin des échéances = " + dateFin + "}";
         }
+    }
+
+    /**
+     * Réserve mensuelle (ADR-014) : le montant prévu est la valeur de la ligne ; ces champs sont calculés à chaque recalcul des soldes.
+     */
+    @Getter
+    @Setter
+    @NoArgsConstructor
+    @Schema(description = "Réserve mensuelle")
+    public static class Reserve implements Serializable {
+
+        @Serial
+        private static final long serialVersionUID = 4120552719306510233L;
+
+        @Schema(description = "Montant restant de la réserve (calculé par l'API, jamais négatif)")
+        private Double restant;
+
+        @Schema(description = "Niveau d'alerte (calculé par l'API)")
+        private ReserveAlerteEnum alerte = ReserveAlerteEnum.AUCUNE;
     }
 }

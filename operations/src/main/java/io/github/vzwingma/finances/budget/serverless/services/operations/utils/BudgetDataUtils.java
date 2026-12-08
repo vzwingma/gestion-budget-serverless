@@ -181,6 +181,11 @@ public class BudgetDataUtils {
         ligneOperationClonee.setEtat(OperationEtatEnum.PREVUE);
         ligneOperationClonee.setTypeOperation(ligneOperation.getTypeOperation());
         ligneOperationClonee.putValeurFromSaisie(Math.abs(ligneOperation.getValeur()));
+        // Réserve (ADR-014) : reconduite à l'identique (montant repris), restant et alerte recalculés ; état figé à PREVUE
+        if (ligneOperation.getReserve() != null) {
+            ligneOperationClonee.setReserve(new LigneOperation.Reserve());
+            ligneOperationClonee.setEtat(OperationEtatEnum.PREVUE);
+        }
         // On ne copie pas les statuts (car nouvelle opération) et on recalcule les status
         return ligneOperationClonee;
     }

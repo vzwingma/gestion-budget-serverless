@@ -632,11 +632,19 @@ public class BudgetService implements IBudgetAppProvider {
                                 .map(op -> BudgetDataUtils.cloneOperationToMoisSuivant(op, clock))
                                 .toList());
 
+                // Recopie des réserves (ADR-014) : reconduites à l'identique chaque mois, jamais périodiques
+                budgetInitVide.getListeOperations().addAll(
+                        budgetPrecedent.getListeOperations()
+                                .stream()
+                                .filter(op -> op.getReserve() != null)
+                                .map(op -> BudgetDataUtils.cloneOperationToMoisSuivant(op, clock))
+                                .toList());
+
                 // Recopie de toutes les opérations périodiques
                 budgetInitVide.getListeOperations().addAll(
                         budgetPrecedent.getListeOperations()
                                 .stream()
-                                .filter(op -> op.getMensualite() != null && !OperationPeriodiciteEnum.PONCTUELLE.equals(op.getMensualite().getPeriode()))
+                                .filter(op -> op.getReserve() == null && op.getMensualite() != null && !OperationPeriodiciteEnum.PONCTUELLE.equals(op.getMensualite().getPeriode()))
                                 // .peek(op -> LOGGER.info("Opération périodique reportée à copier : {}", op))
                                 // Les opérations périodiques peuvent créer de nouvelles opérations (période suivante)
                                 .map(ligneOperation -> BudgetDataUtils.cloneOperationPeriodiqueToMoisSuivant(ligneOperation, budgetInitVide.getMois(), budgetInitVide.getAnnee(), clock))
@@ -765,17 +773,39 @@ public class BudgetService implements IBudgetAppProvider {
             ligneOperation.getSsCategorie().setType(CategorieOperationTypeEnum.ESSENTIEL);
         }
 
-        return avecRelanceSurConflit(() -> ecritureOperationDansBudget(idBudget, ligneOperation, auteur, creation));
+        if (ligneOperation.getReserve() != null) {
+            return validerReserve(ligneOperation)
+                    .chain(() -> avecRelanceSurConflit(() -> ecritureOperationDansBudget(idBudget, ligneOperation, auteur, creation, true)));
+        }
+        return avecRelanceSurConflit(() -> ecritureOperationDansBudget(idBudget, ligneOperation, auteur, creation, false));
+    }
+
+    /**
+     * Validation d'une réserve (ADR-014) : état figé à prévue, sous-catégorie renseignée et autorisée (flag en base, côté paramétrages).
+     * L'unicité par sous-catégorie et par mois est contrôlée à l'écriture, sur le budget relu.
+     */
+    private Uni<Void> validerReserve(LigneOperation ligneOperation) {
+        if (ligneOperation.getEtat() != null && !OperationEtatEnum.PREVUE.equals(ligneOperation.getEtat())) {
+            return Uni.createFrom().failure(new BadParametersException("Une réserve a un état figé (prévue) : changement d'état refusé"));
+        }
+        if (ligneOperation.getSsCategorie() == null || ligneOperation.getSsCategorie().getId() == null) {
+            return Uni.createFrom().failure(new BadParametersException("Une réserve doit être rattachée à une sous-catégorie"));
+        }
+        return this.parametragesService.getSsCategorieParId(ligneOperation.getSsCategorie().getId())
+                .onItem().transformToUni(ssCategorie -> ssCategorie != null && ssCategorie.isReserveAutorisee()
+                        ? Uni.createFrom().voidItem()
+                        : Uni.createFrom().<Void>failure(new BadParametersException("Les réserves ne sont pas autorisées sur la sous-catégorie " + ligneOperation.getSsCategorie().getId())));
     }
 
     /**
      * Une tentative du cas d'usage « ajout ou modification d'une opération » : relecture du budget, application, recalcul, sauvegarde.
      */
-    private Uni<BudgetMensuel> ecritureOperationDansBudget(String idBudget, LigneOperation ligneOperation, String auteur, boolean creation) {
+    private Uni<BudgetMensuel> ecritureOperationDansBudget(String idBudget, LigneOperation ligneOperation, String auteur, boolean creation, boolean reserve) {
         Uni<BudgetMensuel> budgetSurCompteActif = getBudgetAndCompteActif(idBudget)
                 // Si pas d'erreur, update de l'opération
                 .onItem()
                 .transform(Tuple2::getItem1)
+                .chain(budget -> reserve ? verifierUniciteReserve(budget, ligneOperation) : Uni.createFrom().item(budget))
                 .invoke(budget -> {
                     if (creation) {
                         ligneOperation.setId(BudgetDataUtils.resoudreIdCreation(ligneOperation.getId(), idsOperations(budget)));
@@ -805,6 +835,20 @@ public class BudgetService implements IBudgetAppProvider {
                 .invoke(this::recalculSoldes)
                 // Sauvegarde du budget
                 .call(this::sauvegardeBudget);
+    }
+
+    /**
+     * Une seule réserve par sous-catégorie et par mois (ADR-014).
+     */
+    private static Uni<BudgetMensuel> verifierUniciteReserve(BudgetMensuel budget, LigneOperation ligneOperation) {
+        final boolean doublon = budget.getListeOperations().stream()
+                .anyMatch(op -> op.getReserve() != null
+                        && op.getSsCategorie() != null && op.getSsCategorie().getId() != null
+                        && op.getSsCategorie().getId().equals(ligneOperation.getSsCategorie().getId())
+                        && !Objects.equals(op.getId(), ligneOperation.getId()));
+        return doublon
+                ? Uni.createFrom().failure(new ConflictException("Une réserve existe déjà pour cette sous-catégorie sur ce mois"))
+                : Uni.createFrom().item(budget);
     }
 
     /**

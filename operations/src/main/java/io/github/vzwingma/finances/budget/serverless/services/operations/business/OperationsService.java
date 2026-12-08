@@ -1,6 +1,7 @@
 package io.github.vzwingma.finances.budget.serverless.services.operations.business;
 
 
+import io.github.vzwingma.finances.budget.serverless.services.operations.utils.ReserveUtils;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.IdsCategoriesEnum;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.budget.BudgetMensuel;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.budget.TotauxCategorie;
@@ -82,16 +83,20 @@ public class OperationsService implements IOperationsAppProvider {
                              Map<String, TotauxCategorie> totauxSsCategoriesMap,
                              Map<String, TotauxCategorie> totauxTypesCategoriesMap) {
 
+        // Réserves (ADR-014) : restant et alerte calculés ; la valeur prise en compte dans les soldes est le restant (état figé : prévue)
+        final Map<String, Double> valeursReserves = ReserveUtils.calculReserves(operations);
+
         for (LigneOperation operation : operations) {
             LOGGER.trace("     > {}", operation);
-            Double valeurOperation = operation.getValeur();
+            final Double valeurOperation = ReserveUtils.isReserve(operation) && valeursReserves.containsKey(operation.getId())
+                    ? valeursReserves.get(operation.getId()) : operation.getValeur();
 
             // Calcul par catégorie
-            calculBudgetTotalCategories(totauxCategorieMap, operation);
+            calculBudgetTotalCategories(totauxCategorieMap, operation, valeurOperation);
             // Calcul par sous catégories
-            calculBudgetTotalSsCategories(totauxSsCategoriesMap, operation);
+            calculBudgetTotalSsCategories(totauxSsCategoriesMap, operation, valeurOperation);
             // Calcul par type catégories
-            calculBudgetTotalTypesCategories(totauxTypesCategoriesMap, operation);
+            calculBudgetTotalTypesCategories(totauxTypesCategoriesMap, operation, valeurOperation);
             // Calcul des totaux
             if (operation.getEtat().equals(OperationEtatEnum.REALISEE)) {
                 BudgetDataUtils.ajouteASoldeNow(soldes, valeurOperation);
@@ -112,11 +117,11 @@ public class OperationsService implements IOperationsAppProvider {
      *
      * @param totauxCategorieMap à calculer
      * @param operation          opération à traiter
+     * @param valeurOperation    valeur prise en compte (restant pour une réserve)
      */
-    private void calculBudgetTotalCategories(Map<String, TotauxCategorie> totauxCategorieMap, LigneOperation operation) {
+    private void calculBudgetTotalCategories(Map<String, TotauxCategorie> totauxCategorieMap, LigneOperation operation, Double valeurOperation) {
 
         if (operation.getCategorie() != null && operation.getCategorie().getId() != null) {
-            Double valeurOperation = operation.getValeur();
             TotauxCategorie valeursCat = new TotauxCategorie();
             if (totauxCategorieMap.get(operation.getCategorie().getId()) != null) {
                 valeursCat = totauxCategorieMap.get(operation.getCategorie().getId());
@@ -141,9 +146,8 @@ public class OperationsService implements IOperationsAppProvider {
      * @param totauxSsCategoriesMap à calculer
      * @param operation             opération à traiter
      */
-    private void calculBudgetTotalSsCategories(Map<String, TotauxCategorie> totauxSsCategoriesMap, LigneOperation operation) {
+    private void calculBudgetTotalSsCategories(Map<String, TotauxCategorie> totauxSsCategoriesMap, LigneOperation operation, Double valeurOperation) {
         if (operation.getSsCategorie() != null && operation.getSsCategorie().getId() != null) {
-            Double valeurOperation = operation.getValeur();
             TotauxCategorie valeursSsCat = new TotauxCategorie();
             if (totauxSsCategoriesMap.get(operation.getSsCategorie().getId()) != null) {
                 valeursSsCat = totauxSsCategoriesMap.get(operation.getSsCategorie().getId());
@@ -170,13 +174,12 @@ public class OperationsService implements IOperationsAppProvider {
      * @param totauxTypesCategoriesMap à calculer
      * @param operation             opération à traiter
      */
-    private void calculBudgetTotalTypesCategories(Map<String, TotauxCategorie> totauxTypesCategoriesMap, LigneOperation operation) {
+    private void calculBudgetTotalTypesCategories(Map<String, TotauxCategorie> totauxTypesCategoriesMap, LigneOperation operation, Double valeurOperation) {
         if (operation.getSsCategorie() != null && operation.getSsCategorie().getId() != null) {
             if(operation.getSsCategorie().getType() == null){
                 operation.getSsCategorie().setType(CategorieOperationTypeEnum.ESSENTIEL);
             }
 
-            Double valeurOperation = operation.getValeur();
             TotauxCategorie valeursTypes = new TotauxCategorie();
             if (totauxTypesCategoriesMap.get(operation.getSsCategorie().getType().name()) != null) {
                 valeursTypes = totauxTypesCategoriesMap.get(operation.getSsCategorie().getType().name());
