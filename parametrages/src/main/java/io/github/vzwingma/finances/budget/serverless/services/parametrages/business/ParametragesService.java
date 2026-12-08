@@ -131,6 +131,8 @@ public class ParametragesService implements IParametrageAppProvider {
         clone.setId(categorie.getId());
         clone.setActif(categorie.isActif());
         clone.setType(categorie.getType());
+        // Réserves mensuelles (ADR-014) : autorisation portée par la base, à propager aux consommateurs (operations)
+        clone.setReserveAutorisee(categorie.isReserveAutorisee());
         // Pas de clone de la catégorie parente pour éviter les récursions
         clone.setLibelle(categorie.getLibelle());
         return clone;
