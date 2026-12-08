@@ -1,7 +1,7 @@
 # Plan d'Action 013 — Réserves de budget (issue #215), volet backend
 
 **Date création :** 2026-12-08
-**Statut :** 🚧 Gate #3 GO ; Phase 4 (doc) livrée — en attente Gate #4 (clôture backend)
+**Statut :** 🏁 Clos (Gate #4 GO, 2026-12-08) — PR #274, #275, #276
 **Porteur :** ⚫ MAINa
 **Origine :** issue #215 « intégrer la notion de réserve (avec maj auto du décompte) ».
 **Plan jumeau IHM :** `gestion-budget-ihm/.claude/plans/016_reserves_budget.plan.md`
@@ -97,4 +97,4 @@ Tranché par le 👤 : reconduction à l'identique ; unicité par sous-catégori
 | #1 | 2026-12-08 | GO | Plan validé ; implémentation non démarrée (en attente du lancement explicite de la Phase 2) |
 | #2 | 2026-12-08 | GO | Rapport : `013_reports/PHASE_2_implementation.md` ; 👤 a valorisé `reserveAutorisee` en base |
 | #3 | 2026-12-08 | GO | Rapport : `013_reports/PHASE_3_tests.md` |
-| #4 | — | en attente | Doc : ARCHITECTURE, CLAUDE.md, ADR-014 ; PR et déploiement QUA avant IHM |
+| #4 | 2026-12-08 | GO (clôture) | Doc : ARCHITECTURE, CLAUDE.md, ADR-014. Correctifs : #275 (NPE Sonar), #276 (`reserveAutorisee` non exposé par `cloneSsCategorie`). Contrôle visuel QUA OK |
