@@ -341,4 +341,17 @@ class OperationsServiceTest {
         operationsAppProvider.calculSoldes(budget.getListeOperations(), budget.getSoldes(), totCat, totSsCat, totTypes);
         assertNotNull(budget.getSoldes());
     }
+
+    /**
+     * Liste d'opérations absente : aucun calcul, aucune exception, soldes inchangés
+     */
+    @Test
+    void testCalculSoldesListeOperationsNulle() {
+        BudgetMensuel.Soldes soldes = new BudgetMensuel.Soldes();
+        soldes.setSoldeAtFinMoisCourant(10D);
+        java.util.Map<String, io.github.vzwingma.finances.budget.serverless.services.operations.business.model.budget.TotauxCategorie> totaux = new java.util.HashMap<>();
+        assertDoesNotThrow(() -> operationsAppProvider.calculSoldes(null, soldes, totaux, totaux, totaux));
+        assertEquals(10D, soldes.getSoldeAtFinMoisCourant());
+        assertTrue(totaux.isEmpty());
+    }
 }
