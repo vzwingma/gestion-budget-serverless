@@ -28,6 +28,22 @@ Issue #215 : gérer des réserves (Courses, Carburant…) avec décompte automat
 - **Avantages** : aucun changement backend.
 - **Inconvénients** : projection de solde incohérente avec l'API, logique dupliquée.
 
+## Représentation de l'absence d'état
+
+| | Sous-objet `reserve` + état figé `PREVUE` ✅ (recommandé) | État dédié `RESERVE` |
+|---|---|---|
+| Totaux / soldes | Réserve déjà traitée comme prévue par le code existant | Tous les `switch`/filtres sur l'état à adapter (backend et IHM) |
+| Compatibilité IHM ancienne | Dégradation douce (vue comme opération prévue) | Valeur d'enum inconnue : risque d'erreur de désérialisation ou d'affichage |
+| Blocage des changements d'état | Garde à ajouter (refus 4xx) | Naturel via machine d'états, mais à coder aussi |
+| Filtrage et affichage spécial | Test `reserve != null` | Test sur l'état, plus direct |
+| Pollution du modèle | Un champ optionnel | Mélange état métier et type de ligne |
+
+## Autres décisions (👤, 2026-12-08)
+
+- Règle de solde validée : `restant = max(0, réserve − Σ(réalisées + prévues))`, solde = Σ opérations + restant.
+- Sous-catégories autorisées **configurées en base**, sans écran.
+- **Pré-alerte** à 80 % en plus de l'alerte de dépassement (`alerte` calculée par l'API).
+
 ## Conséquences
 
 - Champ `reserve` à copier dans `cloneOperationToMoisSuivant`.

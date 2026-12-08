@@ -1,7 +1,7 @@
 # Plan d'Action 013 — Réserves de budget (issue #215), volet backend
 
 **Date création :** 2026-12-08
-**Statut :** 📝 Proposé — en attente Gate #0 (choix de solution) puis Gate #1 (validation du plan)
+**Statut :** 📝 Proposé — règle de solde validée ; en attente Gate #0 (choix de solution) puis Gate #1
 **Porteur :** ⚫ MAINa
 **Origine :** issue #215 « intégrer la notion de réserve (avec maj auto du décompte) ».
 **Plan jumeau IHM :** `gestion-budget-ihm/.claude/plans/016_reserves_budget.plan.md`
@@ -22,7 +22,7 @@
 - **Reconduction** : montant du mois précédent repris tel quel.
 - Aujourd'hui : opération mensuelle manuelle « Courses - Prévision (300€) » décrémentée à la main ; la réserve la remplace.
 
-> ⚠️ Lecture à confirmer (Gate #0) : prise littéralement, « opérations + montant de la réserve » double compterait la dépense (réserve 300 + dépenses 120 = 420). Interprétation retenue : contribution de la réserve = `restant = max(0, réserve − Σ(réalisées + prévues))`, donc solde = Σ opérations + `restant` ; la prévision totale de la sous-catégorie vaut ainsi `max(réserve, Σ opérations)`.
+> ✅ Règle validée par le 👤 (2026-12-08, exemples chiffrés confirmés). Rappel : prise littéralement, « opérations + montant de la réserve » double compterait la dépense (réserve 300 + dépenses 120 = 420). Interprétation retenue : contribution de la réserve = `restant = max(0, réserve − Σ(réalisées + prévues))`, donc solde = Σ opérations + `restant` ; la prévision totale de la sous-catégorie vaut ainsi `max(réserve, Σ opérations)`.
 
 Exemples chiffrés (réserve 300) : dépenses 0 → restant 300, prévision 300 ; dépenses 120 → restant 180, prévision 300 ; dépenses 350 → restant 0, prévision 350, alerte.
 
@@ -45,9 +45,9 @@ Exemples chiffrés (réserve 300) : dépenses 0 → restant 300, prévision 300 
 
 ## ❓ Points ouverts (à trancher au Gate #0 / dans l'ADR)
 
-1. **Confirmer la lecture de la règle de solde** (voir encadré ci-dessus, exemples chiffrés).
-2. **Périmètre des réserves** : liste fixe des 3 sous-catégories (config/paramétrage) ou toute sous-catégorie autorisée ? Recommandation : liste configurée, extensible sans code.
-3. **Représentation de l'absence d'état** : état dédié `RESERVE` (nouvelle valeur d'`OperationEtatEnum`, état non modifiable) ou sous-objet `reserve` avec état figé ? Impact sur filtres/totaux IHM.
+1. ~~Règle de solde~~ : validée.
+2. ~~Périmètre~~ : décidé — sous-catégories autorisées **configurées en base uniquement** (collection de paramétrage, pas d'écran), initialisées avec les 3 sous-catégories.
+3. **Représentation de l'absence d'état** : recommandation = sous-objet `reserve` + état figé `PREVUE` (comparaison dans l'ADR-014 : avantages/inconvénients de l'état dédié `RESERVE`). À confirmer par le 👤.
 4. **Unicité** : contrôle d'une seule réserve par sous-catégorie et par mois à l'écriture (erreur typée si doublon).
 5. **Exclusion** : la ligne réserve n'est jamais comptée dans sa propre consommation.
 
@@ -70,6 +70,8 @@ Tranché par le 👤 : reconduction à l'identique ; unicité par sous-catégori
 - T2.2 Calcul à la lecture : consommation = Σ opérations **réalisées + prévues** de la même sous-catégorie hors ligne réserve ; `restant = max(0, réserve − consommation)` ; exposer `restant` et indicateur de dépassement dans la réponse budget.
 - T2.3 Intégrer la règle de projection dans le calcul des totaux de `BudgetMensuel`.
 - T2.4 `cloneOperationToMoisSuivant` : copier `reserve` à l'identique (montant repris).
+- T2.6 Paramétrage des sous-catégories autorisées en base (collection/documents, migration d'init avec les 3 sous-catégories ; aucun écran).
+- T2.7 Seuil de pré-alerte (80 % par défaut) exposé par l'API (`alerte` : NONE / PRE_ALERTE / DEPASSEMENT).
 - T2.5 Validation d'entrée (sanitation, montant, unicité par sous-catégorie/mois, sous-catégories autorisées) ; refus de tout changement d'état de la réserve ; dépassement jamais bloquant.
 - **Preuves :** `mvn clean test -f operations/pom.xml`, revue code + sécurité, contrat OpenAPI.
 
