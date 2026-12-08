@@ -78,10 +78,13 @@ public class OperationsService implements IOperationsAppProvider {
      * @param totauxSsCategoriesMap map des totaux par sous catégorie
      */
     @Override
-    public void calculSoldes(List<LigneOperation> operations, BudgetMensuel.Soldes soldes,
+    public void calculSoldes(List<LigneOperation> operationsBudget, BudgetMensuel.Soldes soldes,
                              Map<String, TotauxCategorie> totauxCategorieMap,
                              Map<String, TotauxCategorie> totauxSsCategoriesMap,
                              Map<String, TotauxCategorie> totauxTypesCategoriesMap) {
+
+        // Liste absente : aucun total à calculer (jamais de NullPointerException)
+        final List<LigneOperation> operations = operationsBudget != null ? operationsBudget : List.of();
 
         // Réserves (ADR-014) : restant et alerte calculés ; la valeur prise en compte dans les soldes est le restant (état figé : prévue)
         final Map<String, Double> valeursReserves = ReserveUtils.calculReserves(operations);
