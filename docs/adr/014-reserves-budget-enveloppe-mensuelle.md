@@ -1,7 +1,7 @@
 # ADR 014 — Réserves de budget : enveloppe mensuelle par sous-catégorie
 
 **Date :** 2026-12-08
-**Statut :** Proposée
+**Statut :** Acceptée (Gate #1, 2026-12-08)
 **Décideurs :** 🟠 ARCos + 👤 Développeur humain
 
 ---
