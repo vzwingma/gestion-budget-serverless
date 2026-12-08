@@ -51,5 +51,9 @@ Issue #215 : gérer des réserves (Courses, Carburant…) avec décompte automat
 - Contrat API étendu de façon optionnelle ; plan IHM 016 associé.
 - Écritures soumises au verrou optimiste (ADR-011).
 
+## Mise en œuvre
+
+Livrée par le plan 013 (phases 2 et 3, 2026-12-08) : `ReserveUtils`, `LigneOperation.Reserve`, `ReserveAlerteEnum`, `SsCategorieOperations.reserveAutorisee`. Documentation : `docs/ARCHITECTURE.md` § Réserves mensuelles.
+
 ## Références
 Plan 013 ; issue #215 ; ADR-011.

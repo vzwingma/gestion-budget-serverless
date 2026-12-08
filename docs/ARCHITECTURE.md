@@ -240,7 +240,8 @@ gestion-budget-serverless/
 │   │   ├── ComptesRestClientMetricsFilter.java               # Filtre du client comptes
 │   │   └── ParametragesRestClientMetricsFilter.java          # Filtre du client parametrages
 │   └── utils/
-│       └── BudgetDataUtils.java                  # Clonage opérations, calculs
+│       ├── BudgetDataUtils.java                  # Clonage opérations, calculs
+│       └── ReserveUtils.java                     # Réserves mensuelles : restant, alerte (ADR-014)
 │
 └── docs/
     ├── ARCHITECTURE.md                           # Ce fichier
@@ -428,6 +429,16 @@ Création (`POST /budgets/v2/{idBudget}/operations`) et modification (`POST …/
 - `isSsCategorieRemboursable(null)` (ou id nul) → `false` : pas d'opération de remboursement, aucun appel à `parametrages` pour la catégorie de remboursement.
 - `OperationsService.calculSoldes` : l'opération est **comptée** dans les soldes (maintenant / fin de mois) et dans le **total par catégorie** ; elle est **absente** des totaux par sous-catégorie et par type, avec un log **WARN**.
 - Non traité : pas de complément de `etat` / `valeur` nuls, pas de règle spéciale pour la catégorie. Côté IHM, la sous-catégorie reste obligatoire (appel direct ou autre client uniquement).
+
+### Réserves mensuelles (ADR-014, plan 013, issue #215)
+
+Une **réserve** est une `LigneOperation` portant un sous-objet optionnel `reserve` (`restant`, `alerte`) : enveloppe mensuelle d'une sous-catégorie (ex. Carburant). Absent = opération normale (contrat inchangé, pas de migration).
+
+- **Montant prévu** : la `valeur` de la ligne (dépense : négative), modifiable comme toute opération ; reconduit à l'identique au mois suivant (`cloneOperationToMoisSuivant`, reserve recopiée vide, état prévue).
+- **Calcul à la lecture** (`ReserveUtils`, appelé par `OperationsService.calculSoldes`) : consommation = Σ opérations réalisées et prévues de la sous-catégorie hors réserve ; `restant = max(0, |valeur| - consommation)` ; la valeur prise en compte dans les soldes et totaux est le restant. Le restant n'est donc jamais négatif : prévision de la sous-catégorie = `max(réserve, Σ opérations)`.
+- **Alerte** : `AUCUNE`, `PRE_ALERTE` (consommation ≥ 80 % de la réserve), `DEPASSEMENT` (consommation > réserve). Jamais bloquant.
+- **État figé** : une réserve est toujours « prévue » ; tout autre état est refusé (400). Une seule réserve par sous-catégorie et par mois (409).
+- **Sous-catégories autorisées** : champ `reserveAutorisee` des sous-catégories du paramétrage (base uniquement, aucun écran) ; refus (400) sinon.
 
 ### Virement interne (`POST /budgets/v2/{idBudget}/operations/versCompte/{idCompte}`) — ADR-007
 
