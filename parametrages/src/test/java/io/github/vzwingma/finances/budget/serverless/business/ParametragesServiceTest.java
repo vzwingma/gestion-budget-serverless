@@ -86,6 +86,31 @@ class ParametragesServiceTest {
     }
 
 
+    /**
+     * Réserves (ADR-014, issue #215) : le flag `reserveAutorisee` de la base doit être exposé par la sous-catégorie
+     * (régression : le clone de la sous-catégorie ne le copiait pas, `operations` refusait toute réserve en 400).
+     */
+    @Test
+    void testGetSsCategorieById_exposeReserveAutorisee() {
+        var categories = MockDataCategoriesOperations.getListeTestCategories();
+        SsCategorieOperations ssCategorieBase = categories.getFirst().getListeSSCategories().stream()
+                .filter(ss -> "467496e4-9059-4b9b-8773-21f230c8c5c6".equals(ss.getId())).findFirst().orElseThrow();
+        ssCategorieBase.setReserveAutorisee(true);
+        when(parametrageServiceProvider.chargeCategories()).thenAnswer(invocation -> Multi.createFrom().items(categories.stream()));
+
+        SsCategorieOperations ssCat = (SsCategorieOperations) parametrageAppProvider.getCategorieById("467496e4-9059-4b9b-8773-21f230c8c5c6").await().indefinitely();
+        assertTrue(ssCat.isReserveAutorisee());
+
+        CategorieOperations parente = parametrageAppProvider.getCategories().await().indefinitely().getFirst();
+        assertTrue(parente.getListeSSCategories().stream().anyMatch(SsCategorieOperations::isReserveAutorisee));
+    }
+
+    @Test
+    void testGetSsCategorieById_reserveNonAutoriseeParDefaut() {
+        SsCategorieOperations ssCat = (SsCategorieOperations) parametrageAppProvider.getCategorieById("467496e4-9059-4b9b-8773-21f230c8c5c6").await().indefinitely();
+        assertFalse(ssCat.isReserveAutorisee());
+    }
+
     @Test
     void testGetCategorieById_correspondanceSousCategorieUlterieureRemplaceCategorie() {
         String idCommun = "id-commun";
