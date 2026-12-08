@@ -1,7 +1,7 @@
 # Plan d'Action 013 — Réserves de budget (issue #215), volet backend
 
 **Date création :** 2026-12-08
-**Statut :** 📝 Proposé — règle de solde validée ; en attente Gate #0 (choix de solution) puis Gate #1
+**Statut :** 📝 Gate #0 GO (2026-12-08) — en attente Gate #1 (validation du plan)
 **Porteur :** ⚫ MAINa
 **Origine :** issue #215 « intégrer la notion de réserve (avec maj auto du décompte) ».
 **Plan jumeau IHM :** `gestion-budget-ihm/.claude/plans/016_reserves_budget.plan.md`
@@ -93,8 +93,8 @@ Tranché par le 👤 : reconduction à l'identique ; unicité par sous-catégori
 ## 📒 Journal des gates
 | Gate | Date | Décision 👤 | Notes |
 |---|---|---|---|
-| #0 | — | — | — |
-| #1 | — | — | — |
+| #0 | 2026-12-08 | GO | Option A (réserve = ligne d'opération + sous-objet `reserve`, état figé « prévue »), règle de solde validée, config en base, pré-alerte 80 % |
+| #1 | — | en attente | Validation du plan |
 | #2 | — | — | — |
 | #3 | — | — | — |
 | #4 | — | — | — |

@@ -16,7 +16,7 @@ Issue #215 : gérer des réserves (Courses, Carburant…) avec décompte automat
 
 ## Alternatives considérées
 
-### Option A : ligne d'opération marquée ✅ (recommandée)
+### Option A : ligne d'opération marquée ✅ (retenue au Gate #0, 2026-12-08)
 - **Avantages** : peu de changements, aligné sur le geste actuel, reconduction via le clonage existant, pas de nouvelle collection ni d'appel inter-service, contrat rétrocompatible.
 - **Inconvénients** : réajustement mensuel porté par la ligne du budget.
 
