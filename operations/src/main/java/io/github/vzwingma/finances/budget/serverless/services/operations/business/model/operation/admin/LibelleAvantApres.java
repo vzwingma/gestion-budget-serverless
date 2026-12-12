@@ -2,6 +2,7 @@ package io.github.vzwingma.finances.budget.serverless.services.operations.busine
 
 import lombok.Getter;
 import lombok.Setter;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 
 /**
@@ -14,7 +15,9 @@ import lombok.Setter;
  */
 @Getter @Setter
 public class LibelleAvantApres {
+    @Schema(description = "Libellé avant consolidation", required = true)
     private String avant;
+    @Schema(description = "Libellé après consolidation", required = true)
     private String apres;
 
 }
