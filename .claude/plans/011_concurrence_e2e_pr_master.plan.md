@@ -1,7 +1,7 @@
 # Plan d'Action 011 — Les runs PR n'annulent plus les e2e / déploiements QUA de master
 
 **Date création :** 2026-12-06
-**Statut :** 🚧 En cours — PR ouverte, attente validation 👤 (merge par le 👤)
+**Statut :** 🏁 Clôturé — PR #271 fusionnée le 2026-12-06
 **Porteur :** ⚫ MAINa
 **Origine :** suivi de la clôture du plan 009 (e2e QUA). Plan jumeau : IHM 015.
 **ADR :** aucun (correctif d'outillage CI, sans décision d'architecture applicative).
