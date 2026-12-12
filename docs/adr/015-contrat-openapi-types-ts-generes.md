@@ -3,7 +3,7 @@
 ---
 
 **Date :** 2026-12-12
-**Statut :** Proposée (avant Gate #1)
+**Statut :** Acceptée (Gate #1 GO 👤, 2026-12-12 ; implémentation mergée : PR #280)
 **Décideurs :** 🟠 ARCos + 👤 Développeur humain
 
 ---
@@ -34,3 +34,7 @@ Les 4 microservices exposent déjà un schéma OpenAPI (`quarkus-smallrye-openap
 - Backend : schéma exporté de façon déterministe (build) et enrichi (`@Schema`, nullabilité, enums) ; check CI de dérive.
 - IHM : types générés remplaçant progressivement les modèles manuels (cf. plan IHM 017, ADR IHM 011).
 - Toute évolution de DTO reste couplée IHM ↔ backend (point d'attention existant).
+
+## Mise en œuvre
+
+Schémas versionnés dans `docs/openapi/`, contrôle de dérive en CI (`build-on-master.yml`), `@Schema` complétés. Voir `docs/ARCHITECTURE.md`, « Contrat OpenAPI versionné ».
