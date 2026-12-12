@@ -1,7 +1,7 @@
 # Plan d'Action 010 — CI backend : cache Maven par job et relances sur 429 Maven Central
 
 **Date création :** 2026-12-06
-**Statut :** 🚧 En cours — PR ouverte, attente gate de validation groupé 👤 (merge par le 👤)
+**Statut :** 🏁 Clôturé — PR #264 fusionnée le 2026-12-06
 **Porteur :** ⚫ MAINa
 **Origine :** depuis le 2026-12-05, échecs répétés du CI (`Build µS Comptes`…) sur `429 Too Many Requests` de Maven Central ; un relancement manuel suffit à chaque fois. Hors plan 009 (e2e), traité en parallèle sur une branche séparée.
 **ADR :** aucun (correctif d'outillage CI, sans décision d'architecture applicative).
@@ -37,4 +37,4 @@
 
 | Gate | Date | Décision |
 |---|---|---|
-| Validation groupée (code CI + doc) | — | En attente 👤 |
+| Validation groupée (code CI + doc) | 2026-12-06 | ✅ GO 👤 (PR #264 fusionnée) |
