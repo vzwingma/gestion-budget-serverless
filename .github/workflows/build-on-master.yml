@@ -196,6 +196,14 @@ jobs:
           path: /home/runner/work/gestion-budget-serverless/gestion-budget-serverless/${{ matrix.module }}/target/function.zip
           if-no-files-found: error
           overwrite: true
+      # Schéma OpenAPI du service (plan 014 T2.3, ADR-015) : source des types TS de l'IHM
+      - uses: actions/upload-artifact@v7
+        name: Upload schéma OpenAPI ${{ matrix.display }}
+        with:
+          name: openapi-${{ matrix.module }}
+          path: ${{ matrix.module }}/target/openapi/
+          if-no-files-found: warn
+          overwrite: true
 
   ###########################
   #          DEPLOY         #

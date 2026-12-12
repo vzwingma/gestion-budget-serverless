@@ -15,3 +15,6 @@
 - T2.1 : `requiredMode` sur `LigneOperation`, `BudgetMensuel`, `CompteBancaire`, `CategorieOperations` (champs toujours présents) ; `@Schema(name=…)` sur classes internes (`Reserve`, `AddInfos`, `Mensualite`, `Soldes`) ; `Utilisateur` non exposé (entité), pas d'annotation.
 - T2.3 publication du schéma ; T2.4 job CI de dérive — reportés tant que l'export n'est pas confirmé en CI.
 - T1.2 point 1 (format réel des dates) à trancher sur le schéma généré.
+
+## T2.3 (ajouté)
+- `build-on-master.yml` : artefact `openapi-<module>` (`<module>/target/openapi/`) à chaque build µS ; `if-no-files-found: warn` tant que l'export n'est pas confirmé (passer à `error` ensuite).
