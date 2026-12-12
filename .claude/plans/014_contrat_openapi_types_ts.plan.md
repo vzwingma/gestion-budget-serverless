@@ -1,0 +1,37 @@
+# Plan d'Action 014 — Contrat OpenAPI exploitable pour la génération des types TS (IHM)
+
+**Date création :** 2026-12-12
+**Statut :** 📝 Proposé — attente Gate #1 (validation plan par 👤)
+**Porteur :** ⚫ MAINa
+**Origine :** étude Protobuf vs OpenAPI (Gate #0 : option 2 retenue). Plan jumeau : IHM 017.
+**ADR :** [ADR-015](../../docs/adr/015-contrat-openapi-types-ts-generes.md) `Proposée`.
+
+## Objectif
+Rendre le schéma OpenAPI des 4 services complet, exact et exportable de façon déterministe, pour que l'IHM génère ses types TS.
+
+## Critères d'acceptation
+- Schéma exporté par service (`comptes`, `operations`, `parametrages`, `utilisateurs`) au build, sans démarrage de serveur ni Mongo.
+- DTO exposés annotés : description, nullabilité (`required`), enums, formats date/montant cohérents avec le JSON réel.
+- Check CI : le schéma publié diffère-t-il du dernier validé → signalé (non bloquant en phase 1).
+- Aucun changement de comportement runtime ; tests existants verts, couverture ≥ 80 %.
+
+## Phases
+| Phase | Agent | Tâches |
+|---|---|---|
+| 1 Audit | 🟠 ARCos | T1.1 inventaire DTO exposés vs `@Schema` (11 fichiers annotés à date) ; T1.2 écarts schéma ↔ JSON réel (Instant/LocalDate, `BigDecimal`/double, enums, champs nuls, `reserve` ADR-014) |
+| 2 Implémentation | 🔵 DEVon | T2.1 `@Schema` manquants/`required` ; T2.2 export statique du schéma (`quarkus.smallrye-openapi.store-schema-directory` ou équivalent) ; T2.3 publication du schéma (artefact CI / GitHub Pages `/openapi/`) ; T2.4 job CI de dérive |
+| 3 Tests | 🟢 QALvin | T3.1 test de conformité schéma ↔ sérialisation Jackson des DTO clés ; T3.2 non-régression |
+| 4 Doc | 🟣 DOCly | T4.1 `docs/ARCHITECTURE.md`, README, ADR-015 → `Acceptée` ; index plans |
+
+Gates : #1 plan → #2 code → #3 tests → #4 doc/clôture (`GO` / `AJUSTER` / `STOP`).
+
+## Risques
+- Schéma Quarkus ≠ JSON réel (sérialiseurs custom/codecs) → T1.2 + T3.1.
+- Changement de contrat inter-dépôts : séquence backend (publication) puis IHM (consommation).
+- Hors périmètre : transport, sécurité, Protobuf.
+
+## Journal des gates
+| Gate | Date | Décision | Commentaire |
+|---|---|---|---|
+| #0 | 2026-12-12 | ✅ GO | 👤 : « Plan 2 » (OpenAPI → TS) |
+| #1 | — | ⏳ | — |
