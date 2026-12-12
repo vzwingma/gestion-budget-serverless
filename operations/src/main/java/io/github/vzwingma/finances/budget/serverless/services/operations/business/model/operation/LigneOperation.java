@@ -46,7 +46,7 @@ public class LigneOperation extends AbstractAPIObjectModel implements Comparable
     private String id;
 
     // Libellé
-    @Schema(description = "Libellé")
+    @Schema(description = "Libellé", requiredMode = Schema.RequiredMode.REQUIRED)
     private String libelle;
 
     // Catégorie
@@ -56,13 +56,13 @@ public class LigneOperation extends AbstractAPIObjectModel implements Comparable
     private SsCategorie ssCategorie;
 
     // Type de dépense
-    @Schema(description = "Type de dépense")
+    @Schema(description = "Type de dépense", requiredMode = Schema.RequiredMode.REQUIRED)
     private OperationTypeEnum typeOperation;
     // Etat de la ligne
-    @Schema(description = "Etat de l'opération")
+    @Schema(description = "Etat de l'opération", requiredMode = Schema.RequiredMode.REQUIRED)
     private OperationEtatEnum etat;
     // Valeur
-    @Schema(description = "Valeur")
+    @Schema(description = "Valeur", requiredMode = Schema.RequiredMode.REQUIRED)
     private Double valeur;
 
     // Périodicité
@@ -214,7 +214,7 @@ public class LigneOperation extends AbstractAPIObjectModel implements Comparable
     @Getter
     @Setter
     @NoArgsConstructor
-    @Schema(description = "Catégorie")
+    @Schema(description = "Catégorie", name = "LigneOperationCategorie")
     public static class Categorie implements Serializable {
 
         @Serial
@@ -237,7 +237,7 @@ public class LigneOperation extends AbstractAPIObjectModel implements Comparable
     @Getter
     @Setter
     @NoArgsConstructor
-    @Schema(description = "Sous Catégorie")
+    @Schema(description = "Sous Catégorie", name = "LigneOperationSsCategorie")
     public static class SsCategorie extends Categorie {
 
         @Schema(description = "Type de catégorie")
@@ -248,7 +248,7 @@ public class LigneOperation extends AbstractAPIObjectModel implements Comparable
     @Getter
     @Setter
     @NoArgsConstructor
-    @Schema(description = "Données additionnelles")
+    @Schema(description = "Données additionnelles", name = "LigneOperationInfos")
     public static class AddInfos implements Serializable {
         @Serial
         private static final long serialVersionUID = -3109473021774203805L;
@@ -275,7 +275,7 @@ public class LigneOperation extends AbstractAPIObjectModel implements Comparable
     @Getter
     @Setter
     @NoArgsConstructor
-    @Schema(description = "Mensualite")
+    @Schema(description = "Mensualite", name = "LigneOperationMensualite")
     public static class Mensualite implements Serializable {
 
         @Serial
@@ -310,7 +310,7 @@ public class LigneOperation extends AbstractAPIObjectModel implements Comparable
     @Getter
     @Setter
     @NoArgsConstructor
-    @Schema(description = "Réserve mensuelle")
+    @Schema(description = "Réserve mensuelle", name = "LigneOperationReserve")
     public static class Reserve implements Serializable {
 
         @Serial
