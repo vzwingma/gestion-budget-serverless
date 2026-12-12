@@ -196,6 +196,28 @@ jobs:
           path: /home/runner/work/gestion-budget-serverless/gestion-budget-serverless/${{ matrix.module }}/target/function.zip
           if-no-files-found: error
           overwrite: true
+      # Schéma OpenAPI du service (plan 014 T2.3, ADR-015) : source des types TS de l'IHM
+      - uses: actions/upload-artifact@v7
+        name: Upload schéma OpenAPI ${{ matrix.display }}
+        with:
+          name: openapi-${{ matrix.module }}
+          path: ${{ matrix.module }}/target/openapi/
+          if-no-files-found: warn
+          overwrite: true
+      # Contrôle de dérive du contrat (plan 014 T2.4) : docs/openapi/<module>.json = schéma versionné (sans info.version, qui suit la version applicative)
+      - name: Contrôle de dérive du schéma OpenAPI ${{ matrix.display }}
+        run: |
+          gen="${{ matrix.module }}/target/openapi/openapi.json"
+          ref="docs/openapi/${{ matrix.module }}.json"
+          if [ ! -f "$gen" ]; then echo "::error::Schéma OpenAPI non généré : $gen"; exit 1; fi
+          jq -S 'del(.info.version)' "$gen" > /tmp/openapi.generated.json
+          if [ ! -f "$ref" ] || ! diff -q /tmp/openapi.generated.json "$ref" > /dev/null; then
+            echo "::error::Schéma OpenAPI de ${{ matrix.module }} différent de $ref : mettre à jour docs/openapi (contrat consommé par l'IHM)"
+            echo "===OPENAPI-BEGIN ${{ matrix.module }}==="
+            cat /tmp/openapi.generated.json
+            echo "===OPENAPI-END ${{ matrix.module }}==="
+            exit 1
+          fi
 
   ###########################
   #          DEPLOY         #

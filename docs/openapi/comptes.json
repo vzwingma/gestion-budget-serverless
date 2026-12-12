@@ -1,0 +1,245 @@
+{
+  "components": {
+    "schemas": {
+      "CategorieParente": {
+        "description": "Catégorie parente de la sous catégorie",
+        "properties": {
+          "id": {
+            "description": "id Catégorie parente",
+            "type": "string"
+          },
+          "libelle": {
+            "description": "Libelle Catégorie parente",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "CompteBancaire": {
+        "properties": {
+          "actif": {
+            "description": "Etat d'activité",
+            "type": "boolean"
+          },
+          "id": {
+            "description": "Identifiant",
+            "type": "string"
+          },
+          "itemIcon": {
+            "description": "Icone",
+            "type": "string"
+          },
+          "libelle": {
+            "description": "Libellé du compte",
+            "type": "string"
+          },
+          "ordre": {
+            "description": "n° d'ordre",
+            "format": "int32",
+            "type": "integer"
+          },
+          "proprietaires": {
+            "description": "Propriétaires du compte",
+            "items": {
+              "$ref": "#/components/schemas/Proprietaire"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "Date": {
+        "examples": [
+          "2022-03-10"
+        ],
+        "format": "date",
+        "type": "string"
+      },
+      "Info": {
+        "properties": {
+          "description": {
+            "description": "Description du service",
+            "type": "string"
+          },
+          "nom": {
+            "description": "Nom du service",
+            "type": "string"
+          },
+          "version": {
+            "description": "Version applicative",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nom",
+          "version",
+          "description"
+        ],
+        "type": "object"
+      },
+      "ObjectId": {
+        "properties": {
+          "date": {
+            "$ref": "#/components/schemas/Date"
+          },
+          "nonce": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "timestamp": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "Proprietaire": {
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ObjectId"
+          },
+          "login": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "SecurityScheme": {
+        "description": "Authentication",
+        "openIdConnectUrl": "https://accounts.google.com/.well-known/openid-configuration",
+        "type": "openIdConnect"
+      }
+    }
+  },
+  "info": {
+    "contact": {
+      "email": "vincent.zwingmann@github.com",
+      "name": "Vincent Zwingmann"
+    },
+    "description": "API du service de comptes",
+    "license": {
+      "name": "Apache 2.0",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0.html"
+    },
+    "title": "Gestion de Budgets : µService de comptes"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/comptes/v2/_info": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Info"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Info",
+        "tags": [
+          "application"
+        ]
+      }
+    },
+    "/comptes/v2/tous": {
+      "get": {
+        "description": "Comptes d'un utilisateur",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompteBancaire"
+                }
+              }
+            },
+            "description": "Opération réussie"
+          },
+          "401": {
+            "description": "L'utilisateur doit être authentifié"
+          },
+          "403": {
+            "description": "L'opération n'est pas autorisée"
+          },
+          "404": {
+            "description": "Session introuvable"
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "USER_COMPTES"
+            ]
+          }
+        ],
+        "summary": "Get Comptes Utilisateur",
+        "tags": [
+          "operations"
+        ]
+      }
+    },
+    "/comptes/v2/{idCompte}": {
+      "get": {
+        "description": "Compte d'un utilisateur",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "idCompte",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompteBancaire"
+                }
+              }
+            },
+            "description": "Opération réussie"
+          },
+          "401": {
+            "description": "L'utilisateur doit être authentifié"
+          },
+          "403": {
+            "description": "L'opération n'est pas autorisée"
+          },
+          "404": {
+            "description": "Données introuvables"
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "USER_COMPTES"
+            ]
+          }
+        ],
+        "summary": "Get Compte Utilisateur",
+        "tags": [
+          "operations"
+        ]
+      }
+    }
+  },
+  "tags": [
+    {
+      "description": "Gestion de budget",
+      "name": "application"
+    },
+    {
+      "description": "Operations en rapport avec les comptes",
+      "name": "operations"
+    }
+  ]
+}

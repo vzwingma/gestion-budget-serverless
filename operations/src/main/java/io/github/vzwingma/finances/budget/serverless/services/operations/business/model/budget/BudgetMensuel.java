@@ -47,17 +47,17 @@ public class BudgetMensuel extends AbstractAPIObjectModel {
     /**
      * Mois du budget (au sens CALENDAR)
      */
-    @Schema(description = "Mois du budget")
+    @Schema(description = "Mois du budget", required = true)
     private Month mois;
     /**
      * année du budget
      */
-    @Schema(description = "Année du budget")
+    @Schema(description = "Année du budget", required = true)
     private int annee;
     /**
      * Budget actif
      */
-    @Schema(description = "Etat d'activité")
+    @Schema(description = "Etat d'activité", required = true)
     private boolean actif = false;
 
     //@Transient
@@ -80,18 +80,18 @@ public class BudgetMensuel extends AbstractAPIObjectModel {
     /**
      * Compte bancaire
      */
-    @Schema(description = "Id du compte bancaire")
+    @Schema(description = "Id du compte bancaire", required = true)
     private String idCompteBancaire;
 
     /**
      * Liste des opérations
      */
-    @Schema(description = "Liste des opérations")
+    @Schema(description = "Liste des opérations", required = true)
     private List<LigneOperation> listeOperations = new ArrayList<>();
     /**
      * Résultats Totaux
      */
-    @Schema(description = "Soldes")
+    @Schema(description = "Soldes", required = true)
     private Soldes soldes = new Soldes();
     @Schema(description = "Totaux par catégorie")
     private Map<String, TotauxCategorie> totauxParCategories = new HashMap<>();
@@ -142,7 +142,7 @@ public class BudgetMensuel extends AbstractAPIObjectModel {
      */
     @Getter
     @NoArgsConstructor
-    @Schema(description = "Soldes")
+    @Schema(description = "Soldes", name = "BudgetSoldes")
     public static class Soldes implements Serializable {
 
         @Serial

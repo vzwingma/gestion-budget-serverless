@@ -1,0 +1,217 @@
+{
+  "components": {
+    "schemas": {
+      "AbstractCategorieOperations": {
+        "type": "object"
+      },
+      "CategorieOperationTypeEnum": {
+        "enum": [
+          "REVENUS",
+          "ESSENTIEL",
+          "PLAISIR",
+          "ECONOMIES",
+          "IMPREVUS",
+          "EXTRAS"
+        ],
+        "type": "string"
+      },
+      "CategorieOperations": {
+        "properties": {
+          "actif": {
+            "description": "Etat d'activité",
+            "type": "boolean"
+          },
+          "id": {
+            "description": "Identifiant",
+            "type": "string"
+          },
+          "libelle": {
+            "description": "Libellé",
+            "type": "string"
+          },
+          "listeSSCategories": {
+            "description": "Liste des sous catégories",
+            "items": {
+              "$ref": "#/components/schemas/SsCategorieOperations"
+            },
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "type": "object"
+      },
+      "CategorieParente": {
+        "description": "Catégorie parente de la sous catégorie",
+        "properties": {
+          "id": {
+            "description": "id Catégorie parente",
+            "type": "string"
+          },
+          "libelle": {
+            "description": "Libelle Catégorie parente",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "Info": {
+        "properties": {
+          "description": {
+            "description": "Description du service",
+            "type": "string"
+          },
+          "nom": {
+            "description": "Nom du service",
+            "type": "string"
+          },
+          "version": {
+            "description": "Version applicative",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nom",
+          "version",
+          "description"
+        ],
+        "type": "object"
+      },
+      "SsCategorieOperations": {
+        "properties": {
+          "actif": {
+            "description": "Etat d'activité",
+            "type": "boolean"
+          },
+          "categorieParente": {
+            "$ref": "#/components/schemas/CategorieParente",
+            "description": "Catégorie parente",
+            "type": "object"
+          },
+          "id": {
+            "description": "Identifiant",
+            "type": "string"
+          },
+          "libelle": {
+            "description": "Libellé",
+            "type": "string"
+          },
+          "reserveAutorisee": {
+            "description": "Une réserve mensuelle est autorisée sur cette sous-catégorie",
+            "type": "boolean"
+          },
+          "type": {
+            "$ref": "#/components/schemas/CategorieOperationTypeEnum",
+            "description": "Type de catégorie",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "SecurityScheme": {
+        "description": "Authentication",
+        "openIdConnectUrl": "https://accounts.google.com/.well-known/openid-configuration",
+        "type": "openIdConnect"
+      }
+    }
+  },
+  "info": {
+    "contact": {
+      "email": "vincent.zwingmann@github.com",
+      "name": "Vincent Zwingmann"
+    },
+    "description": "API du service de budgets",
+    "license": {
+      "name": "Apache 2.0",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0.html"
+    },
+    "title": "Gestion de Budgets : µService de paramétrages"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/parametres/v2/_info": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Info"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Info",
+        "tags": [
+          "application"
+        ]
+      }
+    },
+    "/parametres/v2/categories": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CategorieOperations"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Get Categories",
+        "tags": [
+          "parametrages"
+        ]
+      }
+    },
+    "/parametres/v2/categories/{idCategorie}": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "idCategorie",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AbstractCategorieOperations"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Get Categorie By Id",
+        "tags": [
+          "parametrages"
+        ]
+      }
+    }
+  },
+  "tags": [
+    {
+      "description": "Gestion de budget",
+      "name": "application"
+    },
+    {
+      "description": "Operations en rapport avec le paramétrage",
+      "name": "parametrages"
+    }
+  ]
+}
