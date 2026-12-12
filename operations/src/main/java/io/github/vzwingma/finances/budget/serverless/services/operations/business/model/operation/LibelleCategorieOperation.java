@@ -11,12 +11,12 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  */
 @Getter @Setter
 public class LibelleCategorieOperation {
-    @Schema(description = "Libellé de l'opération", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "Libellé de l'opération", required = true)
     private String libelle;
     @Schema(description = "Identifiant de catégorie")
     private String categorieId;
     @Schema(description = "Identifiant de sous-catégorie")
     private String ssCategorieId;
-    @Schema(description = "Nombre d'occurrences", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "Nombre d'occurrences", required = true)
     private int nbOccurrences;
 }

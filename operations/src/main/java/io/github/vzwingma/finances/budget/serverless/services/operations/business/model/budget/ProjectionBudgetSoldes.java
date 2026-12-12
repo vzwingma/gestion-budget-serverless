@@ -18,17 +18,17 @@ public class ProjectionBudgetSoldes {
     /**
      * Mois du budget (au sens CALENDAR)
      */
-    @Schema(description = "Mois du budget", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "Mois du budget", required = true)
     private Month mois;
     /**
      * année du budget
      */
-    @Schema(description = "Année du budget", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "Année du budget", required = true)
     private int annee;
     /**
      * Budget actif
      */
-    @Schema(description = "Budget actif (ouvert)", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "Budget actif (ouvert)", required = true)
     private boolean actif = false;
 
     /**
@@ -39,16 +39,16 @@ public class ProjectionBudgetSoldes {
     /**
      * Compte bancaire
      */
-    @Schema(description = "Identifiant du compte bancaire", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "Identifiant du compte bancaire", required = true)
     private String idCompteBancaire;
     /**
      * Résultats Totaux
      */
-    @Schema(description = "Soldes du budget", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "Soldes du budget", required = true)
     private BudgetMensuel.Soldes soldes = new BudgetMensuel.Soldes();
     /**
      * Totaux par catégories
      */
-    @Schema(description = "Totaux par catégorie (clé = id de catégorie)", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "Totaux par catégorie (clé = id de catégorie)", required = true)
     private Map<String, TotauxCategorie> totauxParCategories = new HashMap<>();
 }

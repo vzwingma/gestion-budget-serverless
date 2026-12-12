@@ -15,9 +15,9 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  */
 @Getter @Setter
 public class LibelleAvantApres {
-    @Schema(description = "Libellé avant consolidation", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "Libellé avant consolidation", required = true)
     private String avant;
-    @Schema(description = "Libellé après consolidation", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "Libellé après consolidation", required = true)
     private String apres;
 
 }

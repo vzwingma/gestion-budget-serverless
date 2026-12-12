@@ -22,11 +22,11 @@ public class Info extends AbstractAPIObjectModel {
     @Serial
     private static final long serialVersionUID = 1415425535189056299L;
 
-    @Schema(description = "Nom du service", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "Nom du service", required = true)
     String nom;
-    @Schema(description = "Version applicative", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "Version applicative", required = true)
     String version;
-    @Schema(description = "Description du service", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "Description du service", required = true)
     String description;
 
     public Info(String applicationName, String applicationVersion) {

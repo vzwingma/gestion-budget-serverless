@@ -46,7 +46,7 @@ public class LigneOperation extends AbstractAPIObjectModel implements Comparable
     private String id;
 
     // Libellé
-    @Schema(description = "Libellé", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "Libellé", required = true)
     private String libelle;
 
     // Catégorie
@@ -56,13 +56,13 @@ public class LigneOperation extends AbstractAPIObjectModel implements Comparable
     private SsCategorie ssCategorie;
 
     // Type de dépense
-    @Schema(description = "Type de dépense", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "Type de dépense", required = true)
     private OperationTypeEnum typeOperation;
     // Etat de la ligne
-    @Schema(description = "Etat de l'opération", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "Etat de l'opération", required = true)
     private OperationEtatEnum etat;
     // Valeur
-    @Schema(description = "Valeur", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "Valeur", required = true)
     private Double valeur;
 
     // Périodicité
