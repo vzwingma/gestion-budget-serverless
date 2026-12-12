@@ -1,10 +1,10 @@
 # Plan d'Action 014 — Contrat OpenAPI exploitable pour la génération des types TS (IHM)
 
 **Date création :** 2026-12-12
-**Statut :** 🚧 Phase 1 livrée — Gate #1 GO ; attente GO Phase 2
+**Statut :** ✅ Livré (PR #280 mergée) — doc Phase 4 livrée, attente Gate #4 (clôture)
 **Porteur :** ⚫ MAINa
 **Origine :** étude Protobuf vs OpenAPI (Gate #0 : option 2 retenue). Plan jumeau : IHM 017.
-**ADR :** [ADR-015](../../docs/adr/015-contrat-openapi-types-ts-generes.md) `Proposée`.
+**ADR :** [ADR-015](../../docs/adr/015-contrat-openapi-types-ts-generes.md) `Acceptée`.
 
 ## Objectif
 Rendre le schéma OpenAPI des 4 services complet, exact et exportable de façon déterministe, pour que l'IHM génère ses types TS.
@@ -38,3 +38,6 @@ Gates : #1 plan → #2 code → #3 tests → #4 doc/clôture (`GO` / `AJUSTER` /
 | #1bis | 2026-12-12 | ✅ GO Phase 2 | 👤 « OK » ; implémentation partielle : [`014_reports/PHASE_2_implementation.md`](./014_reports/PHASE_2_implementation.md) |
 | #2 | — | ⏳ | validation code après build CI |
 | (ancien) | — | — | Phase 1 livrée : [`014_reports/PHASE_1_audit_dto.md`](./014_reports/PHASE_1_audit_dto.md) — attente GO pour Phase 2 |
+| #2 | 2026-12-12 | ✅ GO | 👤 « Go » ; PR #280 mergée (build, Sonar, CodeQL verts) |
+| #3 | 2026-12-12 | ✅ (CI) | Validation par la CI : contrôle de dérive (échec provoqué vérifié au 1er run), couverture Sonar 100 % sur code neuf. T3.1 (test Jackson ↔ schéma) non réalisé : couvert par la dérive + test de contrat IHM ; à reprendre si écart constaté |
+| #4 | — | ⏳ | doc : `docs/ARCHITECTURE.md`, `docs/openapi/README.md`, ADR-015 `Acceptée` |
