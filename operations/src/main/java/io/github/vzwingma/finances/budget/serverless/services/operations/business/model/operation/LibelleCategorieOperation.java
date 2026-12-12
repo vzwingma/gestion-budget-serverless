@@ -2,6 +2,7 @@ package io.github.vzwingma.finances.budget.serverless.services.operations.busine
 
 import lombok.Getter;
 import lombok.Setter;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 
 /**
@@ -10,8 +11,12 @@ import lombok.Setter;
  */
 @Getter @Setter
 public class LibelleCategorieOperation {
+    @Schema(description = "Libellé de l'opération", requiredMode = Schema.RequiredMode.REQUIRED)
     private String libelle;
+    @Schema(description = "Identifiant de catégorie")
     private String categorieId;
+    @Schema(description = "Identifiant de sous-catégorie")
     private String ssCategorieId;
+    @Schema(description = "Nombre d'occurrences", requiredMode = Schema.RequiredMode.REQUIRED)
     private int nbOccurrences;
 }

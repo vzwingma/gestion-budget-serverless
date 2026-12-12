@@ -35,4 +35,6 @@ Gates : #1 plan → #2 code → #3 tests → #4 doc/clôture (`GO` / `AJUSTER` /
 |---|---|---|---|
 | #0 | 2026-12-12 | ✅ GO | 👤 : « Plan 2 » (OpenAPI → TS) |
 | #1 | 2026-12-12 | ✅ GO | 👤 : « Go pour les Plans » |
-| #1bis | — | ⏳ | Phase 1 livrée : [`014_reports/PHASE_1_audit_dto.md`](./014_reports/PHASE_1_audit_dto.md) — attente GO pour Phase 2 |
+| #1bis | 2026-12-12 | ✅ GO Phase 2 | 👤 « OK » ; implémentation partielle : [`014_reports/PHASE_2_implementation.md`](./014_reports/PHASE_2_implementation.md) |
+| #2 | — | ⏳ | validation code après build CI |
+| (ancien) | — | — | Phase 1 livrée : [`014_reports/PHASE_1_audit_dto.md`](./014_reports/PHASE_1_audit_dto.md) — attente GO pour Phase 2 |

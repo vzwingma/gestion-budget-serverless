@@ -35,6 +35,7 @@ public class CompteBancaire extends AbstractAPIObjectModel {
     @Schema(description = "Libellé du compte")
     private String libelle;
     // Propriétaire du compte
+    @Schema(description = "Propriétaires du compte")
     private List<Proprietaire> proprietaires;
     // Icone
     @Schema(description = "Icone")
