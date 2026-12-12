@@ -1,7 +1,7 @@
 # Plan d'Action 014 — Contrat OpenAPI exploitable pour la génération des types TS (IHM)
 
 **Date création :** 2026-12-12
-**Statut :** 📝 Proposé — attente Gate #1 (validation plan par 👤)
+**Statut :** 🚧 Phase 1 livrée — Gate #1 GO ; attente GO Phase 2
 **Porteur :** ⚫ MAINa
 **Origine :** étude Protobuf vs OpenAPI (Gate #0 : option 2 retenue). Plan jumeau : IHM 017.
 **ADR :** [ADR-015](../../docs/adr/015-contrat-openapi-types-ts-generes.md) `Proposée`.
@@ -34,4 +34,5 @@ Gates : #1 plan → #2 code → #3 tests → #4 doc/clôture (`GO` / `AJUSTER` /
 | Gate | Date | Décision | Commentaire |
 |---|---|---|---|
 | #0 | 2026-12-12 | ✅ GO | 👤 : « Plan 2 » (OpenAPI → TS) |
-| #1 | — | ⏳ | — |
+| #1 | 2026-12-12 | ✅ GO | 👤 : « Go pour les Plans » |
+| #1bis | — | ⏳ | Phase 1 livrée : [`014_reports/PHASE_1_audit_dto.md`](./014_reports/PHASE_1_audit_dto.md) — attente GO pour Phase 2 |
