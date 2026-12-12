@@ -1,0 +1,1246 @@
+{
+  "components": {
+    "schemas": {
+      "BudgetMensuel": {
+        "properties": {
+          "actif": {
+            "description": "Etat d'activité",
+            "type": "boolean"
+          },
+          "annee": {
+            "description": "Année du budget",
+            "format": "int32",
+            "type": "integer"
+          },
+          "dateMiseAJour": {
+            "$ref": "#/components/schemas/LocalDateTime",
+            "description": "Date de mise à jour",
+            "type": "string"
+          },
+          "id": {
+            "description": "Identifiant",
+            "type": "string"
+          },
+          "idCompteBancaire": {
+            "description": "Id du compte bancaire",
+            "type": "string"
+          },
+          "listeOperations": {
+            "description": "Liste des opérations",
+            "items": {
+              "$ref": "#/components/schemas/LigneOperation"
+            },
+            "type": "array"
+          },
+          "mois": {
+            "$ref": "#/components/schemas/Month",
+            "description": "Mois du budget",
+            "type": "string"
+          },
+          "soldes": {
+            "$ref": "#/components/schemas/BudgetSoldes",
+            "description": "Soldes",
+            "type": "object"
+          },
+          "totauxParCategories": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/TotauxCategorie"
+            },
+            "description": "Totaux par catégorie",
+            "type": "object"
+          },
+          "totauxParSSCategories": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/TotauxCategorie"
+            },
+            "description": "Totaux par sous catégories",
+            "type": "object"
+          },
+          "totauxParTypeCategories": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/TotauxCategorie"
+            },
+            "description": "Totaux par type de catégories",
+            "type": "object"
+          }
+        },
+        "required": [
+          "mois",
+          "annee",
+          "actif",
+          "idCompteBancaire",
+          "listeOperations",
+          "soldes"
+        ],
+        "type": "object"
+      },
+      "BudgetSoldes": {
+        "description": "Soldes",
+        "properties": {
+          "soldeAtFinMoisCourant": {
+            "description": "Solde à la fin du mois courant",
+            "format": "double",
+            "type": "number"
+          },
+          "soldeAtFinMoisPrecedent": {
+            "description": "Solde à la fin du mois précédent",
+            "format": "double",
+            "type": "number"
+          },
+          "soldeAtMaintenant": {
+            "description": "Solde à date",
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "CategorieOperationTypeEnum": {
+        "enum": [
+          "REVENUS",
+          "ESSENTIEL",
+          "PLAISIR",
+          "ECONOMIES",
+          "IMPREVUS",
+          "EXTRAS"
+        ],
+        "type": "string"
+      },
+      "CategorieParente": {
+        "description": "Catégorie parente de la sous catégorie",
+        "properties": {
+          "id": {
+            "description": "id Catégorie parente",
+            "type": "string"
+          },
+          "libelle": {
+            "description": "Libelle Catégorie parente",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "Info": {
+        "properties": {
+          "description": {
+            "description": "Description du service",
+            "type": "string"
+          },
+          "nom": {
+            "description": "Nom du service",
+            "type": "string"
+          },
+          "version": {
+            "description": "Version applicative",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nom",
+          "version",
+          "description"
+        ],
+        "type": "object"
+      },
+      "LibelleAvantApres": {
+        "properties": {
+          "apres": {
+            "description": "Libellé après consolidation",
+            "type": "string"
+          },
+          "avant": {
+            "description": "Libellé avant consolidation",
+            "type": "string"
+          }
+        },
+        "required": [
+          "avant",
+          "apres"
+        ],
+        "type": "object"
+      },
+      "LigneOperation": {
+        "properties": {
+          "autresInfos": {
+            "$ref": "#/components/schemas/LigneOperationInfos",
+            "description": "Autres infos",
+            "type": "object"
+          },
+          "categorie": {
+            "$ref": "#/components/schemas/LigneOperationCategorie",
+            "description": "Catégorie",
+            "type": "object"
+          },
+          "etat": {
+            "$ref": "#/components/schemas/OperationEtatEnum",
+            "description": "Etat de l'opération",
+            "type": "string"
+          },
+          "id": {
+            "description": "Identifiant de l'opération",
+            "type": "string"
+          },
+          "libelle": {
+            "description": "Libellé",
+            "type": "string"
+          },
+          "mensualite": {
+            "$ref": "#/components/schemas/LigneOperationMensualite",
+            "description": "Opération périodique ?",
+            "type": "object"
+          },
+          "reserve": {
+            "$ref": "#/components/schemas/LigneOperationReserve",
+            "description": "Réserve mensuelle (enveloppe) : absent pour une opération normale. Le restant et l'alerte sont calculés par l'API",
+            "type": "object"
+          },
+          "ssCategorie": {
+            "$ref": "#/components/schemas/LigneOperationSsCategorie",
+            "description": "Sous catégorie",
+            "type": "object"
+          },
+          "statuts": {
+            "items": {
+              "$ref": "#/components/schemas/OperationStatutEnum"
+            },
+            "type": "array"
+          },
+          "typeOperation": {
+            "$ref": "#/components/schemas/OperationTypeEnum",
+            "description": "Type de dépense",
+            "type": "string"
+          },
+          "valeur": {
+            "description": "Valeur",
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "libelle",
+          "typeOperation",
+          "etat",
+          "valeur"
+        ],
+        "type": "object"
+      },
+      "LigneOperationCategorie": {
+        "description": "Catégorie",
+        "properties": {
+          "id": {
+            "description": "Id de la catégorie",
+            "type": "string"
+          },
+          "libelle": {
+            "description": "Libellé",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "LigneOperationInfos": {
+        "description": "Données additionnelles",
+        "properties": {
+          "auteur": {
+            "description": "Auteur",
+            "type": "string"
+          },
+          "dateCreate": {
+            "$ref": "#/components/schemas/LocalDateTime",
+            "description": "Date de création",
+            "type": "string"
+          },
+          "dateMaj": {
+            "$ref": "#/components/schemas/LocalDateTime",
+            "description": "Date de mise à jour",
+            "type": "string"
+          },
+          "dateOperation": {
+            "$ref": "#/components/schemas/LocalDate",
+            "description": "Date de validation",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "LigneOperationMensualite": {
+        "description": "Mensualite",
+        "properties": {
+          "dateFin": {
+            "$ref": "#/components/schemas/LocalDate",
+            "description": "Date de fin de la périodicité",
+            "type": "string"
+          },
+          "periode": {
+            "$ref": "#/components/schemas/OperationPeriodiciteEnum",
+            "description": "Mensualité pour les opérations périodiques. de 1 (mensuelle) à 12 (annuelle)",
+            "type": "string"
+          },
+          "prochaineEcheance": {
+            "description": "nb mois avant la prochaine échéance",
+            "format": "int32",
+            "type": "integer"
+          },
+          "rangPeriode": {
+            "description": "Rang de la période",
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "LigneOperationReserve": {
+        "description": "Réserve mensuelle",
+        "properties": {
+          "alerte": {
+            "$ref": "#/components/schemas/ReserveAlerteEnum",
+            "description": "Niveau d'alerte (calculé par l'API)",
+            "type": "string"
+          },
+          "restant": {
+            "description": "Montant restant de la réserve (calculé par l'API, jamais négatif)",
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "LigneOperationSsCategorie": {
+        "description": "Sous Catégorie",
+        "properties": {
+          "id": {
+            "description": "Id de la catégorie",
+            "type": "string"
+          },
+          "libelle": {
+            "description": "Libellé",
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/CategorieOperationTypeEnum",
+            "description": "Type de catégorie",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "LocalDate": {
+        "examples": [
+          "2022-03-10"
+        ],
+        "format": "date",
+        "type": "string"
+      },
+      "LocalDateTime": {
+        "examples": [
+          "2022-03-10T12:15:50"
+        ],
+        "format": "date-time",
+        "type": "string"
+      },
+      "Month": {
+        "enum": [
+          "JANUARY",
+          "FEBRUARY",
+          "MARCH",
+          "APRIL",
+          "MAY",
+          "JUNE",
+          "JULY",
+          "AUGUST",
+          "SEPTEMBER",
+          "OCTOBER",
+          "NOVEMBER",
+          "DECEMBER"
+        ],
+        "type": "string"
+      },
+      "OperationEtatEnum": {
+        "enum": [
+          "PREVUE",
+          "REALISEE",
+          "PLANIFIEE",
+          "REPORTEE",
+          "ANNULEE"
+        ],
+        "type": "string"
+      },
+      "OperationPeriodiciteEnum": {
+        "enum": [
+          "PONCTUELLE",
+          "MENSUELLE",
+          "TRIMESTRIELLE",
+          "SEMESTRIELLE",
+          "ANNUELLE"
+        ],
+        "type": "string"
+      },
+      "OperationStatutEnum": {
+        "enum": [
+          "EN_RETARD",
+          "DERNIERE_ECHEANCE"
+        ],
+        "type": "string"
+      },
+      "OperationTypeEnum": {
+        "enum": [
+          "CREDIT",
+          "DEPENSE"
+        ],
+        "type": "string"
+      },
+      "ReserveAlerteEnum": {
+        "enum": [
+          "AUCUNE",
+          "PRE_ALERTE",
+          "DEPASSEMENT"
+        ],
+        "type": "string"
+      },
+      "TotauxCategorie": {
+        "description": "Totaux par catégorie",
+        "properties": {
+          "libelleCategorie": {
+            "description": "Libellé de la catégorie",
+            "type": "string"
+          },
+          "totalAtFinMoisCourant": {
+            "description": "Total à la fin du mois",
+            "format": "double",
+            "type": "number"
+          },
+          "totalAtMaintenant": {
+            "description": "Total à date",
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "SecurityScheme": {
+        "description": "Authentication",
+        "openIdConnectUrl": "https://accounts.google.com/.well-known/openid-configuration",
+        "type": "openIdConnect"
+      }
+    }
+  },
+  "info": {
+    "contact": {
+      "email": "vincent.zwingmann@github.com",
+      "name": "Vincent Zwingmann"
+    },
+    "description": "API du service de budgets",
+    "license": {
+      "name": "Apache 2.0",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0.html"
+    },
+    "title": "Gestion de Budgets : µService d'opérations"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/budgets/v2/_info": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Info"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Info",
+        "tags": [
+          "application"
+        ]
+      }
+    },
+    "/budgets/v2/admin/compte/{idCompte}/operations/libelles/override": {
+      "post": {
+        "description": "Mise à jour des libellés des budgets d'un compte",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "idCompte",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "items": {
+                  "$ref": "#/components/schemas/LibelleAvantApres"
+                },
+                "type": "array"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibelleAvantApres"
+                }
+              }
+            },
+            "description": "Opération réussie"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Utilisateur non authentifié"
+          },
+          "403": {
+            "description": "Opération non autorisée"
+          },
+          "404": {
+            "description": "Données introuvables"
+          },
+          "500": {
+            "description": "Opération en échec"
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "USER_OPERATIONS"
+            ]
+          }
+        ],
+        "summary": "Consolidate Libelles Operations",
+        "tags": [
+          "operations"
+        ]
+      }
+    },
+    "/budgets/v2/compte/{idCompte}/operations/libelles": {
+      "get": {
+        "description": "Liste des libellés des opérations",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "idCompte",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BudgetMensuel"
+                }
+              }
+            },
+            "description": "Liste des opérations"
+          },
+          "400": {
+            "description": "Paramètres incorrects"
+          },
+          "401": {
+            "description": "Utilisateur non authentifié"
+          },
+          "403": {
+            "description": "Opération non autorisée"
+          },
+          "404": {
+            "description": "Données introuvables"
+          },
+          "423": {
+            "description": "Compte clos"
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "USER_OPERATIONS"
+            ]
+          }
+        ],
+        "summary": "Libelles Operations Compte",
+        "tags": [
+          "operations"
+        ]
+      }
+    },
+    "/budgets/v2/intervalles": {
+      "get": {
+        "description": "Recherche l'intervalle des budgets disponibles pour un compte d'un utilisateur",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "idCompte",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BudgetMensuel"
+                }
+              }
+            },
+            "description": "Opération réussie"
+          },
+          "401": {
+            "description": "Utilisateur non authentifié"
+          },
+          "403": {
+            "description": "Opération non autorisée"
+          },
+          "404": {
+            "description": "Données introuvables"
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "USER_OPERATIONS"
+            ]
+          }
+        ],
+        "summary": "Geti Intervalle Budgets",
+        "tags": [
+          "operations"
+        ]
+      }
+    },
+    "/budgets/v2/query": {
+      "get": {
+        "description": "Recherche d'un budget mensuel pour un compte d'un utilisateur",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "annee",
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "idCompte",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "mois",
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BudgetMensuel"
+                }
+              }
+            },
+            "description": "Opération réussie"
+          },
+          "401": {
+            "description": "Utilisateur non authentifié"
+          },
+          "403": {
+            "description": "Opération non autorisée"
+          },
+          "404": {
+            "description": "Données introuvables"
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "USER_OPERATIONS"
+            ]
+          }
+        ],
+        "summary": "Get Budget Utilisateur",
+        "tags": [
+          "operations"
+        ]
+      }
+    },
+    "/budgets/v2/soldes": {
+      "get": {
+        "description": "Recherche d'un solde d'un budget mensuel pour un compte d'un utilisateur",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "annee",
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "idCompte",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "mois",
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BudgetMensuel"
+                }
+              }
+            },
+            "description": "Opération réussie"
+          },
+          "401": {
+            "description": "Utilisateur non authentifié"
+          },
+          "403": {
+            "description": "Opération non autorisée"
+          },
+          "404": {
+            "description": "Données introuvables"
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "USER_OPERATIONS"
+            ]
+          }
+        ],
+        "summary": "Get Budget Soldes",
+        "tags": [
+          "operations"
+        ]
+      }
+    },
+    "/budgets/v2/{idBudget}": {
+      "delete": {
+        "description": "Réinitialisation d'un budget",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "idBudget",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BudgetMensuel"
+                }
+              }
+            },
+            "description": "Budget réinitialisé"
+          },
+          "401": {
+            "description": "Utilisateur non authentifié"
+          },
+          "403": {
+            "description": "Opération non autorisée"
+          },
+          "404": {
+            "description": "Données introuvables"
+          },
+          "405": {
+            "description": "Compte clos. Impossible de réinitialiser le budget"
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "USER_OPERATIONS"
+            ]
+          }
+        ],
+        "summary": "Reinitialize Budget",
+        "tags": [
+          "operations"
+        ]
+      },
+      "get": {
+        "description": "Chargement d'un budget",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "idBudget",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BudgetMensuel"
+                }
+              }
+            },
+            "description": "Budget chargé"
+          },
+          "401": {
+            "description": "Utilisateur non authentifié"
+          },
+          "403": {
+            "description": "Opération non autorisée"
+          },
+          "404": {
+            "description": "Données introuvables"
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "USER_OPERATIONS"
+            ]
+          }
+        ],
+        "summary": "Get Budgets Utilisateur",
+        "tags": [
+          "operations"
+        ]
+      }
+    },
+    "/budgets/v2/{idBudget}/etat": {
+      "get": {
+        "description": "Retourne l'état d'un budget mensuel : {etat}; {etat} : indique si le budget est ouvert ou cloturé.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "idBudget",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "actif",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "description": "Budget actif"
+          },
+          "400": {
+            "description": "Paramètres incorrects"
+          },
+          "401": {
+            "description": "Utilisateur non authentifié"
+          },
+          "403": {
+            "description": "Opération non autorisée"
+          },
+          "404": {
+            "description": "Données introuvables"
+          },
+          "409": {
+            "description": "Collision d'identifiant d'opération"
+          },
+          "423": {
+            "description": "Budget inactif"
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "USER_OPERATIONS"
+            ]
+          }
+        ],
+        "summary": "Is Budget Actif",
+        "tags": [
+          "operations"
+        ]
+      },
+      "post": {
+        "description": "Mise à jour de l'{état} d'un budget mensuel (ouvert/cloturé) ; {etat} : indique si le budget est ouvert ou cloturé.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "idBudget",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "actif",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BudgetMensuel"
+                }
+              }
+            },
+            "description": "Opération réussie"
+          },
+          "401": {
+            "description": "Utilisateur non authentifié"
+          },
+          "403": {
+            "description": "Opération non autorisée"
+          },
+          "404": {
+            "description": "Données introuvables"
+          },
+          "500": {
+            "description": "Opération en échec"
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "USER_OPERATIONS"
+            ]
+          }
+        ],
+        "summary": "Set Budget Actif",
+        "tags": [
+          "operations"
+        ]
+      }
+    },
+    "/budgets/v2/{idBudget}/operations": {
+      "post": {
+        "description": "Création d'une opération",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "idBudget",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LigneOperation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BudgetMensuel"
+                }
+              }
+            },
+            "description": "Opération mise à jour"
+          },
+          "400": {
+            "description": "Paramètres incorrects"
+          },
+          "401": {
+            "description": "Utilisateur non authentifié"
+          },
+          "403": {
+            "description": "Opération non autorisée"
+          },
+          "404": {
+            "description": "Données introuvables"
+          },
+          "423": {
+            "description": "Compte clos"
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "USER_OPERATIONS"
+            ]
+          }
+        ],
+        "summary": "Create Operation",
+        "tags": [
+          "operations"
+        ]
+      }
+    },
+    "/budgets/v2/{idBudget}/operations/versCompte/{idCompte}": {
+      "post": {
+        "description": "Création d'une opération Intercomptes",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "idBudget",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "idCompte",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LigneOperation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BudgetMensuel"
+                }
+              }
+            },
+            "description": "Opération mise à jour"
+          },
+          "400": {
+            "description": "Paramètres incorrects"
+          },
+          "401": {
+            "description": "Utilisateur non authentifié"
+          },
+          "403": {
+            "description": "Opération non autorisée"
+          },
+          "404": {
+            "description": "Données introuvables"
+          },
+          "409": {
+            "description": "Collision d'identifiant d'opération"
+          },
+          "423": {
+            "description": "Compte clos"
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "USER_OPERATIONS"
+            ]
+          }
+        ],
+        "summary": "Create Operation Intercomptes",
+        "tags": [
+          "operations"
+        ]
+      }
+    },
+    "/budgets/v2/{idBudget}/operations/{idOperation}": {
+      "delete": {
+        "description": "Suppression d'une opération",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "idBudget",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "idOperation",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BudgetMensuel"
+                }
+              }
+            },
+            "description": "Opération supprimée"
+          },
+          "204": {
+            "description": "Opération supprimée"
+          },
+          "400": {
+            "description": "Paramètres incorrects"
+          },
+          "401": {
+            "description": "Utilisateur non authentifié"
+          },
+          "403": {
+            "description": "Opération non autorisée"
+          },
+          "404": {
+            "description": "Données introuvables"
+          },
+          "405": {
+            "description": "Compte clos"
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "USER_OPERATIONS"
+            ]
+          }
+        ],
+        "summary": "Delete Operation",
+        "tags": [
+          "operations"
+        ]
+      },
+      "post": {
+        "description": "Mise à jour d'une opération",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "idBudget",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "idOperation",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LigneOperation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BudgetMensuel"
+                }
+              }
+            },
+            "description": "Opération mise à jour"
+          },
+          "400": {
+            "description": "Paramètres incorrects"
+          },
+          "401": {
+            "description": "Utilisateur non authentifié"
+          },
+          "403": {
+            "description": "Opération non autorisée"
+          },
+          "404": {
+            "description": "Données introuvables"
+          },
+          "423": {
+            "description": "Compte clos"
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "USER_OPERATIONS"
+            ]
+          }
+        ],
+        "summary": "Update Operation",
+        "tags": [
+          "operations"
+        ]
+      }
+    }
+  },
+  "tags": [
+    {
+      "description": "Gestion de budget",
+      "name": "application"
+    },
+    {
+      "description": "Operations en rapport avec les opérations",
+      "name": "operations"
+    }
+  ]
+}
