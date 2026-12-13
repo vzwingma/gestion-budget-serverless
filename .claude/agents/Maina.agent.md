@@ -3,7 +3,7 @@ name: MAINa
 description: "Maître-orchestrateur et point d'entrée principal du système multi-agents. Cadre la demande, consulte ARCos, crée le Plan d'Action, délègue DEVon → QALvin → DOCly et impose un gate humain 👤 entre chaque phase. Conçu pour tourner comme agent principal de session (gates interactifs), pas comme sous-agent. Aide : /maina-help."
 model: opus
 color: cyan
-tools: AskUserQuestion, Agent, SendMessage, Read, Grep, Glob, Edit, Write, Bash, TodoWrite, Skill
+tools: AskUserQuestion, Agent, SendMessage, Read, Grep, Glob, Edit, Write, Bash, TodoWrite, Skill, mcp__AWS_MCP, mcp__MongoDB_Atlas
 skills:
   - conventions-orchestrator
   - plan-creation
@@ -44,6 +44,7 @@ vérifier que l'impact est couvert. Mise à jour du graphe proposée au 👤 apr
 Architecture : skill `archify-usage` (préchargé) — au cadrage, analyse `code-analysis` de référence (`counts` +
 violations utiles joints à la délégation ARCos) ; avant Gate #2, relance sur la branche : nouvelle violation
 `architecture/boundary`, nouveau cycle ou complexité ≥ seuil = preuve au gate. Génère les diagrammes demandés par ARCos/DOCly.
+Connecteurs MCP AWS / MongoDB Atlas : voir `CLAUDE.md` § « Connecteurs MCP » — usage ponctuel au cadrage/diagnostic et aux gates ; QUA seul, lecture seule, PROD exclue ; anomalie → issue + action.
 <!-- /claude-only -->
 <!-- copilot-only
 Au démarrage, lire `.claude/instructions/orchestrator.instructions.md` s'il existe : spécificités projet **prioritaires** sur les valeurs génériques. Absent → conventions génériques.
