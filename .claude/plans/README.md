@@ -10,15 +10,16 @@ Cet index est **synthétique** : liste des plans + statut global uniquement (pas
 
 ## 📂 Plans Actifs / En Cours
 
-- [`010_ci_cache_maven_relances.plan.md`](./010_ci_cache_maven_relances.plan.md) — 🚧 **En cours (PR ouverte, attente gate groupé)**. CI backend : cache Maven par job (fin du cache figé par le premier job) et relances automatiques sur 429 Maven Central (resolver + relance d'étape ciblée). Hors plan 009.
-- [`011_concurrence_e2e_pr_master.plan.md`](./011_concurrence_e2e_pr_master.plan.md) — 🚧 **En cours (PR ouverte)**. CI : les runs PR n'annulent plus les e2e/déploiements QUA de master (groupes de concurrence séparés, file sans annulation). Plan jumeau IHM 015.
-- [`014_contrat_openapi_types_ts.plan.md`](./014_contrat_openapi_types_ts.plan.md) — ✅ **Livré (PR #280), doc livrée, attente Gate #4 (2026-12-12)**. Schémas OpenAPI versionnés `docs/openapi/` + contrôle de dérive CI pour générer les types TS de l'IHM (Protobuf écarté). ADR-015 `Acceptée`. Plan jumeau IHM 017.
-- [`013_reserves_budget.plan.md`](./013_reserves_budget.plan.md) — 🏁 **Clôturé (Gate #4 GO, 2026-12-08)**. Issue #215 : réserves de budget (enveloppe mensuelle par sous-catégorie, décompte à la lecture des opérations réalisées et prévues, sans état, restant plafonné à 0 avec alerte, solde de fin de mois). ADR-014 `Acceptée`. Plan jumeau IHM 016.
+- [`014_contrat_openapi_types_ts.plan.md`](./014_contrat_openapi_types_ts.plan.md) — 🚧 **Gate #1 GO, Phase 1 (audit) livrée, attente GO Phase 2 (2026-12-12)**. Schéma OpenAPI complet/exportable pour générer les types TS de l'IHM (Protobuf écarté). ADR-015 `Proposée`. Plan jumeau IHM 017.
 
 ---
 
 ## 📋 Plans Archivés / Complétés
 
+- [`011_concurrence_e2e_pr_master.plan.md`](./011_concurrence_e2e_pr_master.plan.md) — 🏁 **Clôturé (PR #271 fusionnée, 2026-12-06)**. CI : les runs PR n'annulent plus les e2e/déploiements QUA de master (groupes de concurrence séparés, file sans annulation). Plan jumeau IHM 015.
+- [`010_ci_cache_maven_relances.plan.md`](./010_ci_cache_maven_relances.plan.md) — 🏁 **Clôturé (PR #264 fusionnée, 2026-12-06)**. CI backend : cache Maven par job (fin du cache figé par le premier job) et relances automatiques sur 429 Maven Central (resolver + relance d'étape ciblée). Hors plan 009.
+- [`013_reserves_budget.plan.md`](./013_reserves_budget.plan.md) — 🏁 **Clôturé (Gate #4 GO, 2026-12-08)**. Issue #215 : réserves de budget (enveloppe mensuelle par sous-catégorie, décompte à la lecture des opérations réalisées et prévues, sans état, restant plafonné à 0 avec alerte, solde de fin de mois). ADR-014 `Acceptée`. Plan jumeau IHM 016.
+- [`009_gate_e2e_api_qua_release.plan.md`](./009_gate_e2e_api_qua_release.plan.md) — 🏁 **Clôturé (Gates #0 à #5 GO, 2026-12-06)**. Gate e2e API QUA bloquant avant PROD, bouton Release, rapport Playwright sur GitHub Pages. Plan jumeau IHM 014.
 - [`012_conformite_hexagonale.plan.md`](./012_conformite_hexagonale.plan.md) — 🏁 **Clôturé (Gate #4 GO, 2026-12-07)**. Conformité hexagonale (Archify, 14 violations) : ports sortants operations + adaptateurs spi, contrats URL uniques `communs/contrats`, noyau transverse `communs/observabilite` + `communs/securite`, codecs en `spi/codecs`. ADR-013 `Acceptée`.
 - [`008_corrections_npe_openapi.plan.md`](./008_corrections_npe_openapi.plan.md) — 🏁 **Clôturé (gate groupé GO, 2026-12-03)**. Correctifs hors plan : NPE d'une opération sans sous-catégorie (A1 : tolérance, 200) et `@OpenAPIDefinition` ignorée (B1 : propriétés `info-*` + `@Tag`, `OpenAPIConfig` vidées en attente de suppression par le 👤). Volet IHM : plan IHM 013 (C1). Push, PR et merge par le 👤.
 - [`002_fix_desync_quarkus_renovate.plan.md`](./002_fix_desync_quarkus_renovate.plan.md) — 🏁 **Clôturé (2026-12-01, décision 👤)**. Fix désync version Quarkus (`pom.xml` vs docs) : `customManager` Renovate retiré (89ad412) et contrôle CI de synchronisation abandonné ; Phase 2 non réalisée ; vérification des versions documentaires manuelle.
@@ -99,5 +100,5 @@ Pour contribuer ou modifier un plan existant :
 
 ---
 
-**Dernière mise à jour :** 2026-12-07 (plan 012 clôturé)
+**Dernière mise à jour :** 2026-12-12 (plans 009, 010, 011, 013 en « Archivés »)
 **Gestionnaire des Plans :** ⚫ MAINa & 👤 Développeur humain
