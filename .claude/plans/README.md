@@ -10,12 +10,14 @@ Cet index est **synthétique** : liste des plans + statut global uniquement (pas
 
 ## 📂 Plans Actifs / En Cours
 
-- [`014_contrat_openapi_types_ts.plan.md`](./014_contrat_openapi_types_ts.plan.md) — 🚧 **Gate #1 GO, Phase 1 (audit) livrée, attente GO Phase 2 (2026-12-12)**. Schéma OpenAPI complet/exportable pour générer les types TS de l'IHM (Protobuf écarté). ADR-015 `Proposée`. Plan jumeau IHM 017.
+Aucun plan actif.
+
 
 ---
 
 ## 📋 Plans Archivés / Complétés
 
+- [`014_contrat_openapi_types_ts.plan.md`](./014_contrat_openapi_types_ts.plan.md) — 🏁 **Clôturé (Gate #4 GO, 2026-12-13)**. Schéma OpenAPI complet et exportable, versionné dans `docs/openapi/` avec contrôle de dérive en CI, pour générer les types TS de l'IHM (Protobuf écarté). ADR-015 `Acceptée`. PR #280, #281. Plan jumeau IHM 017.
 - [`011_concurrence_e2e_pr_master.plan.md`](./011_concurrence_e2e_pr_master.plan.md) — 🏁 **Clôturé (PR #271 fusionnée, 2026-12-06)**. CI : les runs PR n'annulent plus les e2e/déploiements QUA de master (groupes de concurrence séparés, file sans annulation). Plan jumeau IHM 015.
 - [`010_ci_cache_maven_relances.plan.md`](./010_ci_cache_maven_relances.plan.md) — 🏁 **Clôturé (PR #264 fusionnée, 2026-12-06)**. CI backend : cache Maven par job (fin du cache figé par le premier job) et relances automatiques sur 429 Maven Central (resolver + relance d'étape ciblée). Hors plan 009.
 - [`013_reserves_budget.plan.md`](./013_reserves_budget.plan.md) — 🏁 **Clôturé (Gate #4 GO, 2026-12-08)**. Issue #215 : réserves de budget (enveloppe mensuelle par sous-catégorie, décompte à la lecture des opérations réalisées et prévues, sans état, restant plafonné à 0 avec alerte, solde de fin de mois). ADR-014 `Acceptée`. Plan jumeau IHM 016.
@@ -100,5 +102,5 @@ Pour contribuer ou modifier un plan existant :
 
 ---
 
-**Dernière mise à jour :** 2026-12-12 (plans 009, 010, 011, 013 en « Archivés »)
+**Dernière mise à jour :** 2026-12-13 (plan 014 clôturé)
 **Gestionnaire des Plans :** ⚫ MAINa & 👤 Développeur humain
