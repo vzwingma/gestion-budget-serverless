@@ -1,7 +1,7 @@
 # Plan d'Action 014 — Contrat OpenAPI exploitable pour la génération des types TS (IHM)
 
 **Date création :** 2026-12-12
-**Statut :** ✅ Livré (PR #280 mergée) — doc Phase 4 livrée, attente Gate #4 (clôture)
+**Statut :** 🏁 Clôturé (Gate #4 GO, 2026-12-13) — PR #280 et #281 mergées
 **Porteur :** ⚫ MAINa
 **Origine :** étude Protobuf vs OpenAPI (Gate #0 : option 2 retenue). Plan jumeau : IHM 017.
 **ADR :** [ADR-015](../../docs/adr/015-contrat-openapi-types-ts-generes.md) `Acceptée`.
@@ -39,4 +39,4 @@ Gates : #1 plan → #2 code → #3 tests → #4 doc/clôture (`GO` / `AJUSTER` /
 | (ancien) | — | — | Phase 1 livrée : [`014_reports/PHASE_1_audit_dto.md`](./014_reports/PHASE_1_audit_dto.md) — attente GO pour Phase 2 |
 | #2 | 2026-12-12 | ✅ GO | 👤 « Go » ; PR #280 mergée (build, Sonar, CodeQL verts) |
 | #3 | 2026-12-12 | ✅ (CI) | Validation par la CI : contrôle de dérive (échec provoqué vérifié au 1er run), couverture Sonar 100 % sur code neuf. T3.1 (test Jackson ↔ schéma) non réalisé : couvert par la dérive + test de contrat IHM ; à reprendre si écart constaté |
-| #4 | — | ⏳ | doc : `docs/ARCHITECTURE.md`, `docs/openapi/README.md`, ADR-015 `Acceptée` |
+| #4 | 2026-12-13 | ✅ GO | 👤 « Oui » ; PR #281 mergée. Doc : `docs/ARCHITECTURE.md`, `docs/openapi/README.md`, ADR-015 `Acceptée` |
