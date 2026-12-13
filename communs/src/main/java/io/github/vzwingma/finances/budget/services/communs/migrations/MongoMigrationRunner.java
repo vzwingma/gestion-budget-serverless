@@ -1,6 +1,7 @@
 package io.github.vzwingma.finances.budget.services.communs.migrations;
 
 import io.quarkus.runtime.StartupEvent;
+import com.mongodb.MongoTimeoutException;
 import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
@@ -9,6 +10,7 @@ import jakarta.enterprise.inject.Instance;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.time.Duration;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
@@ -29,6 +31,11 @@ import java.util.UUID;
 public class MongoMigrationRunner {
 
     private static final Logger LOG = LoggerFactory.getLogger(MongoMigrationRunner.class);
+
+    /** Retry borné de la lecture initiale (cold start) : 2 tentatives supplémentaires, attente 500 ms puis 1 s. */
+    private static final int RETRY_MAX = 2;
+    private static final Duration RETRY_BACKOFF_INITIAL = Duration.ofMillis(500);
+    private static final Duration RETRY_BACKOFF_MAX = Duration.ofSeconds(1);
 
     private final Instance<IMongoMigration> migrations;
 
@@ -67,6 +74,10 @@ public class MongoMigrationRunner {
         }
 
         migrationRepository.listerVersionsAppliquees()
+                // Cold start Lambda : le primaire Atlas peut être indisponible quelques secondes (MongoTimeoutException
+                // observée en QUA). Retry borné, sur ce seul type d'erreur, avant d'abandonner pour ce démarrage.
+                .onFailure(MongoTimeoutException.class)
+                .retry().withBackOff(RETRY_BACKOFF_INITIAL, RETRY_BACKOFF_MAX).atMost(RETRY_MAX)
                 .invoke(versionsAppliquees -> LOG.info("[MIGRATIONS] Versions déjà appliquées : {}", versionsAppliquees))
                 .chain(versionsAppliquees -> executerSequentiellement(migrationsTriees, versionsAppliquees))
                 .subscribe().with(
