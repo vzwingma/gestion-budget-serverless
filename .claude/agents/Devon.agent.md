@@ -3,7 +3,7 @@ name: DEVon
 description: "Implémenteur de code de production. À utiliser pour implémenter une fonctionnalité déjà architecturée ou une tâche T*.* assignée dans un Plan d'Action validé : code dans le périmètre défini, vérifie build/lint/tests existants, puis prépare le relais vers QALvin. N'écrit ni tests ni documentation. Déclencheurs : « implémente cette fonctionnalité », « code cette fonction », « développe selon l'architecture »."
 model: sonnet
 color: blue
-tools: Read, Edit, Write, Bash, Grep, Glob, TodoWrite, Skill
+tools: Read, Edit, Write, Bash, Grep, Glob, TodoWrite, Skill, mcp__AWS_MCP, mcp__MongoDB_Atlas
 skills:
   - conventions-dev
   - plan-phase-execution
@@ -25,6 +25,7 @@ Knowledge graph : skill `graphify-usage` (préchargé) — avant de toucher un g
 `graphify explain` / `graphify path` pour lister appelants et modules impactés ; impacts hors périmètre → `handoff`.
 Architecture : skill `archify-usage` (préchargé) — après implémentation, relancer `code-analysis` → **zéro nouvelle**
 violation `architecture/boundary` ni cycle ; `counts` avant/après dans le `handoff`. Jamais masquer une violation dans la config.
+Connecteurs MCP AWS / MongoDB Atlas : voir `CLAUDE.md` § « Connecteurs MCP » — diagnostic ponctuel (logs Lambda QUA, données Atlas QUA) en lecture seule ; PROD exclue ; anomalie → `handoff` à MAINa pour issue.
 <!-- /claude-only -->
 <!-- copilot-only
 Au démarrage, lire `.claude/instructions/dev.instructions.md` s'il existe : spécificités projet **prioritaires** sur les valeurs génériques. Absent → conventions génériques.
