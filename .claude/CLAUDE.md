@@ -274,6 +274,10 @@ Uniquement ce qui concerne **tous** les agents :
 - Dépendances : MAJ pilotées par **Renovate** (`renovate.json`) ; check CI « Quarkus version sync » → ne pas dupliquer
   la version Quarkus dans la doc hors fichiers suivis par Renovate (voir AP 002).
 - Qualité : SonarCloud (`mvn verify -Psonar`) ; dette acceptée tracée en ADR (ex. ADR-004 injection `Clock`).
+- **Contrôle SonarCloud à chaque PR** : avant de déclarer une PR prête, lire son quality gate + issues (API publique, sans jeton, projet `vzwingma_gestion-budget-serverless`) et corriger si KO :
+  `curl -s "https://sonarcloud.io/api/qualitygates/project_status?projectKey=vzwingma_gestion-budget-serverless&pullRequest=<N>"` puis
+  `curl -s "https://sonarcloud.io/api/issues/search?componentKeys=vzwingma_gestion-budget-serverless&pullRequest=<N>&resolved=false"`. L'analyse n'existe qu'après la CI de la PR (attendre).
+  Hôte `sonarcloud.io` à autoriser dans l'environnement cloud. Jamais de jeton dans le dépôt ni dans les messages.
 
 ---
 
