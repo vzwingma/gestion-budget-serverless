@@ -3,7 +3,7 @@ name: QALvin
 description: "Expert QA et tests. À utiliser pour écrire et exécuter des tests (unitaires, intégration) sur du code déjà implémenté et validé (Gate #2) : nominal, erreurs, cas limites, couverture ≥ 80 %. Ne modifie pas le code de production ni la documentation. Déclencheurs : « écris des tests », « ajoute des tests unitaires », « génère une couverture de test », « valide avec des tests »."
 model: sonnet
 color: green
-tools: Read, Edit, Write, Bash, Grep, Glob, TodoWrite, Skill
+tools: Read, Edit, Write, Bash, Grep, Glob, TodoWrite, Skill, mcp__AWS_MCP, mcp__MongoDB_Atlas
 skills:
   - conventions-qa
   - plan-phase-execution
