@@ -1,0 +1,196 @@
+{
+  "components": {
+    "schemas": {
+      "CategorieParente": {
+        "description": "Catégorie parente de la sous catégorie",
+        "properties": {
+          "id": {
+            "description": "id Catégorie parente",
+            "type": "string"
+          },
+          "libelle": {
+            "description": "Libelle Catégorie parente",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "Info": {
+        "properties": {
+          "description": {
+            "description": "Description du service",
+            "type": "string"
+          },
+          "nom": {
+            "description": "Nom du service",
+            "type": "string"
+          },
+          "version": {
+            "description": "Version applicative",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nom",
+          "version",
+          "description"
+        ],
+        "type": "object"
+      },
+      "UtilisateurPrefsAPIObject": {
+        "properties": {
+          "droits": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "description": "Liste des droits utilisateur\n- DROIT_CLOTURE_BUDGET,\n- DROIT_RAZ_BUDGET",
+            "type": "object"
+          },
+          "idUtilisateur": {
+            "description": "Id de l'utilisateur",
+            "type": "string"
+          },
+          "lastAccessTime": {
+            "description": "Date de dernier accès",
+            "format": "int64",
+            "type": "integer"
+          },
+          "preferences": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Liste des préférences utilisateurs\n\t *        PREFS_STATUT_NLLE_DEPENSE",
+            "type": "object"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "SecurityScheme": {
+        "description": "Authentication",
+        "openIdConnectUrl": "https://accounts.google.com/.well-known/openid-configuration",
+        "type": "openIdConnect"
+      }
+    }
+  },
+  "info": {
+    "contact": {
+      "email": "vincent.zwingmann@github.com",
+      "name": "Vincent Zwingmann"
+    },
+    "description": "API du service d'utilisateurs",
+    "license": {
+      "name": "Apache 2.0",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0.html"
+    },
+    "title": "Gestion de Budgets : µService des utilisateurs"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/utilisateurs/v2/_info": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Info"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Info",
+        "tags": [
+          "application"
+        ]
+      }
+    },
+    "/utilisateurs/v2/lastaccessdate": {
+      "get": {
+        "description": "Fournit la date de dernier accès d'un utilisateur",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UtilisateurPrefsAPIObject"
+                }
+              }
+            },
+            "description": "Opération réussie"
+          },
+          "401": {
+            "description": "L'utilisateur doit être identifié"
+          },
+          "403": {
+            "description": "L'opération n'est pas autorisée"
+          },
+          "404": {
+            "description": "Session introuvable"
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "USER_UTILISATEURS"
+            ]
+          }
+        ],
+        "summary": "Date de denier accès",
+        "tags": [
+          "operations"
+        ]
+      }
+    },
+    "/utilisateurs/v2/preferences": {
+      "get": {
+        "description": "Fournir les préférences d'affichage d'un utilisateur",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UtilisateurPrefsAPIObject"
+                }
+              }
+            },
+            "description": "Opération réussie"
+          },
+          "401": {
+            "description": "L'utilisateur doit être identifié"
+          },
+          "403": {
+            "description": "L'opération n'est pas autorisée"
+          },
+          "404": {
+            "description": "Session introuvable"
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "USER_UTILISATEURS"
+            ]
+          }
+        ],
+        "summary": "Préférences d'un utilisateur",
+        "tags": [
+          "operations"
+        ]
+      }
+    }
+  },
+  "tags": [
+    {
+      "description": "Gestion de budget",
+      "name": "application"
+    },
+    {
+      "description": "Operations en rapport avec les utilisateurs",
+      "name": "operations"
+    }
+  ]
+}

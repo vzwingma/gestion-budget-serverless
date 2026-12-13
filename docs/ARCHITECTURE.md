@@ -324,6 +324,22 @@ ne pas utiliser la nouvelle IHM avec cet ancien serveur.
 Suivi : gestion-budget-serverless#245 et gestion-budget-ihm#782.
 Le timeout MongoDB est indépendant et reste non résolu par ce correctif ; ce n'est pas un correctif réseau.
 
+### Contrat OpenAPI versionné (ADR-015, plan 014)
+
+Le schéma OpenAPI de chaque service (`quarkus-smallrye-openapi`) est exporté au build
+(`quarkus.smallrye-openapi.store-schema-directory=target/openapi`, config commune) puis **versionné** dans
+[`docs/openapi/<service>.json`](./openapi/README.md), normalisé par `jq -S 'del(.info.version)'`
+(la version applicative change à chaque build). C'est le contrat que l'IHM utilise pour générer ses types TypeScript
+(`npm run gen:api`, dépôt `gestion-budget-ihm`, ADR 011) ; Protobuf/gRPC a été écarté (ADR-015).
+
+- **Contrôle de dérive** : l'étape « Contrôle de dérive du schéma OpenAPI » de `build-on-master.yml` échoue si le schéma
+  généré diffère du fichier versionné, et affiche le schéma entre `===OPENAPI-BEGIN <module>===` et `===OPENAPI-END <module>===`.
+  Procédure de mise à jour : [`docs/openapi/README.md`](./openapi/README.md).
+- Les DTO exposés portent `@Schema` (description, `required = true` pour les champs toujours présents) ; les classes internes de
+  `LigneOperation` / `BudgetMensuel` ont des noms de composants stables (`LigneOperationReserve`, `BudgetSoldes`…).
+- Un artefact CI `openapi-<module>` est aussi publié à chaque build.
+- Toute évolution de DTO ou d'endpoint : mettre à jour `docs/openapi/` **et** vérifier l'IHM (types régénérés).
+
 ### µService `comptes` — `/comptes/v2`
 
 | Méthode | Chemin | Description | Rôle requis |
