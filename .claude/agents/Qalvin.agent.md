@@ -25,6 +25,7 @@ Knowledge graph : skill `graphify-usage` (préchargé) — `graphify explain "<c
 tests existants et appelants à couvrir en non-régression.
 Architecture : skill `archify-usage` (préchargé) — non-régression structurelle (analyse avant/après, même config) ;
 `complexity/function` sur une méthode modifiée = cible prioritaire de tests.
+Connecteurs MCP AWS / MongoDB Atlas : voir `CLAUDE.md` § « Connecteurs MCP » — vérif ponctuelle des données/logs QUA pendant e2e et tests d'intégration ; lecture seule, PROD exclue ; anomalie → issue + `handoff`.
 <!-- /claude-only -->
 <!-- copilot-only
 Au démarrage, lire `.claude/instructions/qa.instructions.md` s'il existe : spécificités projet **prioritaires** sur les valeurs génériques. Absent → conventions génériques.

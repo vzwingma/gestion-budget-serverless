@@ -25,6 +25,7 @@ Knowledge graph : skill `graphify-usage` (préchargé) — avant de toucher un g
 `graphify explain` / `graphify path` pour lister appelants et modules impactés ; impacts hors périmètre → `handoff`.
 Architecture : skill `archify-usage` (préchargé) — après implémentation, relancer `code-analysis` → **zéro nouvelle**
 violation `architecture/boundary` ni cycle ; `counts` avant/après dans le `handoff`. Jamais masquer une violation dans la config.
+Connecteurs MCP AWS / MongoDB Atlas : voir `CLAUDE.md` § « Connecteurs MCP » — diagnostic ponctuel (logs Lambda QUA, données Atlas QUA) en lecture seule ; PROD exclue ; anomalie → `handoff` à MAINa pour issue.
 <!-- /claude-only -->
 <!-- copilot-only
 Au démarrage, lire `.claude/instructions/dev.instructions.md` s'il existe : spécificités projet **prioritaires** sur les valeurs génériques. Absent → conventions génériques.
