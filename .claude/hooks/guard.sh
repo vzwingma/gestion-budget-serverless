@@ -6,7 +6,9 @@
 #   - Bash | PowerShell          : destructive commands (deletion, irreversible git, destructive SQL)
 #                                  + commands that mention a .copilotignore path
 #   - Edit | Write | NotebookEdit: .copilotignore paths + role boundaries (role-boundaries.conf,
-#                                  keyed on the agent_type field of the hook input)
+#                                  keyed on the agent_type field of the hook input, plugin prefix ignored)
+# Also shipped by the "vzw-agents" plugin (hooks.json): role-boundaries.conf is read from the project's
+# .claude/hooks/ when present, else from the plugin (${CLAUDE_PLUGIN_ROOT}/.claude/hooks/).
 # Blocks with exit code 2 (reason on stderr). Pure bash builtins, no subprocess and no command
 # substitution (forks are slow on Git Bash); portable (bash >= 3.2).
 # Read/Grep/Glob are covered by static Read() deny rules in settings.json, not by this hook.
@@ -34,11 +36,15 @@ block() {
 }
 
 json_field tool_name;  tool=$REPLY
-json_field agent_type; agent=$REPLY
+json_field agent_type; agent=${REPLY##*:}   # plugin agent "vzw-agents:DEVon" -> "DEVon"
 json_field cwd;        norm_path "$REPLY"; cwd=$REPLY
 norm_path "${CLAUDE_PROJECT_DIR:-$cwd}";  base=$REPLY
 if [[ -z $base ]]; then norm_path "$PWD"; base=$REPLY; fi
 hooks_dir="$base/.claude/hooks"
+# Plugin install: the project may not ship its own role-boundaries.conf -> use the plugin's default.
+if [[ ! -f "$hooks_dir/role-boundaries.conf" && -n ${CLAUDE_PLUGIN_ROOT:-} ]]; then
+    norm_path "$CLAUDE_PLUGIN_ROOT"; hooks_dir="$REPLY/.claude/hooks"
+fi
 
 # ── .copilotignore patterns (gitignore approximation, negation unsupported) ──
 ignore_patterns=()

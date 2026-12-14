@@ -25,9 +25,8 @@ Obligatoire pour toute initiative menant à une modification de code (règle MAI
 .claude/plans/
 ├── README.md                    # Index : plans + statut global uniquement
 ├── <NO>_<slug>.plan.md          # Plan d'Action
-├── <NO>_reports/
-│   └── PHASE_N_COMPLETION_REPORT.md
-└── archive/                     # Plans historiques
+└── <NO>_reports/
+    └── PHASE_N_COMPLETION_REPORT.md
 ```
 
 - `<NO>` : numéro séquentiel sur 3 chiffres (dernier plan + 1)
@@ -114,5 +113,5 @@ changement de statut global le met à jour **dans le même changement**.
 
 ## 📚 Exemples réels
 
-- **AP 004** — Analyse critique & remédiation infra agents : [`.claude/plans/004_analyse-critique-infra-agents.plan.md`](../.claude/plans/004_analyse-critique-infra-agents.plan.md) (✅ Complété)
-- **AP 005** — Refonte « Claude-first » : [`.claude/plans/005_claude-first.plan.md`](../.claude/plans/005_claude-first.plan.md) + [`.claude/plans/005_reports/`](../.claude/plans/005_reports/) (journal des gates, rapports avec preuves)
+- **AP 012** — Conformité hexagonale : [`.claude/plans/012_conformite_hexagonale.plan.md`](plans/012_conformite_hexagonale.plan.md) + [`012_reports/`](plans/012_reports/) (journal des gates, rapports avec preuves)
+- **AP 013** — Réserves budget : [`.claude/plans/013_reserves_budget.plan.md`](plans/013_reserves_budget.plan.md) + [`013_reports/`](plans/013_reports/)

@@ -1,29 +1,10 @@
-# 📚 Claude Code Agents & Templates — Dépôt Transverse
+# 📚 Harnais Claude Code — gestion-budget-serverless
 
-Ce sous-arbre `.claude/` contient les **artefacts Claude réutilisables** du dépôt : agents, skills (procédures, conventions projet, commandes), hooks et settings. Les Plans d'Action vivent dans `.claude/plans/` (hors du chemin protégé `.claude/`, ADR 004).
+Ce sous-arbre `.claude/` contient le harnais multi-agents du dépôt : agents, skills (procédures, conventions projet,
+commandes), hooks et settings. Les Plans d'Action vivent dans `.claude/plans/`.
 
-Il sert de point d'entree pour comprendre **qui fait quoi**, **comment les agents se coordonnent** et **quels fichiers copier ou maintenir** sans surcharger chaque `*.agent.md`.
-
-## 🎯 Cible Copilot vérifiée
-
-La projection vérifiée de ce dépôt cible **GitHub Copilot CLI uniquement**. Versions observées pendant AP 006 :
-`1.0.99-0`, puis `1.0.99-1`. VS Code et cloud agent sont hors périmètre ; aucune parité ni support n'est
-annoncé pour ces surfaces.
-
-`.claude/` reste la source unique. La projection Copilot est générée par
-`scripts/sync-claude-to-github.ps1` (`-Check` vérifie l'absence de dérive, génération idempotente). Le mapping
-`scripts/copilot-mapping.psd1` dérive les outils du frontmatter Claude : `Read` → `read`, `Grep`/`Glob` →
-`search`, `WebFetch`/`WebSearch` → `web`, `Edit`/`Write` → `edit`, `Bash` → `execute`, `TodoWrite` → `todo`,
-`Agent` → `agent`. `AskUserQuestion`, `SendMessage` et `Skill` sont signalés puis non projetés.
-
-ARCos est projeté en lecture seule (`[read, search, web]`). Les alias source donnent `opus` →
-`claude-opus-5.5` et `sonnet` → `claude-sonnet-5.5`. Un modèle inconnu provoque un avertissement, un repli
-sur le modèle par défaut et un code de sortie nul : risque de faux succès à contrôler.
-
-La CLI peut lire `.github/skills/` et `.claude/skills/` ; `.github/` l'emporte en cas de nom identique. Le
-chargement se fait selon la pertinence, non de façon déterministe ; chaque profil généré demande explicitement
-le chargement de ses skills. Les conventions sont projetées vers
-`.github/instructions/<role>.instructions.template.md`.
+Il sert de point d'entrée pour comprendre **qui fait quoi** et **comment les agents se coordonnent**, sans surcharger
+chaque `*.agent.md`.
 
 ---
 
@@ -31,54 +12,34 @@ le chargement de ses skills. Les conventions sont projetées vers
 
 ```
 .claude/
-├── agents/                              # 5 agents Claude generiques
-│   ├── Maina.agent.md                   # Maitre orchestrateur
-│   ├── Arcos.agent.md                   # Architecture (consulté par MAINa)
-│   ├── Devon.agent.md                   # Implementation
-│   ├── Qalvin.agent.md                  # Tests
-│   └── Docly.agent.md                   # Documentation
-├── skills/                              # 18 skills : procédures, conventions, commandes
-├── CHANGELOG.md                         # Historique des versions des agents
-├── PLANS.md                             # Guide des Plans d'Action
-├── README.md                            # Ce fichier
-├── CLAUDE.md              # Instructions de ce depot transverse
-└── CLAUDE.template.md     # Template a copier dans les projets
+├── agents/                 # 5 agents (copies locales du plugin + spécificités projet)
+│   ├── Maina.agent.md      # Maître orchestrateur
+│   ├── Arcos.agent.md      # Architecture (consulté par MAINa)
+│   ├── Devon.agent.md      # Implémentation
+│   ├── Qalvin.agent.md     # Tests
+│   └── Docly.agent.md      # Documentation
+├── skills/                 # 26 skills : procédures, conventions-<rôle>, commandes, outils (graphify, archify)
+├── hooks/                  # guard.sh (PreToolUse) + role-boundaries.conf (adapté au projet)
+├── plans/                  # Plans d'Action + rapports + index
+├── CHANGELOG.md            # Historique des versions des agents
+├── PLANS.md                # Guide des Plans d'Action
+├── README.md               # Ce fichier
+├── CLAUDE.md               # Instructions du dépôt
+└── settings.json           # permissions deny/ask + hook PreToolUse
 ```
-
-<!-- claude-only -->
-Garde-fous : `hooks/` (`guard.sh` hook `PreToolUse` + `role-boundaries.conf`), `settings.json` (ce dépôt),
-`settings.template.json` (à fusionner dans les projets via `/init-harness`).
-<!-- /claude-only -->
 
 ---
 
-## 🚀 Quick Start : reutiliser le sous-arbre `.claude/`
+## 🔌 Plugin `vzw-agents`
 
-### Etape 1 : Copier les artefacts utiles
+Le harnais générique est distribué par le plugin Claude Code `vzw-agents` (marketplace `vzwingma`) : 5 agents
+(`vzw-agents:MAINa`…), skills génériques (hors `conventions-*`) et hook `guard.sh`. Ce dépôt en garde des
+**copies locales alignées sur la version du plugin**, enrichies des spécificités projet (outils MCP, skills
+`graphify-usage` / `archify-usage`, plans dans `.claude/plans/`). Restent propres au dépôt : `CLAUDE.md`,
+`conventions-<rôle>`, `PLANS.md`, `hooks/role-boundaries.conf`, `docs/ARCHITECTURE.md`, `docs/adr/`.
 
-Selon le projet cible, copier :
-
-- `.claude/agents/`
-- `.claude/skills/`
-<!-- claude-only -->
-- `.claude/hooks/` + `.claude/settings.template.json` (garde-fous : permissions + hook `PreToolUse`)
-<!-- /claude-only -->
-- `.claude/PLANS.md`
-- `.claude/CLAUDE.template.md`
-
-### Etape 2 : Initialiser les instructions projet
-
-Lancer `/init-harness` : analyse du code, génération de `CLAUDE.md`, remplissage des conventions par rôle (`conventions-<rôle>`).
-
-### Etape 3 : Utiliser les agents
-
-Les agents peuvent ensuite etre invoques selon le besoin :
-
-- `MAINa` pour orchestrer workflow complet<!-- claude-only --> — en agent principal : `claude --agent MAINa` (gates interactifs)<!-- /claude-only -->
-- `ARCos` pour analyser les options et concevoir (lecture seule)
-- `DEVon` pour implementer
-- `QALvin` pour tester
-- `DOCly` pour documenter
+Lancement : `claude --agent MAINa` (gates interactifs) ou `/maina <besoin>` ; agents en double (local + plugin) →
+préférer le nom court (copie locale, spécificités projet). Audit du harnais : `/update-harness`.
 
 ---
 
@@ -109,11 +70,6 @@ Les agents restent focalises sur leurs instructions runtime. La vue transverse e
 
 Préchargés par l'agent Claude correspondant (frontmatter `skills:`). Templates à remplir via `/init-harness`.
 <!-- /claude-only -->
-<!-- copilot-only
-### Instructions projet (`.claude/instructions/`)
-
-Un fichier par rôle (`orchestrator`, `architect`, `dev`, `qa`, `doc`) : `<rôle>.instructions.md`, créé depuis `<rôle>.instructions.template.md` via `/init-harness`.
--->
 
 ### Commandes (`.claude/skills/`)
 
@@ -197,26 +153,16 @@ Pour les details de phases, de rapports et de dependances, voir `PLANS.md`.
 ## ✅ Checklist de maintenance
 
 - Modifier un agent → incrémenter sa ligne `> **Version**` (corps de l'agent) + entrée `CHANGELOG.md`
-- Version reportée uniquement dans `docs/ARCHITECTURE.md` (table des agents) — vérifiée par `scripts/check-harness.ps1`
+- Nouvelle version du plugin `vzw-agents` → réaligner agents et skills génériques (`/update-harness`) en conservant
+  les spécificités projet
 - Mettre à jour `.claude/plans/README.md` à chaque nouveau Plan d'Action
-<!-- claude-only -->
-- Régénérer Copilot : `scripts/sync-claude-to-github.ps1`, puis `scripts/check-harness.ps1` (doit sortir en 0)
-<!-- /claude-only -->
 - Garder ce README comme source de vérité pour la coordination transverse
-
-<!-- copilot-only
-### Contrat observé côté GitHub Copilot CLI
-
-La CLI charge les skills selon pertinence, sans sélection déterministe par rôle. Les profils générés portent
-donc une consigne explicite de chargement. Les comportements de garde, d'exclusion et de frontière de rôle
-restent des comportements observés dans les scénarios AP 006, pas des protections natives garanties par la CLI.
-<!-- /copilot-only -->
 
 ---
 
 ## 📚 Ressources
 
 - `README.md` racine : presentation generale du depot
-- `docs/ARCHITECTURE.md` : architecture transverse globale
+- `docs/ARCHITECTURE.md` : architecture du backend
 - `.claude/PLANS.md` : format et execution des Plans d'Action
-- `.claude/CLAUDE.md` : instructions detaillees du depot Claude
+- `.claude/CLAUDE.md` : instructions détaillées du dépôt
