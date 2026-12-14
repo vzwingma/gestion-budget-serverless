@@ -133,10 +133,11 @@ Usage **ponctuel** pendant les travaux (analyse de logs, déploiement QUA, tests
   vérif déploiement SAM. Écriture (déploiement, update config) = autorisation expresse.
 - **MongoDB Atlas** (MCP `MongoDB_Atlas`) : base QUA = projet « DEV DBs » / `ClusterDev`. Usages : `find`/`count`/`aggregate`,
   schéma, index, alertes. Jamais d'écriture ni `drop`/`deleteMany({})` ; pas de lecture de secrets ni de données perso hors besoin.
+- **SonarCloud** (MCP `sonarqube`, projet `vzwingma_gestion-budget-serverless`, publics) : **lecture seule**. Usages : quality gate, issues (ouvertes, par PR), hotspots, couverture, duplications, dépendances. Remplace/complète les `curl` de « Contrôle SonarCloud à chaque PR » (repli `curl` si MCP absent, ex. session cloud ; jeton jamais dans le dépôt ni les messages). Rôles : ⚫ MAINa / 🔵 DEVon / 🟢 QALvin : vérifier gate + issues avant de déclarer une PR prête, corriger si KO.
 - **Anomalie détectée** (erreur Lambda, timeout Mongo, écart de données…) : créer une issue GitHub (preuves : horodatage, extrait de log, requête) **puis agir** (correctif ou proposition au gate).
 - Rôles : ⚫ MAINa / 🔵 DEVon / 🟢 QALvin utilisent les connecteurs (diagnostic, vérif QUA, e2e) ; 🟠 ARCos et 🟣 DOCly
   n'en ont pas l'usage (analyse/doc sur preuves rapportées par les autres).
-- Frontmatter `tools:` de MAINa, DEVon, QALvin inclut `mcp__AWS_MCP` et `mcp__MongoDB_Atlas` (ARCos, DOCly : non).
+- Frontmatter `tools:` de MAINa, DEVon, QALvin inclut `mcp__AWS_MCP`, `mcp__MongoDB_Atlas` et `mcp__sonarqube` (ARCos, DOCly : non).
 - Recoupe utile : cold start Lambda / `MongoTimeout` (issue #283), indexes et schémas des collections `comptes`, `operations`, `parametrages`, `utilisateurs` vs entités Panache.
 
 ---
