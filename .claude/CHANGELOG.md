@@ -5,6 +5,20 @@
 
 ---
 
+## Audit harnais (`/update-harness`) — 2026-12-14
+
+- Conventions par rôle réalignées sur le code : sécurité `quarkus-oidc` + `JwtSecurityFilter` mutualisé
+  (retrait `JWTUtils` / cache JWKS Mongo), config `microprofile-config` + profils `%dev`/`%prod`, packages
+  `...budget.serverless.services.<module>`, ADR 001→015, mocks `QuarkusMock.installMockForType` (pas `@InjectMock`).
+- Ajouts : contrat OpenAPI versionné `docs/openapi/` (ADR-015) et tests e2e API QUA `e2e-api/` (ADR-012) dans
+  `CLAUDE.md` et `conventions-{orchestrator,architect,dev,qa,doc}`.
+- `CLAUDE.md` : plans 001→014, skills `conventions-<rôle>` seule source de vérité, section « Ancienne structure
+  `.github/` » supprimée (`.github/` = CI uniquement).
+- Exclusions analyse : `.claude/worktrees/` dans `.gitignore`, nouveau `.graphifyignore`, `exclude` archify étendu.
+  Versions d'agent inchangées.
+
+---
+
 ## Knowledge graph graphify — 2026-12-03
 
 - Nouveau skill partagé `graphify-usage` (non invocable), préchargé par les 5 agents : consulter

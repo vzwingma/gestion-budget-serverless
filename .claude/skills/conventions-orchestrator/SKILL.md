@@ -12,7 +12,7 @@ user-invocable: false
 ## Contexte à vérifier avant délégation
 
 - `README.md`, `docs/ARCHITECTURE.md`, ADR existants (`docs/adr/`)
-- Plans existants `.claude/plans/` (index `README.md`), `pom.xml` (versions), `communs/.../contrats/*Contrat.java` + `*APIEnum.java` (contrats API)
+- Plans existants `.claude/plans/` (index `README.md`), `pom.xml` (versions), `communs/.../contrats/*Contrat.java` + `*APIEnum.java` (contrats API), `docs/openapi/<module>.json` (contrat versionné IHM, ADR-015)
 
 ## Règles d'orchestration propres au projet
 
@@ -22,7 +22,9 @@ user-invocable: false
   interface de port, évolution modèle MongoDB / migration, nouveau pattern réactif, évolution template SAM).
 - Gates #0 → #4 obligatoires ; décisions consignées dans le journal des gates du plan.
 - Dépendances de tâches : `communs` d'abord, µServices ensuite ; QA et Doc dépendent du code.
-- Évolution de contrat API → coordination avec `gestion-budget-ihm` signalée au 👤.
+- Évolution de contrat API → coordination avec `gestion-budget-ihm` signalée au 👤 ; tâche DEVon de
+  régénération `docs/openapi/<module>.json` incluse au plan (check CI « Contrôle de dérive »).
+- Release PROD conditionnée au vert des tests e2e API QUA (`e2e-api/`, workflow `e2e-api-qua.yml`, ADR-012).
 
 ## Contenu des délégations
 
@@ -35,12 +37,14 @@ Attendu : ≥ 2 options, avantages/inconvénients/risques/impacts, recommandatio
 Inclure : phase validée, module(s) Maven et fichiers cibles, interface de port à déclarer d'abord, comportement
 attendu, contraintes (`Uni<T>`/`Multi<T>`, CDI uniquement, `Clock` injecté, pas de `.await()` en prod),
 interdiction d'élargir le scope, commandes de vérification (`mvn clean install -f communs/pom.xml`,
-`mvn clean package`, `mvn clean test -f <module>/pom.xml` ; pas de lint configuré).
+`mvn clean package`, `mvn clean test -f <module>/pom.xml` ; pas de lint configuré) ; si DTO/endpoint modifié :
+régénération `docs/openapi/<module>.json`.
 Attendu : code focalisé, liste des fichiers modifiés, hypothèses, preuves de vérification.
 
 ### Vers 🟢 QALvin
 Inclure : changements DEVon, cas nominaux, erreurs (400/401/403/404/405/423), limites, services/ressources REST
-à couvrir, commande ciblée `mvn clean test -Dtest=...` / `mvn verify -Psonar -f <module>/pom.xml`.
+à couvrir, commande ciblée `mvn clean test -Dtest=...` / `mvn verify -Psonar -f <module>/pom.xml` ; spec
+`e2e-api/specs/` si nouvel endpoint exposé à l'IHM.
 Attendu : tests créés/modifiés, résultats, couverture JaCoCo (≥ 80 % code modifié), points bloquants.
 
 ### Vers 🟣 DOCly
