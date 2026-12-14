@@ -10,6 +10,8 @@
 # Archify skill : sorties générées (diagrammes)
 .archify/analysis-*
 .claude/skills/archify
+# Worktrees Claude Code (copies du dépôt : ne pas indexer par graphify/archify)
+.claude/worktrees/
 
 .env
 .env.qua

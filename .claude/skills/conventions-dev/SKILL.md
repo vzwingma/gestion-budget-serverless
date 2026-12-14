@@ -17,8 +17,8 @@ user-invocable: false
 - **CDI** uniquement (`@Inject`, `@ApplicationScoped`, `@RequestScoped`) — aucune annotation Spring
 - **JAX-RS** (`jakarta.ws.rs`) + **OpenAPI** (`org.eclipse.microprofile.openapi.annotations`)
 - **Lombok** (`lombok.version`, pom racine) — déclaré en `annotationProcessorPaths` du `maven-compiler-plugin` (ADR-003)
-- **Sécurité** : JWT (Google OIDC) validé via `AbstractAPISecurityFilter` / `IJwtSecurityContext` de `communs` ;
-  ne jamais parser un jeton hors `JWTUtils`
+- **Sécurité** : id_token Google validé par `quarkus-oidc` (ADR-005) via `JwtSecurityFilter` mutualisé dans
+  `communs` ; identité lue via `IJwtSecurityContext` — jamais de parsing manuel du jeton
 
 ## Commandes de vérification (preuves avant handoff)
 
@@ -32,7 +32,8 @@ Pas de lint/format configuré (ni Checkstyle ni Spotless) : qualité contrôlée
 
 ## Structure et nommage
 
-- Code source : `<module>/src/main/java/io/github/vzwingma/finances/budget/services/<module>/` ;
+- Code source : µServices `<module>/src/main/java/io/github/vzwingma/finances/budget/serverless/services/<module>/`,
+  `communs` `communs/src/main/java/io/github/vzwingma/finances/budget/services/communs/` ;
   organisation **par couche** : `api/` → `business/` (+ `business/ports/`, `business/model/`) → `spi/` ; `config/`, `utils/`
 - Classes : `XxxResource` (REST), `XxxService` (métier), `IXxxAppProvider` / `IXxxRepository` (ports),
   `XxxDatabaseAdaptor` (Mongo), `IXxxDistantPort` (port sortant), `XxxServiceAdapter` (adaptateur), `IXxxRestClient` (client REST inter-µService), `XxxAPIEnum` (rôles + chemins ; chemins inter-services : `communs/contrats`)
@@ -57,7 +58,10 @@ Pas de lint/format configuré (ni Checkstyle ni Spotless) : qualité contrôlée
   `BudgetDataUtils.cloneOperationToMoisSuivant()`.
 - Migration Mongo : classe `V<NNN><Description>` implémentant `IMongoMigration` dans
   `communs/.../migrations/scripts/`, idempotente (ADR-002). V001 conserve son nom historique ; `version()` reste inchangée.
-- Jamais d'URL, clé ou secret en dur : variables d'environnement (`application.properties` dev/prod, paramètres SAM).
+- Jamais d'URL, clé ou secret en dur : variables d'environnement (`application.properties` profils `%dev`/`%prod`, paramètres SAM).
+- DTO / endpoint modifié → régénérer `docs/openapi/<module>.json` (`mvn package -f <module>/pom.xml` puis
+  `jq -S 'del(.info.version)' <module>/target/openapi/openapi.json > docs/openapi/<module>.json`, ADR-015) ;
+  sinon check CI « Contrôle de dérive » KO.
 
 ```java
 @Path(ComptesAPIEnum.COMPTES_BASE)

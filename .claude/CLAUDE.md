@@ -23,7 +23,7 @@ Toute initiative architecturale ou infrastructure (nouvelle fonctionnalité, mig
 
 Ces livrables sont créés dans le même lot que l'implémentation, pas après coup.
 
-> ⚠️ **Emplacement plans projet = `.claude/plans/`** (plans 001→003 existants). Prioritaire sur le défaut
+> ⚠️ **Emplacement plans projet = `.claude/plans/`** (plans 001→014 existants). Prioritaire sur le défaut
 > `.claude/plans/` des skills génériques (`plan-creation`, `gate-protocol`, `.claude/PLANS.md`) : partout où ils
 > citent `.claude/plans/`, lire `.claude/plans/`.
 
@@ -84,13 +84,8 @@ de chargement.
 ## 📐 Conventions par rôle
 
 Conventions détaillées projet (stack, commandes, nommage, tests, doc) : skills **`conventions-<rôle>`**
-(`.claude/skills/conventions-{orchestrator,architect,dev,qa,doc}/SKILL.md`), préchargés par chaque agent,
-remplis depuis `.claude/instructions/<rôle>.instructions.md` (`/init-harness`) — **source de vérité actuelle**.
-
-<!-- claude-only -->
-Anciens fichiers `.claude/instructions/*.instructions.md` (ancien format) : contenu repris dans les skills,
-retrait possible (décision 👤).
-<!-- /claude-only -->
+(`.claude/skills/conventions-{orchestrator,architect,dev,qa,doc}/SKILL.md`), préchargés par chaque agent —
+**seule source de vérité** (anciens `.claude/instructions/*.instructions.md` retirés). Audit : `/update-harness`.
 
 Ce fichier ne garde que le contexte global.
 
@@ -192,10 +187,18 @@ gestion-budget-serverless/
 ├── parametrages/     # Microservice : paramètres système  → /parametres/v2/
 ├── utilisateurs/     # Microservice : auth/profils utilisateur → /utilisateurs/v2/
 ├── comptes/          # Microservice : comptes bancaires   → /comptes/v2/
-└── operations/       # Microservice : budgets et opérations → /budgets/v2/
+├── operations/       # Microservice : budgets et opérations → /budgets/v2/
+├── e2e-api/          # Tests d'API Playwright sur API Gateway QUA (Node, hors build Maven) — AP 009, ADR-012
+└── docs/openapi/     # Schémas OpenAPI versionnés <module>.json = contrat IHM (types TS générés) — ADR-015
 ```
 
 Tous microservices (`comptes`, `operations`, `parametrages`, `utilisateurs`) dépendent `communs`, même structure interne couches.
+
+**Contrat OpenAPI** (ADR-015) : évolution DTO/endpoint → régénérer `docs/openapi/<module>.json`
+(`mvn package -f <module>/pom.xml` puis `jq -S 'del(.info.version)' <module>/target/openapi/openapi.json > docs/openapi/<module>.json`) ;
+sinon check CI « Contrôle de dérive » (`build-on-master.yml`) KO. Procédure : `docs/openapi/README.md`.
+
+**Tests e2e API** (`e2e-api/`, workflow `e2e-api-qua.yml`) : bloquants avant mise en PROD (ADR-012) ; détail `e2e-api/README.md`.
 
 ### Couches architecture hexagonale (par microservice)
 ```
@@ -253,7 +256,7 @@ Partagé tous microservices :
 
 ### Conventions test
 - Utiliser `@QuarkusTest` sur classes test.
-- Mocker dépendances `Mockito.mock()` / `Mockito.spy()` dans `@BeforeEach`.
+- Mocker dépendances `mock()` / `spy()` (import statique Mockito) dans `@BeforeEach` ; ressources REST : `QuarkusMock.installMockForType(...)` sur l'interface de port.
 - Résoudre résultats réactifs tests avec `.await().indefinitely()`.
 - `communs` publié GitHub Packages ; POM microservices référencent en dépendance.
 
@@ -292,11 +295,10 @@ Uniquement ce qui concerne **tous** les agents :
 ### Points d'attention
 - Projet en évolution, stack modernisée (AP 001 : Java 25 + Mandrel 25, migrations Mongo maison — ADR-001/002/003).
 - Dates : injecter `Clock` (ADR-004), pas de `.now()` direct.
-- Contrats API consommés par `gestion-budget-ihm` : toute évolution modèle → vérifier côté IHM.
-
-### 📜 Ancienne structure `.github/` (conservée en parallèle)
-
-Ancienne structure `.github/` (agents v2.x, `copilot-instructions.md`, `instructions/`, `plans/`, `skills/`, `prompts/`) reste en place, **inchangée**, pendant période transition. Décision suppression différée — hors scope migration vers `.claude/`. Voir `.claude/plans/005_migration_claude_sous_projets.plan.md` (dépôt racine workspace) pour contexte migration.
+- Contrats API consommés par `gestion-budget-ihm` : toute évolution modèle → vérifier côté IHM + régénérer `docs/openapi/` (ADR-015).
+- `.github/` = CI uniquement (`workflows/`, `scripts/`) ; harnais agents dans `.claude/` seul.
+- Outils d'analyse : exclusions graphify dans `.graphifyignore` (+ `.gitignore`), archify dans `exclude` de
+  `.archify/analysis.config.json` (worktrees `.claude/worktrees/`, sorties générées, config IDE).
 
 ---
 

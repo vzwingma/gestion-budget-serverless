@@ -1,0 +1,16 @@
+# Exclusions graphify (en plus de .gitignore) — syntaxe gitignore
+# Copies du dépôt créées par Claude Code (doublons de tout le code)
+.claude/worktrees/
+# Sorties générées / outils d'analyse
+graphify-out/
+.archify/
+.claude/skills/archify/
+**/target/
+**/node_modules/
+# Config IDE / outillage local
+.idea/
+.vscode/
+.sonar/
+.mvn/
+# Schémas OpenAPI générés (volumineux, dérivés du code)
+docs/openapi/*.json

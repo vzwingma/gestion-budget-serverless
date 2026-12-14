@@ -3,7 +3,7 @@
     "**/node_modules/**",
     "**/dist/**",
     "**/build/**",
-    "**/target/**/*.java",
+    "**/target/**",
     "**/coverage/**",
     "**/*.d.ts",
     "**/venv/**",
@@ -17,7 +17,14 @@
     ".claude/**",
     ".archify/**",
     ".github/**",
-    "graphify-out/**"
+    "graphify-out/**",
+    ".idea/**",
+    ".vscode/**",
+    ".sonar/**",
+    ".mvn/**",
+    ".bruno/**",
+    "e2e-api/**",
+    "docs/openapi/**"
   ],
   "boundaries": {
     "layers": {

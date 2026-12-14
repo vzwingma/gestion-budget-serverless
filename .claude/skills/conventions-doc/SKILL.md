@@ -18,6 +18,8 @@ user-invocable: false
 ### `docs/`
 - `docs/ARCHITECTURE.md` (**obligatoire**) — stack, structure, couches, flux de données
 - `docs/adr/` — ADR rédigés sur contenu 🟠 ARCos (skill `adr-writing`, gabarit `ADR-TEMPLATE.md`)
+- `docs/openapi/README.md` — procédure du contrat OpenAPI (ADR-015) ; les `<module>.json` sont **générés**
+  (régénération par 🔵 DEVon), jamais édités à la main
 
 ### Wiki serverless (`C:\Users\vzwingma\IdeaProjects\gestion-budget-serverless.wiki\`)
 - `Home.md`, `Conception-globale.md`, `Conception-µS-{Comptes,Operations,Parametrages,Utilisateurs}.md`

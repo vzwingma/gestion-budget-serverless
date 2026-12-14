@@ -11,8 +11,10 @@ user-invocable: false
 
 ## Document d'architecture
 
-Lire `docs/ARCHITECTURE.md` et les ADR `docs/adr/` (001 modernisation stack, 002 migrations Mongo maison,
-003 Java 25/Mandrel 25, 004 injection `Clock`). Toute proposition reste cohérente avec l'existant.
+Lire `docs/ARCHITECTURE.md` et les ADR `docs/adr/` (001→015). Clés : 002 migrations Mongo maison,
+004 injection `Clock`, 005 authentification `quarkus-oidc`, 009 mutualisation `communs` + résilience inter-services,
+011 verrou optimiste budgets, 012 gate e2e QUA avant PROD, 013 conformité hexagonale (ports sortants, noyau
+transverse), 014 réserves budget, 015 contrat OpenAPI → types TS. Toute proposition reste cohérente avec l'existant.
 
 ## Conventions architecturales
 
@@ -36,8 +38,12 @@ Lire `docs/ARCHITECTURE.md` et les ADR `docs/adr/` (001 modernisation stack, 002
 - **Routage / points d'entrée** : JAX-RS, rôles + exposition dans `api/enums/XxxAPIEnum.java`, chemins
   inter-services dans `communs/contrats/*Contrat` (source de vérité pour l'IHM) ; bases `/parametres/v2/`, `/utilisateurs/v2/`, `/comptes/v2/`, `/budgets/v2/`,
   `/budgets/v2/admin/` ; routes API Gateway/Lambda dans `communs/src/aws-deploy/` (SAM).
-- **Sécurité** : surcharge `AbstractAPISecurityFilter` + `IJwtSecurityContext` par µService (JWT Google OIDC,
-  JWKS en cache Mongo), `@RolesAllowed` avec constantes `*APIEnum` ; `X-Api-Key` validé par API Gateway.
+- **Sécurité** : `JwtSecurityFilter` (concrétisation d'`AbstractAPISecurityFilter`) **mutualisé dans `communs`**
+  (Jandex), id_token Google validé par `quarkus-oidc` (ADR-005, ADR-009) ; OIDC injoignable/lent → 503
+  (`OidcIndisponibleFailureHandler`, `OidcRequestTimeoutFilter`) ; `@RolesAllowed` avec constantes `*APIEnum` ;
+  `X-Api-Key` validé par API Gateway. Ne pas recréer filtre/mappers d'exceptions/trace dans un module.
+- **Contrat API** : schémas OpenAPI versionnés `docs/openapi/<module>.json` (ADR-015), check CI de dérive ;
+  tests e2e Playwright `e2e-api/` sur QUA bloquants avant PROD (ADR-012).
 - **Migrations Mongo** : mécanisme maison `communs/.../migrations/` (`MongoMigrationRunner`, `IMongoMigration`,
   `V<NNN><Description>` (V001 conserve son nom historique), idempotent, collection `_migrations`) — ADR-002.
 - **Bibliothèques autorisées** : plateforme Quarkus (BOM), Mutiny, MongoDB Panache, Lombok, MicroProfile OpenAPI ;
@@ -56,7 +62,8 @@ Lire `docs/ARCHITECTURE.md` et les ADR `docs/adr/` (001 modernisation stack, 002
 - **IHM `gestion-budget-ihm`** (React/TS) : contrat (URL, paramètres, codes retour) défini avec l'architecte IHM
   **avant** implémentation ; toute évolution de modèle → vérifier l'impact côté IHM.
 - **Google OIDC** (JWT/JWKS), **MongoDB** (Atlas/local), **AWS** Lambda + API Gateway (SAM).
-- Configuration : `<module>/src/main/resources/{dev,prod}/application.properties` ; variables d'environnement
+- Configuration : commune `communs/src/main/resources/META-INF/microprofile-config.properties` + un
+  `<module>/src/main/resources/application.properties` par module (profils `%dev`/`%prod`, ADR-009) ; variables d'environnement
   `QUARKUS_MONGODB_CONNECTION_STRING`, `QUARKUS_MONGODB_DATABASE` ; paramètres SAM (`Parameters`,
   `--parameter-overrides`, `NoEcho` pour secrets) dans `communs/src/aws-deploy/sam.native.template.yaml`.
 

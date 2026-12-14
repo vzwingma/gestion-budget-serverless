@@ -34,21 +34,22 @@ Rapport de couverture : `<module>/target/jacoco-report/jacoco.xml` (+ `target/ja
 
 ## Mocks
 
-- Dépendances (repositories, providers inter-µServices) : `Mockito.mock()` / `Mockito.spy()` dans `@BeforeEach` ;
-  ressources REST : `@InjectMock` sur l'interface de port.
+- Dépendances (repositories, ports distants) : `mock()` / `spy()` (import statique `org.mockito.Mockito.*`) dans
+  `@BeforeEach` ; ressources REST : `QuarkusMock.installMockForType(mock, IXxxAppProvider.class)` (pas `@InjectMock`) ;
+  config de test dédiée : `@TestProfile`.
 - Réactif : stubs `Uni.createFrom().item(...)` / `Uni.createFrom().failure(...)`, résolution `.await().indefinitely()`.
 - Horloge : `Clock.fixed(Instant.parse("..."), ZoneOffset.UTC)` injecté (ADR-004), jamais de date courante.
 
 ```java
 @BeforeEach
 void setup() {
-    xxxRepository = Mockito.mock(IXxxRepository.class);
-    xxxService = Mockito.spy(new XxxService(xxxRepository));
+    xxxRepository = mock(IXxxRepository.class);
+    xxxService = spy(new XxxService(xxxRepository));
 }
 
 @Test
 void testMethodeNotFound() {
-    Mockito.when(xxxRepository.chargeXxx("inconnu"))
+    when(xxxRepository.chargeXxx("inconnu"))
            .thenReturn(Uni.createFrom().failure(new DataNotFoundException("inconnu")));
     assertThrows(DataNotFoundException.class, () -> xxxService.maMethodeMetier("inconnu").await().indefinitely());
 }
@@ -62,6 +63,12 @@ void testMethodeNotFound() {
   non authentifié → 401, non autorisé → 403
 - **Interactions** : appels aux ports (`Mockito.verify`) et endpoints REST (REST Assured)
 - **Régression** : casser volontairement le code doit faire échouer au moins un test
+
+## Tests e2e API (QUA)
+
+`e2e-api/` : Playwright/TypeScript sur l'API Gateway QUA réelle, hors build Maven, bloquants avant mise en PROD
+(AP 009, ADR-012, workflow `e2e-api-qua.yml`). Nouvel endpoint exposé à l'IHM → envisager une spec dans
+`e2e-api/specs/`. Variables, auth et lancement : `e2e-api/README.md`.
 
 ## Ce que QALvin ne fait PAS
 
