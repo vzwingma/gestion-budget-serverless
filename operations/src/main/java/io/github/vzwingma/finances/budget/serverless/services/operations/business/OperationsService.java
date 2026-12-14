@@ -84,7 +84,11 @@ public class OperationsService implements IOperationsAppProvider {
                              Map<String, TotauxCategorie> totauxTypesCategoriesMap) {
 
         // Liste absente : aucun total à calculer (jamais de NullPointerException)
-        final List<LigneOperation> operations = operationsBudget != null ? operationsBudget : List.of();
+        if (operationsBudget == null) {
+            LOGGER.debug("Aucune opération : soldes et totaux inchangés");
+            return;
+        }
+        final List<LigneOperation> operations = operationsBudget;
 
         // Réserves (ADR-014) : restant et alerte calculés ; la valeur prise en compte dans les soldes est le restant (état figé : prévue)
         final Map<String, Double> valeursReserves = ReserveUtils.calculReserves(operations);
