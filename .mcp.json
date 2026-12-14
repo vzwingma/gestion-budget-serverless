@@ -1,13 +1,3 @@
 {
-  "mcpServers": {
-    "sonarqube": {
-      "command": "sonar.exe",
-      "args": [
-        "run",
-        "mcp",
-        "--project",
-        "vzwingma_gestion-budget-serverless"
-      ]
-    }
-  }
+  "mcpServers": {}
 }
