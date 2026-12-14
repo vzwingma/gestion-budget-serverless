@@ -166,6 +166,9 @@ class ServicesDistantsTimeoutsReelsQuarkusTest {
         assertFalse(erreur403 instanceof ServiceDistantTransitoireException, "403 : pas de retry");
         assertEquals(1, avalParametrages.appels(), "403 : pas de retry");
 
+        // Caffeine (cache asynchrone) retire le chargement en échec de façon asynchrone : sans purge explicite, le second appel
+        // peut encore recevoir le futur en échec du premier (course, test instable en CI).
+        cacheCategories.invalidateAll().await().indefinitely();
         assertInstanceOf(ServiceDistantTransitoireException.class, erreur(() -> parametrages.getCategories().await().indefinitely()));
         assertEquals(3, avalParametrages.appels(), "403 puis 504 : 1 appel + 2 appels (l'erreur précédente n'a pas été mise en cache)");
     }
