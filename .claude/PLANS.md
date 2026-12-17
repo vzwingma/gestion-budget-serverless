@@ -38,9 +38,9 @@ Obligatoire pour toute initiative menant à une modification de code (règle MAI
 
 | Document | Modèle | Procédure |
 |---|---|---|
-| Plan d'Action | [`skills/plan-creation/templates/plan.template.md`](skills/plan-creation/templates/plan.template.md) | skill `plan-creation` (⚫ MAINa) |
-| Rapport de phase | [`skills/plan-phase-execution/templates/phase-report.template.md`](skills/plan-phase-execution/templates/phase-report.template.md) | skill `plan-phase-execution` (agents) |
-| Bloc handoff (fin de réponse agent) | [`skills/plan-phase-execution/templates/handoff.template.md`](skills/plan-phase-execution/templates/handoff.template.md) | skill `plan-phase-execution` (agents) |
+| Plan d'Action | `skills/plan-creation/templates/plan.template.md` (plugin `prisme`) | skill `plan-creation` (⚫ MAINa) |
+| Rapport de phase | `skills/plan-phase-execution/templates/phase-report.template.md` (plugin `prisme`) | skill `plan-phase-execution` (agents) |
+| Bloc handoff (fin de réponse agent) | `skills/plan-phase-execution/templates/handoff.template.md` (plugin `prisme`) | skill `plan-phase-execution` (agents) |
 | Gate | — | skill `gate-protocol` (⚫ MAINa) |
 
 ### Règles de rédaction
