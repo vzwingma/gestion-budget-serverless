@@ -127,7 +127,7 @@ Usage **ponctuel** pendant les travaux (analyse de logs, déploiement QUA, tests
 - **Anomalie détectée** (erreur Lambda, timeout Mongo, écart de données…) : créer une issue GitHub (preuves : horodatage, extrait de log, requête) **puis agir** (correctif ou proposition au gate).
 - Rôles : ⚫ MAINa / 🔵 DEVon / 🟢 QALvin utilisent les connecteurs (diagnostic, vérif QUA, e2e) ; 🟠 ARCos et 🟣 DOCly
   n'en ont pas l'usage (analyse/doc sur preuves rapportées par les autres).
-- Frontmatter `tools:` de MAINa, DEVon, QALvin inclut `mcp__AWS_MCP`, `mcp__MongoDB_Atlas` et `mcp__sonarqube` (ARCos, DOCly : non).
+- Accès : MAINa, DEVon, QALvin du plugin `prisme` héritent des outils de la session, donc de ces serveurs MCP (pas de liste `tools` fermée, prisme ≥ PR #5) ; ARCos et DOCly gardent une liste fermée, sans MCP.
 - Recoupe utile : cold start Lambda / `MongoTimeout` (issue #283), indexes et schémas des collections `comptes`, `operations`, `parametrages`, `utilisateurs` vs entités Panache.
 
 ---
@@ -332,9 +332,6 @@ En cas de doute → demander confirmation au 👤 Développeur humain. Opératio
 
 ## 📖 Références
 
-- [MAINa](./agents/Maina.agent.md) — Orchestration + Plan d'Action
-- [ARCos](./agents/Arcos.agent.md) — Architecture (analyse solutions)
-- [DEVon](./agents/Devon.agent.md) — Implémentation
-- [QALvin](./agents/Qalvin.agent.md) — Tests
-- [DOCly](./agents/Docly.agent.md) — Documentation
+- Agents et skills génériques : plugin `prisme` ([vzwingma/prisme](https://github.com/vzwingma/prisme))
+- Conventions projet : [`skills/conventions-<rôle>/`](./skills/)
 - [Plans d'Action](./PLANS.md) — Guide complet
