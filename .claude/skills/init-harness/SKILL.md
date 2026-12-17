@@ -9,14 +9,17 @@ disable-model-invocation: true
 
 Consignes de l'utilisateur (optionnel) : $ARGUMENTS
 
-> **Prérequis** (copiés depuis le dépôt transverse) : `.claude/agents/` (5 agents), `.claude/skills/`,
-> `.claude/PLANS.md`, `.claude/CLAUDE.template.md`,
-> `docs/ARCHITECTURE.template.md`, `docs/adr/ADR-TEMPLATE.md`.
-> Absents → lister les fichiers manquants et s'arrêter.
+> **Source des modèles** (`<src>` ci-dessous) :
+> - **plugin `prisme`** (recommandé) : `${CLAUDE_PLUGIN_ROOT}` — agents, skills génériques et garde-fou viennent
+>   du plugin : ne **pas** les copier dans le projet ;
+> - **copie du dépôt transverse** : racine du projet, avec `.claude/agents/` (5 agents) et `.claude/skills/` copiés.
+>
+> Modèles requis dans `<src>` : `.claude/PLANS.md`, `.claude/CLAUDE.template.md`, `.claude/skills/conventions-*/`,
+> `docs/ARCHITECTURE.template.md`, `docs/adr/ADR-TEMPLATE.md`. Absents → lister les fichiers manquants et s'arrêter.
 
 ## 1. Détecter l'état du projet
 
-- **Nouveau** : pas de `.claude/CLAUDE.md` → partir de `.claude/CLAUDE.template.md`.
+- **Nouveau** : pas de `.claude/CLAUDE.md` → partir de `<src>/.claude/CLAUDE.template.md`.
 - **Existant** : `.claude/CLAUDE.md` présent → **conserver** ses sections projet, ne remplacer que les
   sections génériques (agents, workflow, plans) par celles du template.
 - **Ancien format** : fichiers `.claude/instructions/*.instructions.md` présents → reprendre leurs valeurs
@@ -45,7 +48,9 @@ Sources utiles : `README.md`, manifestes de dépendances, config lint/format, CI
 ## 4. Remplir les conventions par rôle
 
 <!-- claude-only -->
-Remplir les placeholders des skills de conventions (un par rôle), préchargés par chaque agent :
+Skills de conventions propres au projet (un par rôle), préchargés par chaque agent. Absentes du projet → copier
+`<src>/.claude/skills/conventions-<rôle>/SKILL.md` vers `.claude/skills/conventions-<rôle>/SKILL.md`, puis remplir
+leurs placeholders :
 
 | Skill | Agent | Valeurs clés |
 |---|---|---|
@@ -58,39 +63,34 @@ Remplir les placeholders des skills de conventions (un par rôle), préchargés 
 Remplacer aussi `[NOM_DU_PROJET]` dans le `description` du frontmatter. Retirer la mention « Template »
 une fois tous les placeholders remplis.
 <!-- /claude-only -->
-<!-- copilot-only
-Créer les fichiers d'instructions par rôle depuis les templates `.github/instructions/*.instructions.template.md` :
-`orchestrator`, `architect`, `dev`, `qa`, `doc` → `.github/instructions/<rôle>.instructions.md` (sans `.template`),
-puis remplir leurs placeholders avec les valeurs de l'étape 2.
-
-La cible documentée est GitHub Copilot CLI uniquement ; VS Code et cloud agent sont hors périmètre. Les
-skills CLI sont chargées selon pertinence, sans sélection déterministe par rôle. Les profils générés
-portent donc une consigne explicite de chargement.
--->
 
 Valeur non déterminable depuis le code → conserver le placeholder et le signaler.
 
 <!-- claude-only -->
 ## 5. Garde-fous déterministes
 
-Prérequis : `.claude/hooks/` (`guard.sh`, `role-boundaries.conf`) et `.claude/settings.template.json` copiés.
+Plugin `prisme` : le hook `PreToolUse` (`guard.sh`) est fourni par le plugin ; ne pas l'ajouter au projet. Copie du
+dépôt transverse : `.claude/hooks/` (`guard.sh`, `role-boundaries.conf`) et `.claude/settings.template.json` copiés.
 
-1. **Settings** : fusionner `.claude/settings.template.json` dans `.claude/settings.json` (créer si absent ;
-   si présent, **ajouter** les entrées `permissions.deny` / `ask` et le hook `PreToolUse` sans retirer l'existant).
+1. **Settings** : fusionner `<src>/.claude/settings.template.json` dans `.claude/settings.json` (créer si absent ;
+   si présent, **ajouter** les entrées `permissions.deny` / `ask` sans retirer l'existant). Hook `PreToolUse` :
+   à ajouter **seulement** hors plugin (sinon le garde-fou tournerait deux fois).
 2. **`.copilotignore`** : pour chaque motif, ajouter `Read(./<motif>)` et `Edit(./<motif>)` dans
    `permissions.deny` (dossier `dist/` → `Read(./dist/**)`). Le hook `guard.sh` lit aussi ce fichier.
-3. **Frontières de rôle** : adapter `.claude/hooks/role-boundaries.conf` aux conventions réelles
-   (motifs des fichiers de test, dossier de documentation).
+3. **Frontières de rôle** : copier `<src>/.claude/hooks/role-boundaries.conf` dans `.claude/hooks/` seulement pour
+   l'adapter aux conventions réelles (motifs des fichiers de test, dossier de documentation) ; absent du projet →
+   `guard.sh` applique celui du plugin.
 4. **Fins de ligne** : ajouter `*.sh text eol=lf` à `.gitattributes` (bash refuse les CRLF).
 5. Prérequis : bash (Git Bash sous Windows). Le signaler si absent : seules les règles `deny` s'appliquent alors.
-6. Vérifier `.claude/settings.json` : JSON valide, hook pointant sur `${CLAUDE_PROJECT_DIR}/.claude/hooks/guard.sh`.
+6. Vérifier `.claude/settings.json` : JSON valide ; hors plugin, hook pointant sur `${CLAUDE_PROJECT_DIR}/.claude/hooks/guard.sh`.
    Les settings s'appliquent au **prochain démarrage** de session.
 <!-- /claude-only -->
 
 ## 6. Documentation de base
 
-- `docs/ARCHITECTURE.md` absent → le créer depuis `docs/ARCHITECTURE.template.md` et le remplir.
-- `docs/adr/` absent → le créer avec `ADR-TEMPLATE.md`.
+- `docs/ARCHITECTURE.md` absent → le créer depuis `<src>/docs/ARCHITECTURE.template.md` et le remplir.
+- `docs/adr/` absent → le créer avec `<src>/docs/adr/ADR-TEMPLATE.md`.
+- `.claude/PLANS.md` absent → le copier depuis `<src>/.claude/PLANS.md`.
 - `.claude/plans/README.md` absent → créer l'index des plans (vide).
 
 ## 7. Livrer
@@ -110,7 +110,3 @@ points à valider par 👤.
 - [ ] Aucune référence à un fichier inexistant
 - [ ] Langue française pour le texte narratif
 
-<!-- copilot-only
-Après toute modification de la source `.claude/`, régénérer la projection avec
-`scripts/sync-claude-to-github.ps1`, puis contrôler avec `-Check` et `scripts/check-harness.ps1`.
--->

@@ -7,35 +7,16 @@ Système orchestré de 5 agents spécialisés pour structurer développement via
 
 | Agent | Modèle | Outils | Skills préchargés |
 |---|---|---|---|
-| ⚫ MAINa | `opus` | AskUserQuestion, Agent, SendMessage, Read, Grep, Glob, Edit, Write, Bash, TodoWrite, Skill | `conventions-orchestrator`, `plan-creation`, `gate-protocol`, `graphify-usage`, `archify-usage` |
+| ⚫ MAINa | `opus` | AskUserQuestion, Agent, SendMessage, Read, Grep, Glob, Edit, Write, Bash, TodoWrite, Skill, mcp__AWS_MCP, mcp__MongoDB_Atlas, mcp__sonarqube | `conventions-orchestrator`, `plan-creation`, `gate-protocol`, `graphify-usage`, `archify-usage` |
 | 🟠 ARCos | `opus` (`effort: high`) | Read, Grep, Glob, WebFetch, WebSearch, Skill — **lecture seule** | `conventions-architect`, `adr-writing`, `plan-phase-execution`, `graphify-usage`, `archify-usage` |
-| 🔵 DEVon | `sonnet` | Read, Edit, Write, Bash, Grep, Glob, TodoWrite, Skill | `conventions-dev`, `plan-phase-execution`, `graphify-usage`, `archify-usage` |
-| 🟢 QALvin | `sonnet` | Read, Edit, Write, Bash, Grep, Glob, TodoWrite, Skill | `conventions-qa`, `plan-phase-execution`, `graphify-usage`, `archify-usage` |
+| 🔵 DEVon | `sonnet` | Read, Edit, Write, Bash, Grep, Glob, TodoWrite, Skill, mcp__AWS_MCP, mcp__MongoDB_Atlas, mcp__sonarqube | `conventions-dev`, `plan-phase-execution`, `graphify-usage`, `archify-usage` |
+| 🟢 QALvin | `sonnet` | Read, Edit, Write, Bash, Grep, Glob, TodoWrite, Skill, mcp__AWS_MCP, mcp__MongoDB_Atlas, mcp__sonarqube | `conventions-qa`, `plan-phase-execution`, `graphify-usage`, `archify-usage` |
 | 🟣 DOCly | `sonnet` | Read, Edit, Write, Grep, Glob, Skill | `conventions-doc`, `plan-phase-execution`, `adr-writing`, `graphify-usage`, `archify-usage` |
 
 Sous-agents (ARCos, DEVon, QALvin, DOCly) : pas d'accès direct au 👤 → questions remontées dans une section `❓ Questions pour 👤`, relayées par MAINa au gate.
 
 **Frontières de rôle appliquées** par le hook `.claude/hooks/guard.sh` (config `role-boundaries.conf`) : DEVon n'écrit ni tests ni docs, QALvin n'écrit que des tests et rapports, DOCly que de la documentation, MAINa que les plans et le statut des ADR ; ARCos est en lecture seule par ses outils.
 <!-- /claude-only -->
-<!-- copilot-only
-## ⚙️ Configuration
-
-Modèle, outils et sous-agents autorisés : voir le frontmatter de chaque `*.agent.md`.
-
-### Périmètre vérifié
-
-Cette projection vise uniquement GitHub Copilot CLI. Versions observées : `1.0.99-0`, puis `1.0.99-1`.
-VS Code et cloud agent sont hors périmètre ; aucune affirmation de support ou de parité ne s'applique à ces
-surfaces.
-
-Les cinq profils sont générés depuis `.claude/`. Les outils sont dérivés par
-`scripts/copilot-mapping.psd1` ; ARCos reçoit `[read, search, web]`. Les alias source sont `opus` →
-`claude-opus-5.5` et `sonnet` → `claude-sonnet-5.5`. Le champ `agents` de MAINa est informatif et non vérifié.
-
-La CLI lit `.github/skills/` et `.claude/skills/` ; `.github/` gagne à nom identique. Le chargement est fait
-selon pertinence, non de façon déterministe : chaque profil porte une consigne explicite de chargement.
-Les conventions sont projetées en `.github/instructions/<rôle>.instructions.template.md`.
--->
 
 ## 🎯 Agents
 
@@ -91,7 +72,7 @@ Rôle : Implémentation code production.
 **Responsabilités** :
 - Traduire exigences en code qualité production
 - Respecter patterns architecturaux + conventions projet
-- Assurer code propre, testé, maintenable
+- Assurer code propre, testable, maintenable
 - Identifier et gérer cas limites
 
 **Points clés** :
@@ -145,7 +126,7 @@ Rôle : Documentation après code + tests validés.
 5. Instructions agents
 
 **Points clés** :
-- ✅ Tous exemples code testés
+- ✅ Tous exemples code vérifiés contre le code
 - ✅ Liens valides, terminologie cohérente
 - ✅ Aucune info obsolète
 - ❌ Pas concevoir architecture
@@ -203,17 +184,7 @@ En cas doute → demander confirmation développeur.
 claude --agent MAINa
 ```
 <!-- /claude-only -->
-<!-- copilot-only
-```bash
-# Pour initiative complète : sélectionner l'agent MAINa dans le chat
-@MAINa "Voici besoin : ..."
-```
--->
 
 <!-- claude-only -->
 Chaque agent Claude lit ses instructions projet au démarrage si présentes.
 <!-- /claude-only -->
-<!-- copilot-only
-Chaque profil Copilot suit les instructions projet générées et charge explicitement les skills demandées ;
-la sélection finale des skills reste déterminée par la pertinence de la CLI.
-<!-- /copilot-only -->

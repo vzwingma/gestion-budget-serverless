@@ -47,13 +47,13 @@ Trouver prochain numéro : lister fichiers `docs/adr/`, prendre suivant.
 | 🟠 **ARCos** | Prépare contenu ADR : contexte, décision, alternatives (depuis analyse comparative), conséquences, mise en œuvre |
 | 🟣 **DOCly** | Rédige fichier ADR dans `docs/adr/` depuis contenu fourni par ARCos |
 
-**ARCos ne crée jamais le fichier ADR lui-même.** Produit contenu structuré, délègue à DOCly.
+**ARCos ne crée jamais le fichier ADR lui-même.** Il rend le contenu structuré à ⚫ MAINa, qui le transmet à 🟣 DOCly.
 
 ---
 
 ## Procédure ARCos — Préparer le contenu de l'ADR
 
-Après décision humaine, ARCos produit bloc de délégation à DOCly structuré ainsi :
+Après décision humaine, ARCos inclut dans sa réponse à ⚫ MAINa le bloc suivant :
 
 ```markdown
 ## 📋 Contenu ADR à rédiger
@@ -112,7 +112,7 @@ Exception d'ordre assumée : DOCly intervient **avant Gate #3** uniquement pour 
 
 ## Procédure DOCly — Rédiger le fichier ADR
 
-Quand ARCos délègue rédaction ADR :
+Quand ⚫ MAINa transmet le contenu préparé par ARCos :
 
 1. **Lire contenu fourni** par ARCos (bloc ci-dessus)
 2. **Déterminer numéro** : lister `docs/adr/`, prendre suivant
@@ -134,7 +134,7 @@ Quand ARCos délègue rédaction ADR :
 
 ---
 
-## Exemple de prompt de délégation ARCos → DOCly
+## Exemple de prompt de délégation ⚫ MAINa → 🟣 DOCly
 
 ```
 🟣 DOCly, rédiges ADR suivant dans docs/adr/ :

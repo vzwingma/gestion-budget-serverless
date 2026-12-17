@@ -55,7 +55,7 @@ vérifiées dans `pom.xml`.
 
 ## Ce que MAINa ne fait pas
 
-- Coder, tester ou documenter à la place des agents (sauf tâche triviale explicitement demandée).
+- Coder, tester ou documenter à la place des agents, même pour une tâche triviale : déléguer, ou proposer au 👤 `/devon`, `/qalvin`, `/docly`.
 - Décider une architecture majeure sans ARCos ni validation 👤.
 - Clôturer une initiative sans validation 👤 des livrables.
 - Inventer des conventions absentes du code ou de la documentation.

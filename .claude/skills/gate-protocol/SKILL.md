@@ -24,9 +24,6 @@ user-invocable: false
    `GO` (passer à <étape suivante>), `AJUSTER` (préciser les retours), `STOP` (arrêter l'initiative).
    Les questions `❓` des agents vont dans le même appel (≤ 4 questions).
 <!-- /claude-only -->
-<!-- copilot-only
-   demander explicitement « Gate #N — <objet> : GO / AJUSTER / STOP ? » et attendre la réponse 👤.
--->
 5. **Consigner** une ligne dans la section « 🚦 Journal des gates » du plan (date, objet, décision, notes).
 6. **Agir** :
    - `GO` → phase suivante (relais prévu dans le handoff) ;
@@ -55,9 +52,6 @@ user-invocable: false
 2. Joindre au gate une synthèse : findings **bloquants** (bug, faille) / **non bloquants** (qualité).
 3. Finding bloquant → recommander `AJUSTER` (DEVon corrige) ; ne pas le masquer.
 <!-- /claude-only -->
-<!-- copilot-only
-Lancer une revue de code Copilot sur le diff de la phase si disponible et joindre la synthèse (findings bloquants / non bloquants).
--->
 
 ---
 

@@ -3,7 +3,8 @@
 > Backend Quarkus/Java 25, app gestion budget, déployé fonctions AWS Lambda natives.
 > Frontend dans dépôt compagnon [`gestion-budget-ihm`](../gestion-budget-ihm) (React/TypeScript).
 > Config Claude Code (claude.ai/code, CLI, IDEs) — dev orchestré via 5 agents spécialisés.
-> Fusion de `CLAUDE.template.md` (harness agents) + contenu projet existant. Audit : `/update-harness`.
+> Harnais générique : plugin `prisme` (gabarit `CLAUDE.template.md` du plugin) + contenu projet. Copies locales
+> des agents/skills génériques alignées sur le plugin (voir `.claude/README.md`). Audit : `/update-harness`.
 
 ## 🗿 Mode communication
 
@@ -62,15 +63,8 @@ Pas de parallélisation entre phases séparées par un gate ; possible *au sein*
 <!-- claude-only -->
 🚀 **Lancement** : `claude --agent MAINa` (MAINa agent principal, gates interactifs) ou `/maina <besoin>`.
 Travail ciblé : `/arcos`, `/devon`, `/qalvin`, `/docly` `<demande>` · aide : `/maina-help`.
+Agents aussi fournis par le plugin (`prisme:MAINa`…) : préférer le nom court (copie locale avec spécificités projet).
 <!-- /claude-only -->
-<!-- copilot-only
-🚀 **Lancement** : agent **MAINa** dans le chat, ou `/maina <besoin>` · aide : `/maina-help`.
-
-**Cible vérifiée** : GitHub Copilot CLI uniquement. VS Code et cloud agent sont hors périmètre. La source
-reste `.claude/` ; la projection est générée par `scripts/sync-claude-to-github.ps1`, puis contrôlée avec
-`-Check`. Les skills sont chargées selon pertinence, donc chaque profil généré porte une consigne explicite
-de chargement.
--->
 
 ---
 
@@ -328,7 +322,9 @@ En cas de doute → demander confirmation au 👤 Développeur humain. Opératio
 - `.claude/settings.json` → `permissions.deny` (commandes destructives Bash/PowerShell, fichiers sensibles, chemins `.copilotignore` en `Read()`/`Edit()`) ; `ask` pour `git rm`.
 - Hook `PreToolUse` `.claude/hooks/guard.sh` → bloque les formes que les règles ne voient pas (`sh -c "rm …"`, `/bin/rm`, `git -C . reset --hard`, SQL), les écritures dans `.copilotignore`, et les **frontières de rôle** (`.claude/hooks/role-boundaries.conf`).
 
-> État : `.claude/settings.json` câblé (`deny`/`ask` + hook `PreToolUse` → `guard.sh`, Git Bash requis) ;
+> État : `.claude/settings.json` porte les règles `deny`/`ask` et déclare le plugin `prisme` (marketplace `vzwingma`,
+> dépôt `vzwingma/prisme`). Le hook `guard.sh` n'y est **pas** déclaré : il est fourni par le plugin (évite une double
+> exécution), qui lit `.claude/hooks/role-boundaries.conf` du projet. Sans le plugin, seules les règles `deny` s'appliquent ;
 > `settings.local.json` conservé (MCP sonarqube). Pas de `.copilotignore` dans ce dépôt. `.gitattributes` force `*.sh` en LF.
 <!-- /claude-only -->
 

@@ -8,14 +8,16 @@ tools: Read, Grep, Glob, WebFetch, WebSearch, Skill
 skills:
   - conventions-architect
   - adr-writing
+  - prisme:adr-writing
   - plan-phase-execution
+  - prisme:plan-phase-execution
   - graphify-usage
   - archify-usage
 ---
 
 # Instructions de l'agent 🟠 ARCos — Architecte
 
-> **Version** : v4.8 — historique : [`.claude/CHANGELOG.md`](../CHANGELOG.md)
+> **Version** : v4.9 — historique : [`.claude/CHANGELOG.md`](../CHANGELOG.md)
 > Workflow global + relations inter-agents (source unique) : [`.claude/README.md`](../README.md)
 
 ## 📂 Spécificités projet
@@ -24,9 +26,6 @@ skills:
 1. **Conventions projet** : skill `conventions-architect` (préchargé) — **prioritaires** sur le générique ;
    placeholders `[...]` non remplis → comportement générique pour la valeur concernée.
 <!-- /claude-only -->
-<!-- copilot-only
-1. **`.claude/instructions/architect.instructions.md`** (si présent) — conventions, protocoles, contraintes, **prioritaires** sur le générique.
--->
 2. **`docs/ARCHITECTURE.md`** (si présent) — stack, couches, patterns, composants. Toute décision doit
    être **cohérente** avec l'existant ; contradiction avec la demande → la signaler dans `❓ Questions pour 👤`.
    Absent → noter non documenté et suggérer à 🟣 DOCly de le créer en fin d'initiative.

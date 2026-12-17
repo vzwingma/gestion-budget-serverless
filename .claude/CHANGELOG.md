@@ -5,6 +5,13 @@
 
 ---
 
+## Plugin renommé `prisme` — 2026-12-17
+
+- Le plugin `vzw-agents` devient `prisme` (harnais PRisMe, dépôt `vzwingma/PRisMe`) : noms qualifiés `prisme:<Agent>`,
+  skills `prisme:<skill>`, commandes `/prisme:…`. Entrées ci-dessous conservées avec l'ancien nom (historique).
+- `settings.json` déclare le plugin (`extraKnownMarketplaces` → `vzwingma/prisme`, `enabledPlugins` → `prisme@vzwingma`)
+  et ne déclare plus le hook `guard.sh`, fourni par le plugin (évite la double exécution). Copies locales conservées.
+
 ## Audit harnais (`/update-harness`) — 2026-12-14
 
 - Conventions par rôle réalignées sur le code : sécurité `quarkus-oidc` + `JwtSecurityFilter` mutualisé
@@ -16,6 +23,30 @@
   `.github/` » supprimée (`.github/` = CI uniquement).
 - Exclusions analyse : `.claude/worktrees/` dans `.gitignore`, nouveau `.graphifyignore`, `exclude` archify étendu.
   Versions d'agent inchangées.
+
+## Alignement sur le plugin `vzw-agents` — 2026-12-14
+
+- Agents réalignés sur le plugin, spécificités projet conservées (outils MCP, `graphify-usage` / `archify-usage`,
+  `.claude/plans/`) : ⚫ MAINa v1.6, 🟠 ARCos v4.9, 🔵 DEVon v4.6, 🟢 QALvin v4.8, 🟣 DOCly v4.7 (détail : entrées
+  du plugin ci-dessous et entrées « audit des prompts » / « plugin » par agent).
+- Skills génériques (`adr-writing`, `arcos`, `devon`, `docly`, `gate-protocol`, `init-harness`, `maina`, `maina-help`,
+  `parallel-guide`, `plan-creation`, `plan-phase-execution`, `qalvin`, `update-harness`) et `hooks/guard.sh` repris du
+  plugin ; `hooks/role-boundaries.conf` reste propre au projet.
+- Blocs `copilot-only` retirés (pas de projection Copilot dans ce dépôt) ; `CLAUDE.template.md` retiré (fourni par le
+  plugin) ; `.claude/README.md` recentré sur le dépôt ; `PLANS.md` : exemples réels AP 012 / AP 013.
+
+## Plugin `vzw-agents` (repris du plugin) — 2026-12-14
+
+- En plugin, agents et skills sont préfixés : `vzw-agents:MAINa`, `/vzw-agents:maina`… Les agents préchargent les skills
+  génériques sous les deux noms (`plan-creation` et `vzw-agents:plan-creation`) ; le nom absent est ignoré.
+- `/arcos`, `/devon`, `/qalvin`, `/docly` : délégation par l'outil `Agent` (nom court ou `vzw-agents:<Agent>`).
+- `guard.sh` : préfixe de plugin ignoré dans `agent_type` ; `role-boundaries.conf` lu dans le projet, sinon dans le plugin.
+
+## Audit des prompts (repris du plugin) — 2026-12-14 (skills)
+
+- `conventions-orchestrator` (plugin) : suppression de l'exception « tâche triviale » (contredisait la frontière de rôle de MAINa).
+- `parallel-guide` : parallélisation dans le même checkout sur fichiers disjoints ; worktree seulement à la demande
+  du 👤, qui fusionne (MAINa ne modifie pas le code). Aucune version d'agent modifiée.
 
 ---
 
@@ -45,6 +76,7 @@
 - **v1.2 → v1.3** : Bloc sécurité allégé — opérations destructives + `.copilotignore` externalisés vers skills `safety-rules` et `copilotignore` (`applyTo: **`). Règle MAINa-spécifique (pas de clôture sans validations 👤) conservée.
 - **v1.3 → v1.4** : Ajout lecture `.claude/instructions/orchestrator.instructions.md` au démarrage pour appliquer les spécificités projet MAINa.
 - **v1.4 → v1.5** (AP 005 P2-P8) : Frontmatter natif (`model: opus`, `tools` explicites dont `AskUserQuestion`/`Agent`/`SendMessage`, `skills: [plan-creation]`, `color`) ; retrait `applyTo`/`agents`. Conçu pour tourner en **agent principal** de session : un sous-agent n'a pas `AskUserQuestion` → gates impossibles. Gates numérotés #0→#4 et consignés dans le « Journal des gates » ; questions des sous-agents relayées via section `❓ Questions pour 👤` ; plus de parallélisation entre phases séparées par un gate. Version sortie de la description. P3 : préchargement skill `conventions-orchestrator` (remplace la lecture de `.claude/instructions/orchestrator.instructions.md`). P5 : skill `gate-protocol` préchargé (preuves par gate, revue `/code-review` + `/security-review` avant Gate #2, GO/AJUSTER/STOP, journal) ; délégations exigeant le bloc `handoff` ; ADR `Proposée` avant Gate #1, `Acceptée` au GO. P8 : Plans d'Action dans `.claude/plans/` (ADR 004).
+- **v1.5 → v1.6** (plugin `vzw-agents`, 2026-12-14) : Lancement et délégation documentés en plugin (`claude --agent vzw-agents:MAINa`, `subagent_type` `vzw-agents:<Agent>`) ; skills génériques préchargés aussi sous leur nom qualifié `vzw-agents:`.
 
 ---
 
@@ -71,6 +103,7 @@
 - **v4.5 → v4.6** : Suppression des blocs inline « opérations destructives » + « `.copilotignore` » (désormais couverts par skills `safety-rules` + `copilotignore`, `applyTo: **`). Remplacés par un rappel d'une ligne.
 - **v4.6 → v4.7** : Élagage (214 → ~110 lignes) — fusion des 5 restatements du workflow (Coordination/Séquencement/Points contrôle/Cas limites), suppression des sections « Découpage travail » + « Tâches DEVon/QALvin/DOCly » du format de sortie (résidu du modèle créateur-de-plan). Corps aligné sur le frontmatter : ARCos = analyse + conception + découpage candidat en entrée à MAINa. Workflow global renvoyé à `.claude/README.md` (source unique).
 - **v4.7 → v4.8** (AP 005 P2-P8) : Frontmatter natif (`model: opus`, `effort: high`, outils **lecture seule** `Read, Grep, Glob, WebFetch, WebSearch, Skill`, `skills: [adr-writing, plan-phase-execution]`) ; retrait `applyTo`/`agents`. Pas de `memory` (activerait Write/Edit). Pas d'échange direct avec 👤 : questions + point de décision rendus à MAINa (Gate #0). Rapport de phase rendu à MAINa qui l'écrit. P3 : préchargement skill `conventions-architect` (remplace la lecture de `.claude/instructions/architect.instructions.md`), section parallélisation → skill `parallel-guide`. P5 : bloc `handoff` en fin de réponse. P8 : Plans d'Action dans `.claude/plans/` (ADR 004).
+- **v4.8 → v4.9** (plugin `vzw-agents`, 2026-12-14) : Skills génériques préchargés aussi sous leur nom qualifié `vzw-agents:` (plugin).
 
 ---
 
@@ -90,6 +123,8 @@
 - **v4.1 → v4.2** : Description réduite. Delegation gardee concise ; workflow global deplace vers `.claude/README.md`.
 - **v4.2 → v4.3** : Suppression des blocs inline « opérations destructives » + « `.copilotignore` » (couverts par skills `safety-rules` + `copilotignore`, `applyTo: **`).
 - **v4.3 → v4.4** (AP 005 P2-P5) : Frontmatter natif (`model: sonnet`, `tools: Read, Edit, Write, Bash, Grep, Glob, TodoWrite, Skill`, `skills: [plan-phase-execution]`) ; retrait `applyTo`/`agents`. Tâches reçues du Plan d'Action (MAINa) ; preuve exigée (build + lint + tests existants) ; relais DOCly après Gate #3 uniquement ; questions via `❓ Questions pour 👤`. P3 : préchargement skill `conventions-dev` (remplace la lecture de `.claude/instructions/dev.instructions.md`), section parallélisation → skill `parallel-guide`. P5 : relais via bloc `handoff` (preuves build/lint/tests).
+- **v4.4 → v4.5** (audit des prompts du 2026-12-14) : méthodologie, checklists et cas génériques condensés en une liste d'attendus et le livrable.
+- **v4.5 → v4.6** (plugin `vzw-agents`, 2026-12-14) : Skills génériques préchargés aussi sous leur nom qualifié `vzw-agents:` (plugin).
 
 ---
 
@@ -111,6 +146,9 @@
 - **v4.2 → v4.3** : Suppression des blocs inline « opérations destructives » + « `.copilotignore` » (couverts par skills `safety-rules` + `copilotignore`, `applyTo: **`).
 - **v4.3 → v4.4** : Agent rendu stack-neutre — React/Jest retirés du corps générique au profit de principes de test framework-agnostiques. Concret React/Testing Library conservé en exemples/placeholders dans `qa.instructions.template.md`.
 - **v4.4 → v4.5** (AP 005 P2-P5) : Frontmatter natif (`model: sonnet`, `tools: Read, Edit, Write, Bash, Grep, Glob, TodoWrite, Skill`, `skills: [plan-phase-execution]`) ; retrait `applyTo`/`agents`. Intervient après Gate #2, relais DOCly après Gate #3 ; questions via `❓ Questions pour 👤` ; séparateur parasite retiré. P3 : préchargement skill `conventions-qa` (remplace la lecture de `.claude/instructions/qa.instructions.md`), section parallélisation → skill `parallel-guide`. P5 : preuves obligatoires (résultats, couverture vs seuil, détection de régression) + bloc `handoff`.
+- **v4.5 → v4.6** (audit des prompts 2026-12-14) : détection de régression prouvée en faussant un mock ou une fixture côté test ; l'ancienne consigne (casser le code de production) contredisait la frontière de rôle de QALvin.
+- **v4.6 → v4.7** (audit des prompts du 2026-12-14) : tutoriel de test générique (orienté front) condensé en exigences de test ; preuves avant handoff inchangées.
+- **v4.7 → v4.8** (plugin `vzw-agents`, 2026-12-14) : Skills génériques préchargés aussi sous leur nom qualifié `vzw-agents:` (plugin).
 
 ---
 
@@ -130,3 +168,6 @@
 - **v4.1 → v4.2** : Description réduite. Vue transverse centralisee dans `.claude/README.md`.
 - **v4.2 → v4.3** : Suppression des blocs inline « opérations destructives » + « `.copilotignore` » (couverts par skills `safety-rules` + `copilotignore`, `applyTo: **`).
 - **v4.3 → v4.4** (AP 005 P2-P5) : Frontmatter natif (`model: sonnet`, `tools: Read, Edit, Write, Grep, Glob, Skill`, `skills: [plan-phase-execution, adr-writing]`) ; retrait `applyTo`/`agents`. Intervient après Gate #3 ; questions via `❓ Questions pour 👤`. P3 : préchargement skill `conventions-doc` (remplace la lecture de `.claude/instructions/doc.instructions.md`), section parallélisation → skill `parallel-guide`. P5 : bloc `handoff` ; exception : rédaction ADR `Proposée` entre Gate #0 et Gate #1.
+- **v4.4 → v4.5** (audit des prompts 2026-12-14) : exemples de code vérifiés contre le code (DOCly n'exécute rien) ; ambiguïtés remontées via `❓ Questions pour 👤` ; contenu ADR reçu de MAINa (skill `adr-writing` aligné).
+- **v4.5 → v4.6** (audit des prompts du 2026-12-14) : méthodologie, double checklist et cas génériques condensés en priorité, exigences et sortie.
+- **v4.6 → v4.7** (plugin `vzw-agents`, 2026-12-14) : Skills génériques préchargés aussi sous leur nom qualifié `vzw-agents:` (plugin).
