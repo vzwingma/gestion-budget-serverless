@@ -30,10 +30,10 @@ chaque `*.agent.md`.
 
 ---
 
-## 🔌 Plugin `vzw-agents`
+## 🔌 Plugin `prisme`
 
-Le harnais générique est distribué par le plugin Claude Code `vzw-agents` (marketplace `vzwingma`) : 5 agents
-(`vzw-agents:MAINa`…), skills génériques (hors `conventions-*`) et hook `guard.sh`. Ce dépôt en garde des
+Le harnais générique est distribué par le plugin Claude Code `prisme` (marketplace `vzwingma`) : 5 agents
+(`prisme:MAINa`…), skills génériques (hors `conventions-*`) et hook `guard.sh`. Ce dépôt en garde des
 **copies locales alignées sur la version du plugin**, enrichies des spécificités projet (outils MCP, skills
 `graphify-usage` / `archify-usage`, plans dans `.claude/plans/`). Restent propres au dépôt : `CLAUDE.md`,
 `conventions-<rôle>`, `PLANS.md`, `hooks/role-boundaries.conf`, `docs/ARCHITECTURE.md`, `docs/adr/`.
@@ -153,7 +153,7 @@ Pour les details de phases, de rapports et de dependances, voir `PLANS.md`.
 ## ✅ Checklist de maintenance
 
 - Modifier un agent → incrémenter sa ligne `> **Version**` (corps de l'agent) + entrée `CHANGELOG.md`
-- Nouvelle version du plugin `vzw-agents` → réaligner agents et skills génériques (`/update-harness`) en conservant
+- Nouvelle version du plugin `prisme` → réaligner agents et skills génériques (`/update-harness`) en conservant
   les spécificités projet
 - Mettre à jour `.claude/plans/README.md` à chaque nouveau Plan d'Action
 - Garder ce README comme source de vérité pour la coordination transverse

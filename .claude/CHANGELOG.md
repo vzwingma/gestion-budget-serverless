@@ -5,6 +5,11 @@
 
 ---
 
+## Plugin renommé `prisme` — 2026-12-17
+
+- Le plugin `vzw-agents` devient `prisme` (harnais PRisMe, dépôt `vzwingma/PRisMe`) : noms qualifiés `prisme:<Agent>`,
+  skills `prisme:<skill>`, commandes `/prisme:…`. Entrées ci-dessous conservées avec l'ancien nom (historique).
+
 ## Audit harnais (`/update-harness`) — 2026-12-14
 
 - Conventions par rôle réalignées sur le code : sécurité `quarkus-oidc` + `JwtSecurityFilter` mutualisé

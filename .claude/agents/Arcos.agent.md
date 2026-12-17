@@ -8,9 +8,9 @@ tools: Read, Grep, Glob, WebFetch, WebSearch, Skill
 skills:
   - conventions-architect
   - adr-writing
-  - vzw-agents:adr-writing
+  - prisme:adr-writing
   - plan-phase-execution
-  - vzw-agents:plan-phase-execution
+  - prisme:plan-phase-execution
   - graphify-usage
   - archify-usage
 ---

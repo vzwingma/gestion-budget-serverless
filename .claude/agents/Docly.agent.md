@@ -7,9 +7,9 @@ tools: Read, Edit, Write, Grep, Glob, Skill
 skills:
   - conventions-doc
   - plan-phase-execution
-  - vzw-agents:plan-phase-execution
+  - prisme:plan-phase-execution
   - adr-writing
-  - vzw-agents:adr-writing
+  - prisme:adr-writing
   - graphify-usage
   - archify-usage
 ---

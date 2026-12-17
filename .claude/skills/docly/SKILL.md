@@ -5,7 +5,7 @@ argument-hint: "<changements à documenter>"
 disable-model-invocation: true
 ---
 
-Lancer le sous-agent **DOCly** avec l'outil `Agent` : `subagent_type` = `DOCly`, ou `vzw-agents:DOCly` quand le
+Lancer le sous-agent **DOCly** avec l'outil `Agent` : `subagent_type` = `DOCly`, ou `prisme:DOCly` quand le
 harnais est chargé comme plugin (prendre le nom listé par l'outil). Ne pas traiter la demande soi-même : lui
 transmettre la demande ci-dessous telle quelle avec les consignes, puis restituer sa réponse à 👤 sans la réécrire.
 

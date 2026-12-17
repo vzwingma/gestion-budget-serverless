@@ -3,7 +3,7 @@
 > Backend Quarkus/Java 25, app gestion budget, déployé fonctions AWS Lambda natives.
 > Frontend dans dépôt compagnon [`gestion-budget-ihm`](../gestion-budget-ihm) (React/TypeScript).
 > Config Claude Code (claude.ai/code, CLI, IDEs) — dev orchestré via 5 agents spécialisés.
-> Harnais générique : plugin `vzw-agents` (gabarit `CLAUDE.template.md` du plugin) + contenu projet. Copies locales
+> Harnais générique : plugin `prisme` (gabarit `CLAUDE.template.md` du plugin) + contenu projet. Copies locales
 > des agents/skills génériques alignées sur le plugin (voir `.claude/README.md`). Audit : `/update-harness`.
 
 ## 🗿 Mode communication
@@ -63,7 +63,7 @@ Pas de parallélisation entre phases séparées par un gate ; possible *au sein*
 <!-- claude-only -->
 🚀 **Lancement** : `claude --agent MAINa` (MAINa agent principal, gates interactifs) ou `/maina <besoin>`.
 Travail ciblé : `/arcos`, `/devon`, `/qalvin`, `/docly` `<demande>` · aide : `/maina-help`.
-Agents aussi fournis par le plugin (`vzw-agents:MAINa`…) : préférer le nom court (copie locale avec spécificités projet).
+Agents aussi fournis par le plugin (`prisme:MAINa`…) : préférer le nom court (copie locale avec spécificités projet).
 <!-- /claude-only -->
 
 ---

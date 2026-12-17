@@ -7,7 +7,7 @@ tools: Read, Edit, Write, Bash, Grep, Glob, TodoWrite, Skill, mcp__AWS_MCP, mcp_
 skills:
   - conventions-dev
   - plan-phase-execution
-  - vzw-agents:plan-phase-execution
+  - prisme:plan-phase-execution
   - graphify-usage
   - archify-usage
 ---

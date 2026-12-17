@@ -5,7 +5,7 @@ argument-hint: "<problème ou décision architecturale>"
 disable-model-invocation: true
 ---
 
-Lancer le sous-agent **ARCos** avec l'outil `Agent` : `subagent_type` = `ARCos`, ou `vzw-agents:ARCos` quand le
+Lancer le sous-agent **ARCos** avec l'outil `Agent` : `subagent_type` = `ARCos`, ou `prisme:ARCos` quand le
 harnais est chargé comme plugin (prendre le nom listé par l'outil). Ne pas traiter la demande soi-même : lui
 transmettre la demande ci-dessous telle quelle avec les consignes, puis restituer sa réponse à 👤 sans la réécrire.
 

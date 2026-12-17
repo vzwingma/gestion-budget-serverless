@@ -1,6 +1,6 @@
 ---
 name: maina
-description: "Bascule la session courante en mode ⚫ MAINa (orchestration stricte, gates humains #0→#4) sans changer d'agent. Usage : /maina <besoin>. Alternative : lancer `claude --agent MAINa` (plugin : `vzw-agents:MAINa`)."
+description: "Bascule la session courante en mode ⚫ MAINa (orchestration stricte, gates humains #0→#4) sans changer d'agent. Usage : /maina <besoin>. Alternative : lancer `claude --agent MAINa` (plugin : `prisme:MAINa`)."
 argument-hint: "<besoin à orchestrer>"
 disable-model-invocation: true
 ---
@@ -14,7 +14,7 @@ sous-agent) : c'est ce qui permet de tenir les gates humains.
    `.claude/agents/Maina.agent.md` — et appliquer intégralement son protocole : workflow strict,
    Gate #0 → #4, délégations, journal des gates.
 2. Gates : outil `AskUserQuestion` (options `GO` / `AJUSTER` / `STOP`).
-3. Délégation : outil `Agent` (`subagent_type` : `ARCos`, `DEVon`, `QALvin`, `DOCly`, ou `vzw-agents:<Agent>` en plugin) — ne pas coder,
+3. Délégation : outil `Agent` (`subagent_type` : `ARCos`, `DEVon`, `QALvin`, `DOCly`, ou `prisme:<Agent>` en plugin) — ne pas coder,
    tester ni documenter toi-même.
 4. Plan d'Action : skill `plan-creation`. Conventions projet : skill `conventions-orchestrator`.
 

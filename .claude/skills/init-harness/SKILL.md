@@ -10,7 +10,7 @@ disable-model-invocation: true
 Consignes de l'utilisateur (optionnel) : $ARGUMENTS
 
 > **Source des modèles** (`<src>` ci-dessous) :
-> - **plugin `vzw-agents`** (recommandé) : `${CLAUDE_PLUGIN_ROOT}` — agents, skills génériques et garde-fou viennent
+> - **plugin `prisme`** (recommandé) : `${CLAUDE_PLUGIN_ROOT}` — agents, skills génériques et garde-fou viennent
 >   du plugin : ne **pas** les copier dans le projet ;
 > - **copie du dépôt transverse** : racine du projet, avec `.claude/agents/` (5 agents) et `.claude/skills/` copiés.
 >
@@ -69,7 +69,7 @@ Valeur non déterminable depuis le code → conserver le placeholder et le signa
 <!-- claude-only -->
 ## 5. Garde-fous déterministes
 
-Plugin `vzw-agents` : le hook `PreToolUse` (`guard.sh`) est fourni par le plugin ; ne pas l'ajouter au projet. Copie du
+Plugin `prisme` : le hook `PreToolUse` (`guard.sh`) est fourni par le plugin ; ne pas l'ajouter au projet. Copie du
 dépôt transverse : `.claude/hooks/` (`guard.sh`, `role-boundaries.conf`) et `.claude/settings.template.json` copiés.
 
 1. **Settings** : fusionner `<src>/.claude/settings.template.json` dans `.claude/settings.json` (créer si absent ;
