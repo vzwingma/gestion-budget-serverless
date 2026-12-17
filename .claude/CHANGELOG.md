@@ -9,6 +9,8 @@
 
 - Le plugin `vzw-agents` devient `prisme` (harnais PRisMe, dépôt `vzwingma/PRisMe`) : noms qualifiés `prisme:<Agent>`,
   skills `prisme:<skill>`, commandes `/prisme:…`. Entrées ci-dessous conservées avec l'ancien nom (historique).
+- `settings.json` déclare le plugin (`extraKnownMarketplaces` → `vzwingma/prisme`, `enabledPlugins` → `prisme@vzwingma`)
+  et ne déclare plus le hook `guard.sh`, fourni par le plugin (évite la double exécution). Copies locales conservées.
 
 ## Audit harnais (`/update-harness`) — 2026-12-14
 

@@ -33,19 +33,15 @@
       "PowerShell(git rm *)"
     ]
   },
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Bash|PowerShell|Edit|Write|NotebookEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/guard.sh\"",
-            "shell": "bash",
-            "timeout": 10
-          }
-        ]
+  "extraKnownMarketplaces": {
+    "vzwingma": {
+      "source": {
+        "source": "github",
+        "repo": "vzwingma/prisme"
       }
-    ]
+    }
+  },
+  "enabledPlugins": {
+    "prisme@vzwingma": true
   }
 }

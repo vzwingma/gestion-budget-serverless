@@ -19,13 +19,13 @@ chaque `*.agent.md`.
 │   ├── Qalvin.agent.md     # Tests
 │   └── Docly.agent.md      # Documentation
 ├── skills/                 # 26 skills : procédures, conventions-<rôle>, commandes, outils (graphify, archify)
-├── hooks/                  # guard.sh (PreToolUse) + role-boundaries.conf (adapté au projet)
+├── hooks/                  # guard.sh (copie locale, hook fourni par le plugin) + role-boundaries.conf (adapté au projet)
 ├── plans/                  # Plans d'Action + rapports + index
 ├── CHANGELOG.md            # Historique des versions des agents
 ├── PLANS.md                # Guide des Plans d'Action
 ├── README.md               # Ce fichier
 ├── CLAUDE.md               # Instructions du dépôt
-└── settings.json           # permissions deny/ask + hook PreToolUse
+└── settings.json           # permissions deny/ask + déclaration du plugin prisme
 ```
 
 ---
@@ -40,6 +40,9 @@ Le harnais générique est distribué par le plugin Claude Code `prisme` (market
 
 Lancement : `claude --agent MAINa` (gates interactifs) ou `/maina <besoin>` ; agents en double (local + plugin) →
 préférer le nom court (copie locale, spécificités projet). Audit du harnais : `/update-harness`.
+
+Le plugin est déclaré dans `settings.json` (`extraKnownMarketplaces` → `vzwingma/prisme`, `enabledPlugins` →
+`prisme@vzwingma`) ; il fournit le hook `PreToolUse` `guard.sh`, qui n'est donc plus déclaré localement.
 
 ---
 

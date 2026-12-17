@@ -322,7 +322,9 @@ En cas de doute → demander confirmation au 👤 Développeur humain. Opératio
 - `.claude/settings.json` → `permissions.deny` (commandes destructives Bash/PowerShell, fichiers sensibles, chemins `.copilotignore` en `Read()`/`Edit()`) ; `ask` pour `git rm`.
 - Hook `PreToolUse` `.claude/hooks/guard.sh` → bloque les formes que les règles ne voient pas (`sh -c "rm …"`, `/bin/rm`, `git -C . reset --hard`, SQL), les écritures dans `.copilotignore`, et les **frontières de rôle** (`.claude/hooks/role-boundaries.conf`).
 
-> État : `.claude/settings.json` câblé (`deny`/`ask` + hook `PreToolUse` → `guard.sh`, Git Bash requis) ;
+> État : `.claude/settings.json` porte les règles `deny`/`ask` et déclare le plugin `prisme` (marketplace `vzwingma`,
+> dépôt `vzwingma/prisme`). Le hook `guard.sh` n'y est **pas** déclaré : il est fourni par le plugin (évite une double
+> exécution), qui lit `.claude/hooks/role-boundaries.conf` du projet. Sans le plugin, seules les règles `deny` s'appliquent ;
 > `settings.local.json` conservé (MCP sonarqube). Pas de `.copilotignore` dans ce dépôt. `.gitattributes` force `*.sh` en LF.
 <!-- /claude-only -->
 
