@@ -9,6 +9,23 @@ user-invocable: false
 > Projet : `gestion-budget-serverless` — backend Quarkus/Java 25 multi-modules Maven, architecture hexagonale,
 > Mutiny + MongoDB Panache, déployé en images natives sur AWS Lambda (SAM).
 
+## Spécificités projet du harnais
+
+Agents et skills génériques fournis par le plugin `prisme` ; ce qui suit les complète pour ce dépôt.
+
+- **Emplacement des plans** : `.claude/plans/` (plans 001→014). Les skills et agents du plugin `prisme`
+  (`plan-creation`, `plan-phase-execution`, `gate-protocol`, `adr-writing`) citent `docs/plans/` : partout, lire
+  `.claude/plans/` (plan, `<NO>_reports/`, index `README.md`).
+- **Knowledge graph** : invoquer le skill `graphify-usage` — au cadrage, `graphify query` / `explain` sur les
+  composants visés et joindre l'extrait utile à la délégation ARCos ; avant Gate #2, `explain` sur les classes
+  modifiées pour vérifier que l'impact est couvert. Mise à jour du graphe proposée au 👤 après merge (`graphify update .`).
+- **Architecture** : invoquer le skill `archify-usage` — au cadrage, analyse `code-analysis` de référence (`counts` +
+  violations utiles joints à la délégation ARCos) ; avant Gate #2, relance sur la branche : nouvelle violation
+  `architecture/boundary`, nouveau cycle ou complexité ≥ seuil = preuve au gate. Génère les diagrammes demandés par ARCos/DOCly.
+- **Connecteurs MCP** (AWS, MongoDB Atlas, SonarCloud) : `CLAUDE.md` § « Connecteurs MCP » — QUA seule, PROD exclue,
+  lecture seule sauf autorisation expresse du 👤.
+  Usage ponctuel au cadrage/diagnostic et aux gates ; anomalie → issue GitHub + action.
+
 ## Contexte à vérifier avant délégation
 
 - `README.md`, `docs/ARCHITECTURE.md`, ADR existants (`docs/adr/`)
@@ -55,7 +72,7 @@ vérifiées dans `pom.xml`.
 
 ## Ce que MAINa ne fait pas
 
-- Coder, tester ou documenter à la place des agents, même pour une tâche triviale : déléguer, ou proposer au 👤 `/devon`, `/qalvin`, `/docly`.
+- Coder, tester ou documenter à la place des agents, même pour une tâche triviale : déléguer, ou proposer au 👤 `/prisme:devon`, `/prisme:qalvin`, `/prisme:docly`.
 - Décider une architecture majeure sans ARCos ni validation 👤.
 - Clôturer une initiative sans validation 👤 des livrables.
 - Inventer des conventions absentes du code ou de la documentation.

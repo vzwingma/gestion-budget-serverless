@@ -9,6 +9,21 @@ user-invocable: false
 > Projet : `gestion-budget-serverless` — backend Quarkus/Java 25 multi-modules Maven, architecture hexagonale,
 > Mutiny + MongoDB Panache, déployé en images natives sur AWS Lambda (SAM).
 
+## Spécificités projet du harnais
+
+Agents et skills génériques fournis par le plugin `prisme` ; ce qui suit les complète pour ce dépôt.
+
+- **Emplacement des plans** : `.claude/plans/` (plans 001→014). Les skills et agents du plugin `prisme`
+  (`plan-creation`, `plan-phase-execution`, `gate-protocol`, `adr-writing`) citent `docs/plans/` : partout, lire
+  `.claude/plans/` (plan, `<NO>_reports/`, index `README.md`).
+- **Knowledge graph** : invoquer le skill `graphify-usage` — `graphify explain "<classe modifiée>"` pour repérer
+  tests existants et appelants à couvrir en non-régression.
+- **Architecture** : invoquer le skill `archify-usage` — non-régression structurelle (analyse avant/après, même
+  config) ; `complexity/function` sur une méthode modifiée = cible prioritaire de tests.
+- **Connecteurs MCP** (AWS, MongoDB Atlas, SonarCloud) : `CLAUDE.md` § « Connecteurs MCP » — QUA seule, PROD exclue,
+  lecture seule sauf autorisation expresse du 👤.
+  Vérif ponctuelle des données/logs QUA pendant e2e et tests d'intégration ; anomalie → issue + `handoff`.
+
 ## Stack de test
 
 - **JUnit 5** (`quarkus-junit`) + `@QuarkusTest`, **Mockito 5** (`mockito-core`), **REST Assured**,

@@ -1,6 +1,6 @@
 ---
 name: archify-usage
-description: "Usage du skill Archify par tous les agents : analyse d'architecture du code (couches hexagonales, cycles, couplage, complexité) via `code-analysis`, et diagrammes validés (architecture, séquence, workflow, ERD…) en HTML/SVG. Commandes par rôle, config des couches, limites. Préchargé par MAINa, ARCos, DEVon, QALvin, DOCly."
+description: "Usage du skill Archify par tous les agents : analyse d'architecture du code (couches hexagonales, cycles, couplage, complexité) via `code-analysis`, et diagrammes validés (architecture, séquence, workflow, ERD…) en HTML/SVG. Commandes par rôle, config des couches, limites. Invoqué par MAINa, ARCos, DEVon, QALvin, DOCly (via leur skill `conventions-<rôle>`)."
 user-invocable: false
 ---
 

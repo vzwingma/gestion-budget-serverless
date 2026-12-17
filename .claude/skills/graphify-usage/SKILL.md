@@ -1,6 +1,6 @@
 ---
 name: graphify-usage
-description: "Usage du knowledge graph graphify (graphify-out/) par tous les agents : consulter le graphe avant d'explorer le code (impact, dépendances, couplages, liens doc ↔ code), commandes par rôle, limites (graphe = carte, pas vérité). Préchargé par MAINa, ARCos, DEVon, QALvin, DOCly."
+description: "Usage du knowledge graph graphify (graphify-out/) par tous les agents : consulter le graphe avant d'explorer le code (impact, dépendances, couplages, liens doc ↔ code), commandes par rôle, limites (graphe = carte, pas vérité). Invoqué par MAINa, ARCos, DEVon, QALvin, DOCly (via leur skill `conventions-<rôle>`)."
 user-invocable: false
 ---
 

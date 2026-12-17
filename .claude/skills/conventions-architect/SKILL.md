@@ -9,6 +9,20 @@ user-invocable: false
 > Projet : `gestion-budget-serverless` — backend Quarkus/Java 25 multi-modules Maven, architecture hexagonale,
 > Mutiny + MongoDB Panache, déployé en images natives sur AWS Lambda (SAM).
 
+## Spécificités projet du harnais
+
+Agents et skills génériques fournis par le plugin `prisme` ; ce qui suit les complète pour ce dépôt.
+
+- **Emplacement des plans** : `.claude/plans/` (plans 001→014). Les skills et agents du plugin `prisme`
+  (`plan-creation`, `plan-phase-execution`, `gate-protocol`, `adr-writing`) citent `docs/plans/` : partout, lire
+  `.claude/plans/` (plan, `<NO>_reports/`, index `README.md`).
+- **Knowledge graph** : invoquer le skill `graphify-usage` — lire `graphify-out/GRAPH_REPORT.md` (god nodes,
+  cohésion, ponts) pour évaluer couplage et rayon d'impact de chaque option ; liens cités vérifiés en source.
+- **Architecture** : invoquer le skill `archify-usage` — lire `module-graph.json` et violations de la dernière
+  analyse sous `.archify/` ; chaque option annonce son effet sur les règles de couches. Proposer un diagramme
+  `architecture`/`sequence` de la cible pour l'ADR (génération demandée à MAINa, pas de `Bash`).
+- **Connecteurs MCP** : pas d'usage par ARCos ; analyse sur preuves rapportées par MAINa, DEVon ou QALvin.
+
 ## Document d'architecture
 
 Lire `docs/ARCHITECTURE.md` et les ADR `docs/adr/` (001→015). Clés : 002 migrations Mongo maison,

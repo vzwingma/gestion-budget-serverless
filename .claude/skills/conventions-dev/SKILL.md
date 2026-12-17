@@ -9,6 +9,22 @@ user-invocable: false
 > Projet : `gestion-budget-serverless` — backend Quarkus/Java 25 multi-modules Maven, architecture hexagonale,
 > Mutiny + MongoDB Panache, déployé en images natives sur AWS Lambda (SAM).
 
+## Spécificités projet du harnais
+
+Agents et skills génériques fournis par le plugin `prisme` ; ce qui suit les complète pour ce dépôt.
+
+- **Emplacement des plans** : `.claude/plans/` (plans 001→014). Les skills et agents du plugin `prisme`
+  (`plan-creation`, `plan-phase-execution`, `gate-protocol`, `adr-writing`) citent `docs/plans/` : partout, lire
+  `.claude/plans/` (plan, `<NO>_reports/`, index `README.md`).
+- **Knowledge graph** : invoquer le skill `graphify-usage` — avant de toucher un god node ou `communs`,
+  `graphify explain` / `graphify path` pour lister appelants et modules impactés ; impacts hors périmètre → `handoff`.
+- **Architecture** : invoquer le skill `archify-usage` — après implémentation, relancer `code-analysis` → **zéro
+  nouvelle** violation `architecture/boundary` ni cycle ; `counts` avant/après dans le `handoff`. Jamais masquer
+  une violation dans la config.
+- **Connecteurs MCP** (AWS, MongoDB Atlas, SonarCloud) : `CLAUDE.md` § « Connecteurs MCP » — QUA seule, PROD exclue,
+  lecture seule sauf autorisation expresse du 👤.
+  Diagnostic ponctuel (logs Lambda QUA, données Atlas QUA) ; anomalie → `handoff` à MAINa pour issue.
+
 ## Stack technique
 
 - **Java 25** (`maven.compiler.release`, `pom.xml`) — build natif **Mandrel 25** (ADR-003)

@@ -9,6 +9,19 @@ user-invocable: false
 > Projet : `gestion-budget-serverless` — backend Quarkus/Java 25 multi-modules Maven, architecture hexagonale,
 > Mutiny + MongoDB Panache, déployé en images natives sur AWS Lambda (SAM).
 
+## Spécificités projet du harnais
+
+Agents et skills génériques fournis par le plugin `prisme` ; ce qui suit les complète pour ce dépôt.
+
+- **Emplacement des plans** : `.claude/plans/` (plans 001→014). Les skills et agents du plugin `prisme`
+  (`plan-creation`, `plan-phase-execution`, `gate-protocol`, `adr-writing`) citent `docs/plans/` : partout, lire
+  `.claude/plans/` (plan, `<NO>_reports/`, index `README.md`).
+- **Knowledge graph** : invoquer le skill `graphify-usage` — `graphify-out/GRAPH_REPORT.md` pour repérer
+  communautés non documentées, nœuds isolés (lacunes doc) et liens doc ↔ code à refléter dans `docs/ARCHITECTURE.md`.
+- **Architecture** : invoquer le skill `archify-usage` — référencer les diagrammes livrés dans `docs/ARCHITECTURE.md`
+  / ADR (SVG via MAINa, pas de `Bash`) ; garder la doc des couches alignée avec `.archify/analysis.config.json`.
+- **Connecteurs MCP** : pas d'usage par DOCly ; documentation sur preuves rapportées par les autres agents.
+
 ## Fichiers sous la responsabilité de DOCly
 
 ### Racine
@@ -27,10 +40,6 @@ user-invocable: false
 - Historique des versions : nouvelle version ajoutée **en tête** (pas de `CHANGELOG.md` dans le dépôt)
 - Diagrammes C4 PlantUML (`.puml`) hébergés dans `gestion-budget-ihm.wiki/schemas/` — signaler à l'agent Doc IHM
   si MAJ nécessaire ; versions à y maintenir : Java, Quarkus
-
-### `.claude/skills/` (procédures partagées)
-Mettre à jour si les procédures changent (cohérence avec `.claude/PLANS.md`) :
-`plan-creation`, `plan-phase-execution`, `parallel-guide`, `adr-writing`.
 
 ## Conventions
 

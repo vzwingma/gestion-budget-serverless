@@ -3,8 +3,10 @@
 > Backend Quarkus/Java 25, app gestion budget, déployé fonctions AWS Lambda natives.
 > Frontend dans dépôt compagnon [`gestion-budget-ihm`](../gestion-budget-ihm) (React/TypeScript).
 > Config Claude Code (claude.ai/code, CLI, IDEs) — dev orchestré via 5 agents spécialisés.
-> Harnais générique : plugin `prisme` (gabarit `CLAUDE.template.md` du plugin) + contenu projet. Copies locales
-> des agents/skills génériques alignées sur le plugin (voir `.claude/README.md`). Audit : `/update-harness`.
+> Harnais générique : plugin `prisme` (gabarit `CLAUDE.template.md` du plugin) + contenu projet. Agents et skills
+> génériques **uniquement** fournis par le plugin ; restent dans le dépôt : ce fichier, `PLANS.md`, `settings.json`,
+> `hooks/role-boundaries.conf`, `plans/` et les skills projet (`conventions-<rôle>`, `graphify-usage`, `archify-usage`).
+> Audit : `/prisme:update-harness`.
 
 ## 🗿 Mode communication
 
@@ -25,7 +27,7 @@ Toute initiative architecturale ou infrastructure (nouvelle fonctionnalité, mig
 Ces livrables sont créés dans le même lot que l'implémentation, pas après coup.
 
 > ⚠️ **Emplacement plans projet = `.claude/plans/`** (plans 001→014 existants). Prioritaire sur le défaut
-> `.claude/plans/` des skills génériques (`plan-creation`, `gate-protocol`, `.claude/PLANS.md`) : partout où ils
+> `docs/plans/` des skills génériques (`plan-creation`, `gate-protocol`, `.claude/PLANS.md`) : partout où ils
 > citent `.claude/plans/`, lire `.claude/plans/`.
 
 ---
@@ -43,7 +45,7 @@ Projet **gestion-budget-serverless** : architecture multi-agents orchestrée par
 | 🟢 **QALvin** | Tests nominal / erreurs / limites | Tests verts, couverture ≥ 80 %, détection de régression |
 | 🟣 **DOCly** | Documentation | README, `docs/`, `docs/ARCHITECTURE.md`, ADR à jour |
 
-Détails et configuration : `.claude/agents/README.md` · vue transverse : `.claude/README.md` · historique : `.claude/CHANGELOG.md`.
+Détails et configuration : agents du plugin `prisme` (dépôt `vzwingma/prisme`) · spécificités projet par rôle : skills `conventions-<rôle>`.
 Les sous-agents ne s'adressent pas au 👤 : questions + bloc `handoff` rendus à MAINa, qui les pose au gate.
 
 ---
@@ -61,9 +63,8 @@ Gates : skill `gate-protocol` (preuves, `GO` / `AJUSTER` / `STOP`, journal des g
 Pas de parallélisation entre phases séparées par un gate ; possible *au sein* d'une phase (skill `parallel-guide`).
 
 <!-- claude-only -->
-🚀 **Lancement** : `claude --agent MAINa` (MAINa agent principal, gates interactifs) ou `/maina <besoin>`.
-Travail ciblé : `/arcos`, `/devon`, `/qalvin`, `/docly` `<demande>` · aide : `/maina-help`.
-Agents aussi fournis par le plugin (`prisme:MAINa`…) : préférer le nom court (copie locale avec spécificités projet).
+🚀 **Lancement** : `claude --agent prisme:MAINa` (MAINa agent principal, gates interactifs) ou `/prisme:maina <besoin>`.
+Travail ciblé : `/prisme:arcos`, `/prisme:devon`, `/prisme:qalvin`, `/prisme:docly` `<demande>` · aide : `/prisme:maina-help`.
 <!-- /claude-only -->
 
 ---
@@ -79,7 +80,7 @@ Agents aussi fournis par le plugin (`prisme:MAINa`…) : préférer le nom court
 
 Conventions détaillées projet (stack, commandes, nommage, tests, doc) : skills **`conventions-<rôle>`**
 (`.claude/skills/conventions-{orchestrator,architect,dev,qa,doc}/SKILL.md`), préchargés par chaque agent —
-**seule source de vérité** (anciens `.claude/instructions/*.instructions.md` retirés). Audit : `/update-harness`.
+**seule source de vérité** (anciens `.claude/instructions/*.instructions.md` retirés). Audit : `/prisme:update-harness`.
 
 Ce fichier ne garde que le contexte global.
 
@@ -88,7 +89,7 @@ Ce fichier ne garde que le contexte global.
 ## 🕸️ Knowledge graph (graphify)
 
 Graphe du dépôt dans `graphify-out/` (local, ignoré par git) : code par AST + docs `.md` par extraction sémantique.
-Règles détaillées + usage par rôle : skill **`graphify-usage`** (préchargé par les 5 agents).
+Règles détaillées + usage par rôle : skill **`graphify-usage`** (invoqué par les 5 agents via `conventions-<rôle>`).
 
 - Question structurelle (impact, appelants, dépendances, chemin entre composants, liens doc ↔ code) → **consulter
   le graphe d'abord** : `graphify query "<question>"`, `graphify explain "<Nœud>"`, `graphify path "A" "B"`,
@@ -102,7 +103,7 @@ Règles détaillées + usage par rôle : skill **`graphify-usage`** (préchargé
 
 ## 🏛️ Analyse d'architecture (Archify)
 
-Skill installé `.claude/skills/archify/` ; règles + usage par rôle : skill **`archify-usage`** (préchargé par les 5 agents).
+Skill installé `.claude/skills/archify/` ; règles + usage par rôle : skill **`archify-usage`** (invoqué par les 5 agents via `conventions-<rôle>`).
 
 - Santé architecture Java (couches hexagonales, cycles, couplage, complexité) → `code-analysis prepare` avec
   `--config .archify/analysis.config.json` (9 couches dont `transverse`, 7 règles). Référence : **0 finding** depuis
@@ -126,7 +127,7 @@ Usage **ponctuel** pendant les travaux (analyse de logs, déploiement QUA, tests
 - **Anomalie détectée** (erreur Lambda, timeout Mongo, écart de données…) : créer une issue GitHub (preuves : horodatage, extrait de log, requête) **puis agir** (correctif ou proposition au gate).
 - Rôles : ⚫ MAINa / 🔵 DEVon / 🟢 QALvin utilisent les connecteurs (diagnostic, vérif QUA, e2e) ; 🟠 ARCos et 🟣 DOCly
   n'en ont pas l'usage (analyse/doc sur preuves rapportées par les autres).
-- Frontmatter `tools:` de MAINa, DEVon, QALvin inclut `mcp__AWS_MCP`, `mcp__MongoDB_Atlas` et `mcp__sonarqube` (ARCos, DOCly : non).
+- Accès : MAINa, DEVon, QALvin du plugin `prisme` héritent des outils de la session, donc de ces serveurs MCP (pas de liste `tools` fermée, prisme ≥ PR #5) ; ARCos et DOCly gardent une liste fermée, sans MCP.
 - Recoupe utile : cold start Lambda / `MongoTimeout` (issue #283), indexes et schémas des collections `comptes`, `operations`, `parametrages`, `utilisateurs` vs entités Panache.
 
 ---
@@ -320,11 +321,10 @@ En cas de doute → demander confirmation au 👤 Développeur humain. Opératio
 <!-- claude-only -->
 **Application déterministe** (pas seulement déclarative) :
 - `.claude/settings.json` → `permissions.deny` (commandes destructives Bash/PowerShell, fichiers sensibles, chemins `.copilotignore` en `Read()`/`Edit()`) ; `ask` pour `git rm`.
-- Hook `PreToolUse` `.claude/hooks/guard.sh` → bloque les formes que les règles ne voient pas (`sh -c "rm …"`, `/bin/rm`, `git -C . reset --hard`, SQL), les écritures dans `.copilotignore`, et les **frontières de rôle** (`.claude/hooks/role-boundaries.conf`).
+- Hook `PreToolUse` `guard.sh` (fourni par le plugin) → bloque les formes que les règles ne voient pas (`sh -c "rm …"`, `/bin/rm`, `git -C . reset --hard`, SQL), les écritures dans `.copilotignore`, et les **frontières de rôle** (`.claude/hooks/role-boundaries.conf`).
 
 > État : `.claude/settings.json` porte les règles `deny`/`ask` et déclare le plugin `prisme` (marketplace `vzwingma`,
-> dépôt `vzwingma/prisme`). Le hook `guard.sh` n'y est **pas** déclaré : il est fourni par le plugin (évite une double
-> exécution), qui lit `.claude/hooks/role-boundaries.conf` du projet. Sans le plugin, seules les règles `deny` s'appliquent ;
+> dépôt `vzwingma/prisme`). Le hook `guard.sh` n'y est **pas** déclaré : il est fourni par le plugin, qui lit `.claude/hooks/role-boundaries.conf` du projet. Sans le plugin, seules les règles `deny` s'appliquent ;
 > `settings.local.json` conservé (MCP sonarqube). Pas de `.copilotignore` dans ce dépôt. `.gitattributes` force `*.sh` en LF.
 <!-- /claude-only -->
 
@@ -332,9 +332,6 @@ En cas de doute → demander confirmation au 👤 Développeur humain. Opératio
 
 ## 📖 Références
 
-- [MAINa](./agents/Maina.agent.md) — Orchestration + Plan d'Action
-- [ARCos](./agents/Arcos.agent.md) — Architecture (analyse solutions)
-- [DEVon](./agents/Devon.agent.md) — Implémentation
-- [QALvin](./agents/Qalvin.agent.md) — Tests
-- [DOCly](./agents/Docly.agent.md) — Documentation
+- Agents et skills génériques : plugin `prisme` ([vzwingma/prisme](https://github.com/vzwingma/prisme))
+- Conventions projet : [`skills/conventions-<rôle>/`](./skills/)
 - [Plans d'Action](./PLANS.md) — Guide complet
