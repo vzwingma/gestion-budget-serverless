@@ -1092,6 +1092,9 @@ mvn clean package -Pnative -Dquarkus.native.container-build=true
 | [010](./adr/010-observabilite-par-logs-retrait-opentelemetry.md) | Observabilité par les logs CloudWatch, retrait d'OpenTelemetry, corrélation par `X-Amzn-Trace-Id` | Acceptée |
 | [011](./adr/011-integrite-ecritures-budgets-verrou-optimiste.md) | Intégrité des écritures de budgets : verrou optimiste par champ `version`, 409 « modification concurrente », migration V003 | Acceptée |
 | [012](./adr/012-gate-tests-api-qua-avant-release-prod.md) | Gate de tests d'API Playwright sur la QUA avant release PROD (bouton Release, version calculée, approbation) | Acceptée |
+| [013](./adr/013-conformite-hexagonale-ports-sortants-noyau-transverse.md) | Conformité hexagonale : ports sortants, contrats d'URL uniques et noyau transverse | Acceptée |
+| [014](./adr/014-reserves-budget-enveloppe-mensuelle.md) | Réserves de budget : enveloppe mensuelle par sous-catégorie | Acceptée |
+| [015](./adr/015-contrat-openapi-types-ts-generes.md) | Contrat API : OpenAPI comme source des types TypeScript de l'IHM | Acceptée |
 
 > 💡 Toute nouvelle décision architecturale majeure (nouveau framework, changement de pattern, décision de sécurité) doit faire l'objet d'un ADR délégué à l'agent 🟣 DOCly.
 

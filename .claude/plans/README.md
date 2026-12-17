@@ -31,17 +31,8 @@ Aucun plan actif.
 - [`005_info_endpoint_public.plan.md`](./005_info_endpoint_public.plan.md) — 🏁 **Clôturé (Gate #4, 2026-11-04)**. `/_info` public sur les 4 services (lisible en 200 même avec un jeton invalide) : tenant OIDC `info-public` + `InfoPublicTenantResolver`, ADR-008 `Acceptée` ; PR #228 mergée (12c5525), déployé en QUA.
 - [`003_remediation_sonar.plan.md`](./003_remediation_sonar.plan.md) — 🏁 **Clôturé (Phases A-E complétées, 2026-07-21)**. Remédiation 314 issues SonarCloud OPEN (`vzwingma_gestion-budget-serverless`) → 0 issue réelle traitable restante. Phase A (blocker + majeurs `MongoMigrationRunner.java`) ✅ 8/9 issues (S125 introuvable). Phase B (S8688 `.now()` UTC, 18 issues, [`docs/adr/004-clock-injection-convention.md`](../../docs/adr/004-clock-injection-convention.md)) ✅ 18/18, T B.1 `communs` + T B.2 `operations`/`utilisateurs`, vigilance clonage mois suivant validée QALvin. Phase C (S8924 imports statiques Mockito, mécanique) ✅ 267/267 en 4 lots. Phase D (reliquats S7467/S6213/S5778/S8700) ✅ ~17 issues. Phase E (2 reliquats post-merge scan PR#202) ✅ S5778 régression + S7467/bugfix logique réel `BudgetService.java` (propagation `DataNotFoundException`), conflit de merge Phase D/Phase E résolu manuellement, `operations` 92/92 + `utilisateurs` 36/36 verts, poussé branche `fix/sonar-phase-e` commit `a3ecbe6` (PR à ouvrir/merger par l'utilisateur pour scan Sonar final). Gates #2/#3 obtenues toutes phases. **3 points de suivi résiduel documentés en clôture** : (1) 4 issues hors-scope (S2259 x2, S101, S2143) suivies séparément via tâche spawnée `task_c58e6b55`, non traitée à date ; (2) 5 issues dette acceptée ADR-004 (S6813 x3 + S107 x2) à marquer "Won't Fix" par l'utilisateur ; (3) validation Mongo réelle `TestMigrationRepository`/`TestMigrationRepositoryPersistence` toujours différée (voir section "Action de clôture différée" du plan, non résolue).
 - [`001_modernisation_stack.plan.md`](./001_modernisation_stack.plan.md) — 🏁 **Clôturé (Gate #4, 2026-07-08)**. Phases 1-7 complétées (ADR-001/002/003, upgrade Quarkus 3.37.1, migrations Mongo, tuning infra SAM/CI, Java 25 + Mandrel 25 sur les 5 modules) ; Phase 8 partiellement complétée (T8.2 ✅, T8.1 clôturée le 2026-11-29 par le plan 004 / ADR-010 : #55278 corrigé en Quarkus 3.37.2, propriété `false` conservée explicitement). QUA et PROD déployés et fonctionnels (`master`).
-
----
-
-## 📜 Plans historiques (`.github/plans/`, non migrés)
-
-L'ancienne structure `.github/plans/` reste en place, inchangée, et contient les plans historiques suivants (non migrés vers `.claude/plans/`, conservés en parallèle) :
-
-- [`001_revue_conformite_architecture_hexagonale.plan.md`](../../.github/plans/001_revue_conformite_architecture_hexagonale.plan.md) — ✅ Complété
-- [`002_remediation_hexagonale.plan.md`](../../.github/plans/002_remediation_hexagonale.plan.md) — ✅ Complété
-
-Index historique complet : [`.github/plans/README.md`](../../.github/plans/README.md).
+- [`002_remediation_hexagonale.plan.md`](./002_remediation_hexagonale.plan.md) — 🏁 **Complété** (plan du 2026-05-07, ancienne numérotation). Remédiation des écarts hexagonaux relevés par la revue 001.
+- [`001_revue_conformite_architecture_hexagonale.plan.md`](./001_revue_conformite_architecture_hexagonale.plan.md) — 🏁 **Complété** (plan du 2026-05-07, ancienne numérotation). Revue de conformité à l'architecture hexagonale.
 
 ---
 
@@ -63,11 +54,6 @@ Index historique complet : [`.github/plans/README.md`](../../.github/plans/READM
 ## 📚 Documentation Associée
 
 - **Guide complet des Plans d'Action** : [`.claude/PLANS.md`](../PLANS.md)
-- **Instructions agent MAINa (⚫)** : [`.claude/agents/Maina.agent.md`](../agents/Maina.agent.md)
-- **Instructions agent ARCos (🟠)** : [`.claude/agents/Arcos.agent.md`](../agents/Arcos.agent.md)
-- **Instructions agent DEVon (🔵)** : [`.claude/agents/Devon.agent.md`](../agents/Devon.agent.md)
-- **Instructions agent QALvin (🟢)** : [`.claude/agents/Qalvin.agent.md`](../agents/Qalvin.agent.md)
-- **Instructions agent DOCly (🟣)** : [`.claude/agents/Docly.agent.md`](../agents/Docly.agent.md)
 - **Instructions Claude globales** : [`.claude/CLAUDE.md`](../CLAUDE.md)
 
 ---

@@ -150,8 +150,12 @@ mvn clean package
 # Construire un seul module
 mvn clean package -f comptes/pom.xml
 
-# Exécuter tous les tests
+# Exécuter tous les tests (Docker + MongoDB requis)
 mvn clean test
+
+# Sans Docker ni MongoDB (profil de la CI, tests Mongo réels exclus)
+mvn clean install -Pci-sans-mongo -f communs/pom.xml
+mvn clean install -Pci-sans-mongo
 
 # Exécuter une classe de test spécifique
 mvn clean test -Dtest=ComptesServiceTest
@@ -251,7 +255,7 @@ Partagé tous microservices :
 
 ### Conventions test
 - Utiliser `@QuarkusTest` sur classes test.
-- Mocker dépendances `mock()` / `spy()` (import statique Mockito) dans `@BeforeEach` ; ressources REST : `QuarkusMock.installMockForType(...)` sur l'interface de port.
+- Mocker dépendances `mock()` / `spy()` (import statique Mockito) dans `@BeforeEach` ; ressources REST : `QuarkusMock.installMockForType(mock, XxxService.class)` (classe du service, pas l'interface de port).
 - Résoudre résultats réactifs tests avec `.await().indefinitely()`.
 - `communs` publié GitHub Packages ; POM microservices référencent en dépendance.
 
@@ -285,7 +289,7 @@ Uniquement ce qui concerne **tous** les agents :
 ### Déploiement
 - CI build d'abord `communs`, publie GitHub Packages, puis build chaque microservice parallèle image native.
 - Images natives déployées AWS Lambda via SAM. Routes API définies `communs/src/aws-deploy/`.
-- SonarCloud tourne sur `master` une fois tous builds finis.
+- SonarCloud tourne sur `master` après le build de `communs`, en parallèle des builds natifs.
 
 ### Points d'attention
 - Projet en évolution, stack modernisée (AP 001 : Java 25 + Mandrel 25, migrations Mongo maison — ADR-001/002/003).
@@ -325,7 +329,7 @@ En cas de doute → demander confirmation au 👤 Développeur humain. Opératio
 
 > État : `.claude/settings.json` porte les règles `deny`/`ask` et déclare le plugin `prisme` (marketplace `vzwingma`,
 > dépôt `vzwingma/prisme`). Le hook `guard.sh` n'y est **pas** déclaré : il est fourni par le plugin, qui lit `.claude/hooks/role-boundaries.conf` du projet. Sans le plugin, seules les règles `deny` s'appliquent ;
-> `settings.local.json` conservé (MCP sonarqube). Pas de `.copilotignore` dans ce dépôt. `.gitattributes` force `*.sh` en LF.
+> Pas de `.copilotignore` dans ce dépôt. `.gitattributes` force `*.sh` en LF.
 <!-- /claude-only -->
 
 ---

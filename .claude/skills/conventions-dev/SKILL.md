@@ -42,6 +42,7 @@ Agents et skills génériques fournis par le plugin `prisme` ; ce qui suit les c
 mvn clean install -f communs/pom.xml   # communs d'abord (dépendance de tous les µServices)
 mvn clean package                      # build tous modules (JVM)
 mvn clean test -f <module>/pom.xml     # tests existants (non-régression) du module touché
+mvn clean test -Pci-sans-mongo -f <module>/pom.xml   # idem sans Docker/MongoDB (profil CI)
 ```
 
 Pas de lint/format configuré (ni Checkstyle ni Spotless) : qualité contrôlée par SonarCloud (`mvn verify -Psonar`).
@@ -57,6 +58,8 @@ Pas de lint/format configuré (ni Checkstyle ni Spotless) : qualité contrôlée
 
 ## Conventions de code
 
+- Ports (`business/ports/`) purs : aucune référence à `io.quarkus.mongodb`, `org.bson`, `com.mongodb`
+  (vérifié par `PortsPursArchitectureTest` dans chaque module).
 - Déclarer la méthode dans l'**interface de port** (`business/ports/`) d'abord, puis l'implémenter ; injecter
   toujours l'interface, jamais l'implémentation.
 - Réactif : `Uni<T>` / `Multi<T>` partout ; jamais `.await().indefinitely()` hors tests ; `.invoke()` pour les

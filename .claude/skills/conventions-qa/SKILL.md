@@ -35,7 +35,8 @@ Agents et skills génériques fournis par le plugin `prisme` ; ce qui suit les c
 ## Commandes
 
 ```bash
-mvn clean test                                   # tous les tests
+mvn clean test                                   # tous les tests (Docker + MongoDB requis)
+mvn clean test -Pci-sans-mongo -f <module>/pom.xml   # sans Docker/MongoDB (CI : tests Mongo réels exclus)
 mvn verify -Psonar -f <module>/pom.xml           # module avec couverture JaCoCo
 mvn clean test -f <module>/pom.xml               # un module
 mvn clean test -Dtest=BudgetServiceTest          # une classe
@@ -47,10 +48,15 @@ mvn clean test -Dtest=BudgetServiceTest#testGetBudget   # une méthode
 Rapport de couverture : `<module>/target/jacoco-report/jacoco.xml` (+ `target/jacoco-aggregate/`), lu par SonarCloud.
 **Seuil de couverture** : ≥ 80 % sur le code modifié.
 
+## Tests d'architecture
+
+`business/PortsPursArchitectureTest.java` dans chaque module : les ports ne référencent aucun type Mongo
+(`io.quarkus.mongodb`, `org.bson`, `com.mongodb`). Nouveau module → même test.
+
 ## Mocks
 
 - Dépendances (repositories, ports distants) : `mock()` / `spy()` (import statique `org.mockito.Mockito.*`) dans
-  `@BeforeEach` ; ressources REST : `QuarkusMock.installMockForType(mock, IXxxAppProvider.class)` (pas `@InjectMock`) ;
+  `@BeforeEach` ; ressources REST : `QuarkusMock.installMockForType(mock, XxxService.class)` (classe du service ; pas `@InjectMock`) ;
   config de test dédiée : `@TestProfile`.
 - Réactif : stubs `Uni.createFrom().item(...)` / `Uni.createFrom().failure(...)`, résolution `.await().indefinitely()`.
 - Horloge : `Clock.fixed(Instant.parse("..."), ZoneOffset.UTC)` injecté (ADR-004), jamais de date courante.
