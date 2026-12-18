@@ -16,9 +16,9 @@ Agents et skills génériques fournis par le plugin `prisme` ; ce qui suit les c
 - **Emplacement des plans** : `.claude/plans/` (plans 001→014). Les skills et agents du plugin `prisme`
   (`plan-creation`, `plan-phase-execution`, `gate-protocol`, `adr-writing`) citent `docs/plans/` : partout, lire
   `.claude/plans/` (plan, `<NO>_reports/`, index `README.md`).
-- **Knowledge graph** : invoquer le skill `graphify-usage` — avant de toucher un god node ou `communs`,
+- **Knowledge graph** : invoquer le skill `prisme:graphify-usage` — avant de toucher un god node (liste : `conventions-architect`) ou `communs`,
   `graphify explain` / `graphify path` pour lister appelants et modules impactés ; impacts hors périmètre → `handoff`.
-- **Architecture** : invoquer le skill `archify-usage` — après implémentation, relancer `code-analysis` → **zéro
+- **Architecture** : invoquer le skill `prisme:archify-usage` — après implémentation, relancer `code-analysis` → **zéro
   nouvelle** violation `architecture/boundary` ni cycle ; `counts` avant/après dans le `handoff`. Jamais masquer
   une violation dans la config.
 - **Connecteurs MCP** (AWS, MongoDB Atlas, SonarCloud) : `CLAUDE.md` § « Connecteurs MCP » — QUA seule, PROD exclue,

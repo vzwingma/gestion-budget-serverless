@@ -16,9 +16,9 @@ Agents et skills génériques fournis par le plugin `prisme` ; ce qui suit les c
 - **Emplacement des plans** : `.claude/plans/` (plans 001→014). Les skills et agents du plugin `prisme`
   (`plan-creation`, `plan-phase-execution`, `gate-protocol`, `adr-writing`) citent `docs/plans/` : partout, lire
   `.claude/plans/` (plan, `<NO>_reports/`, index `README.md`).
-- **Knowledge graph** : invoquer le skill `graphify-usage` — `graphify-out/GRAPH_REPORT.md` pour repérer
+- **Knowledge graph** : invoquer le skill `prisme:graphify-usage` — `graphify-out/GRAPH_REPORT.md` pour repérer
   communautés non documentées, nœuds isolés (lacunes doc) et liens doc ↔ code à refléter dans `docs/ARCHITECTURE.md`.
-- **Architecture** : invoquer le skill `archify-usage` — référencer les diagrammes livrés dans `docs/ARCHITECTURE.md`
+- **Architecture** : invoquer le skill `prisme:archify-usage` — référencer les diagrammes livrés dans `docs/ARCHITECTURE.md`
   / ADR (SVG via MAINa, pas de `Bash`) ; garder la doc des couches alignée avec `.archify/analysis.config.json`.
 - **Connecteurs MCP** : pas d'usage par DOCly ; documentation sur preuves rapportées par les autres agents.
 

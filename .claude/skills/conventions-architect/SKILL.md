@@ -16,11 +16,19 @@ Agents et skills génériques fournis par le plugin `prisme` ; ce qui suit les c
 - **Emplacement des plans** : `.claude/plans/` (plans 001→014). Les skills et agents du plugin `prisme`
   (`plan-creation`, `plan-phase-execution`, `gate-protocol`, `adr-writing`) citent `docs/plans/` : partout, lire
   `.claude/plans/` (plan, `<NO>_reports/`, index `README.md`).
-- **Knowledge graph** : invoquer le skill `graphify-usage` — lire `graphify-out/GRAPH_REPORT.md` (god nodes,
+- **Knowledge graph** : invoquer le skill `prisme:graphify-usage` — lire `graphify-out/GRAPH_REPORT.md` (god nodes,
   cohésion, ponts) pour évaluer couplage et rayon d'impact de chaque option ; liens cités vérifiés en source.
-- **Architecture** : invoquer le skill `archify-usage` — lire `module-graph.json` et violations de la dernière
+- **Architecture** : invoquer le skill `prisme:archify-usage` — lire `module-graph.json` et violations de la dernière
   analyse sous `.archify/` ; chaque option annonce son effet sur les règles de couches. Proposer un diagramme
   `architecture`/`sequence` de la cible pour l'ADR (génération demandée à MAINa, pas de `Bash`).
+- **God nodes** (graphe) : `BudgetMensuel`, `CompteBancaire`, `LigneOperation`, `BudgetService`, `CategorieOperations`,
+  `SsCategorieOperations`, `Utilisateur`, et tout `communs` → rayon d'impact à évaluer avant de les toucher.
+- **Couches Archify** (`.archify/analysis.config.json`, première couche correspondante gagne : `ports` avant `business`) :
+  `ports` (`business/ports`) · `business` · `api` · `spi` · `config` · `utils` · `data` (communs) · `migrations` (communs) ·
+  `transverse` (communs `contrats/`, `observabilite/`, `securite/`). Règles : `business` ↛ api/spi/config · `ports` ↛
+  api/spi/config · `api` ↛ spi · `spi` ↛ api · `utils` ↛ api/spi · `data` ↛ api/spi/business/config · `transverse` ↛
+  api/spi/business/config. Référence : **0 finding** depuis plan 012 / ADR-013 → toute nouvelle violation = régression.
+  Modifier couches/règles = décision 👤 (+ ADR).
 - **Connecteurs MCP** : pas d'usage par ARCos ; analyse sur preuves rapportées par MAINa, DEVon ou QALvin.
 
 ## Document d'architecture
