@@ -5,7 +5,7 @@
 > Config Claude Code (claude.ai/code, CLI, IDEs) — dev orchestré via 5 agents spécialisés.
 > Harnais générique : plugin `prisme` (gabarit `CLAUDE.template.md` du plugin) + contenu projet. Agents et skills
 > génériques **uniquement** fournis par le plugin ; restent dans le dépôt : ce fichier, `PLANS.md`, `settings.json`,
-> `hooks/role-boundaries.conf`, `plans/` et les skills projet (`conventions-<rôle>`, `graphify-usage`, `archify-usage`).
+> `hooks/role-boundaries.conf`, `plans/` et les skills projet `conventions-<rôle>` (valeurs Graphify/Archify comprises).
 > Audit : `/prisme:update-harness`.
 
 ## 🗿 Mode communication
@@ -89,7 +89,7 @@ Ce fichier ne garde que le contexte global.
 ## 🕸️ Knowledge graph (graphify)
 
 Graphe du dépôt dans `graphify-out/` (local, ignoré par git) : code par AST + docs `.md` par extraction sémantique.
-Règles détaillées + usage par rôle : skill **`graphify-usage`** (invoqué par les 5 agents via `conventions-<rôle>`).
+Règles génériques + usage par rôle : skill **`prisme:graphify-usage`** (plugin) ; valeurs projet (god nodes) : `conventions-<rôle>`.
 
 - Question structurelle (impact, appelants, dépendances, chemin entre composants, liens doc ↔ code) → **consulter
   le graphe d'abord** : `graphify query "<question>"`, `graphify explain "<Nœud>"`, `graphify path "A" "B"`,
@@ -103,7 +103,7 @@ Règles détaillées + usage par rôle : skill **`graphify-usage`** (invoqué pa
 
 ## 🏛️ Analyse d'architecture (Archify)
 
-Skill installé `.claude/skills/archify/` ; règles + usage par rôle : skill **`archify-usage`** (invoqué par les 5 agents via `conventions-<rôle>`).
+Skill installé `.claude/skills/archify/` ; règles génériques + usage par rôle : skill **`prisme:archify-usage`** (plugin) ; valeurs projet (couches, commande, référence) : `conventions-<rôle>`.
 
 - Santé architecture Java (couches hexagonales, cycles, couplage, complexité) → `code-analysis prepare` avec
   `--config .archify/analysis.config.json` (9 couches dont `transverse`, 7 règles). Référence : **0 finding** depuis

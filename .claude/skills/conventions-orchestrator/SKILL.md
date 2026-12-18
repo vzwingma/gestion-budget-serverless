@@ -16,12 +16,15 @@ Agents et skills génériques fournis par le plugin `prisme` ; ce qui suit les c
 - **Emplacement des plans** : `.claude/plans/` (plans 001→014). Les skills et agents du plugin `prisme`
   (`plan-creation`, `plan-phase-execution`, `gate-protocol`, `adr-writing`) citent `docs/plans/` : partout, lire
   `.claude/plans/` (plan, `<NO>_reports/`, index `README.md`).
-- **Knowledge graph** : invoquer le skill `graphify-usage` — au cadrage, `graphify query` / `explain` sur les
+- **Knowledge graph** : invoquer le skill `prisme:graphify-usage` — au cadrage, `graphify query` / `explain` sur les
   composants visés et joindre l'extrait utile à la délégation ARCos ; avant Gate #2, `explain` sur les classes
   modifiées pour vérifier que l'impact est couvert. Mise à jour du graphe proposée au 👤 après merge (`graphify update .`).
-- **Architecture** : invoquer le skill `archify-usage` — au cadrage, analyse `code-analysis` de référence (`counts` +
+- **Architecture** : invoquer le skill `prisme:archify-usage` — au cadrage, analyse `code-analysis` de référence (`counts` +
   violations utiles joints à la délégation ARCos) ; avant Gate #2, relance sur la branche : nouvelle violation
   `architecture/boundary`, nouveau cycle ou complexité ≥ seuil = preuve au gate. Génère les diagrammes demandés par ARCos/DOCly.
+  Commande projet (≈ 45 s, sans LLM) : `node .claude/skills/archify/bin/archify.mjs code-analysis prepare .
+  --out .archify/analysis-<slug>-<horodatage> --language java --locale en --config .archify/analysis.config.json`
+  (`--language java` obligatoire : TS/Python du dépôt hors périmètre ; `--locale en`, pas de `fr`).
 - **Connecteurs MCP** (AWS, MongoDB Atlas, SonarCloud) : `CLAUDE.md` § « Connecteurs MCP » — QUA seule, PROD exclue,
   lecture seule sauf autorisation expresse du 👤.
   Usage ponctuel au cadrage/diagnostic et aux gates ; anomalie → issue GitHub + action.
