@@ -1,4 +1,4 @@
-# Micro-services Budget
+# Micro-services Application de Budget
 
 Backend serverless de gestion du budget. Les microservices Quarkus exposent une API REST JSON et sont déployes sous
 forme de fonctions AWS Lambda natives.
