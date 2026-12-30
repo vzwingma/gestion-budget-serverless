@@ -45,6 +45,19 @@ class ComptesServiceAdapterTest {
     }
 
     @Test
+    void getCompteById_deuxLecturesDansLaRequete_unSeulAppel_saufApresEchec() {
+        when(comptesRestClient.getCompteById("C1"))
+                .thenReturn(Uni.createFrom().failure(new ServiceDistantIndisponibleException("indisponible")))
+                .thenReturn(Uni.createFrom().item(new CompteBancaire()));
+
+        assertThrows(CompletionException.class, () -> adapter.getCompteById("C1").await().indefinitely());
+        CompteBancaire premier = adapter.getCompteById("C1").await().indefinitely();
+        assertSame(premier, adapter.getCompteById("C1").await().indefinitely());
+
+        verify(comptesRestClient, org.mockito.Mockito.times(2)).getCompteById("C1");
+    }
+
+    @Test
     void getCompteById_404_dataNotFoundPropageeTelleQuelle() {
         DataNotFoundException erreur = new DataNotFoundException("compte inconnu");
         when(comptesRestClient.getCompteById("INCONNU")).thenReturn(Uni.createFrom().failure(erreur));

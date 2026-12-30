@@ -161,6 +161,25 @@ public class BudgetService implements IBudgetAppProvider {
         return this.dataOperationsProvider.chargeBudgetMensuel(idBudget);
     }
 
+    @Override
+    public Uni<BudgetMensuel> getVirementsRecus(String idCompte, Month mois, int annee) {
+        final BudgetMensuel budgetReduit = new BudgetMensuel();
+        budgetReduit.setIdCompteBancaire(idCompte);
+        budgetReduit.setMois(mois);
+        budgetReduit.setAnnee(annee);
+        budgetReduit.setId();
+        return this.dataOperationsProvider.chargeBudgetMensuel(budgetReduit.getId())
+                .invoke(budget -> {
+                    budgetReduit.setActif(budget.isActif());
+                    budgetReduit.setListeOperations(budget.getListeOperations().stream()
+                            .filter(op -> op.getSsCategorie() != null
+                                    && IdsCategoriesEnum.SS_CAT_RENTREE_VIREMENT_INTERNE.getId().equals(op.getSsCategorie().getId()))
+                            .toList());
+                })
+                .replaceWith(budgetReduit)
+                .onFailure(BudgetNotFoundException.class).recoverWithItem(budgetReduit);
+    }
+
     /**
      * Retourne le solde et les totaux par catégorie pour un budget mensuel (ou la liste des budgets mensuels) pour un compte et une année donnée
      * @param idCompte identifiant du compte

@@ -3,6 +3,7 @@ package io.github.vzwingma.finances.budget.services.communs.api.security;
 import io.quarkus.security.AuthenticationFailedException;
 import io.quarkus.security.identity.SecurityIdentity;
 import io.quarkus.security.runtime.QuarkusSecurityIdentity;
+import io.smallrye.mutiny.Uni;
 import org.eclipse.microprofile.jwt.JsonWebToken;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,6 +25,7 @@ class TestJwtRolesAugmentor {
     void setUp() {
         augmentor = new JwtRolesAugmentor();
         augmentor.roles = Set.of("USER_COMPTES", "USER_OPERATIONS");
+        augmentor.utilisateursAutorises = email -> Uni.createFrom().item("a@b.com".equals(email));
     }
 
     private JsonWebToken jwt(String issuer, Object email, Object emailVerified) {
@@ -78,6 +80,29 @@ class TestJwtRolesAugmentor {
             SecurityIdentity id = identity(jwt(issuer, "a@b.com", true));
             assertThrows(AuthenticationFailedException.class, () -> augment(id));
         }
+    }
+
+    @Test
+    void compteGoogleInconnu_authentifieMaisSansRole() {
+        SecurityIdentity id = identity(jwt("https://accounts.google.com", "inconnu@b.com", true));
+        SecurityIdentity result = augment(id);
+        assertFalse(result.isAnonymous());
+        assertTrue(result.getRoles().isEmpty());
+    }
+
+    @Test
+    void listeIllisible_echecSansAcces() {
+        augmentor.utilisateursAutorises = email -> Uni.createFrom()
+                .failure(new UtilisateursIndisponiblesException(new IllegalStateException("base injoignable")));
+        SecurityIdentity id = identity(jwt("https://accounts.google.com", "a@b.com", true));
+        assertThrows(UtilisateursIndisponiblesException.class, () -> augment(id));
+    }
+
+    @Test
+    void jetonRefuse_listeNonConsultee() {
+        augmentor.utilisateursAutorises = email -> fail("la liste ne doit pas être lue pour un jeton refusé");
+        SecurityIdentity id = identity(jwt("https://accounts.google.com", "a@b.com", false));
+        assertThrows(AuthenticationFailedException.class, () -> augment(id));
     }
 
     @Test

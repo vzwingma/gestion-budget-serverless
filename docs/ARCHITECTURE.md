@@ -690,7 +690,7 @@ La propriété `auth-server-url` est préfixée `%dev,prod.` : le profil de test
 `JwtRolesAugmentor` (`communs/.../api/security/`) complète la validation de l'extension. Comme `issuer=any`, il est la **seule barrière sur l'issuer** :
 - contrôle **strict** des 2 formes d'issuer (`accounts.google.com`, `https://accounts.google.com`) ; toute autre valeur est refusée (dont `evilaccounts.google.com`, `accounts.google.com.evil.com`) ;
 - claim `email` requis (non vide) et `email_verified` = `true` (booléen ou chaîne `"true"`, les deux formes étant émises par Google) ;
-- rôles applicatifs (`app.security.roles`, défaut `USER_COMPTES,USER_OPERATIONS,USER_UTILISATEURS`) attribués à **tout utilisateur authentifié** (pas de contrôle de propriété ni de rôle admin : hors périmètre, second temps).
+- rôles applicatifs (`app.security.roles`, défaut `USER_COMPTES,USER_OPERATIONS,USER_UTILISATEURS`) attribués **uniquement si l'email du jeton est présent dans la collection Mongo `utilisateurs`** (champ `login`, comparaison exacte, casse comprise ; lecture par `UtilisateursAutorisesMongo` à chaque requête authentifiée, sans cache). Un compte Google absent de la collection est authentifié mais **sans rôle** : 403 sur les endpoints `@RolesAllowed`. Si la collection est illisible : 503, jamais d'accès accordé. Pas de rôle admin (hors périmètre). Le contrôle de propriété des comptes est fait par `operations`, voir [Propriété des comptes](#propriété-des-comptes).
 
 `AbstractAPISecurityFilter` (concrétisé par `JwtSecurityFilter` dans `communs`, mutualisé) ne décode plus le jeton : il expose l'identité validée (email, jeton brut pour la propagation inter-µServices par `RequestJWTHeaderFactory`) et l'`X-Api-Key`. Les logs « Aucune identité authentifiée. Accès anonyme. » et « Clé API non trouvée » sont en **DEBUG** pour un chemin finissant par `/_info` (accès anonyme attendu), en **WARN** ailleurs.
 
@@ -698,11 +698,24 @@ La propriété `auth-server-url` est préfixée `%dev,prod.` : le profil de test
 
 Le code d'authentification maison (`JWTUtils`, `JwksKeyCache`, `IJwtSigningKeyService` et ports associés, modèles JWT, adaptateurs `JwsSigningKeysDatabaseAdaptor`, `JwtReflectionConfig`) a été **supprimé en Phase 4** (23 fichiers, par le 👤, plan 004, [ADR-005](./adr/005-authentification-jwt-extension-quarkus.md)), ainsi que le refresh des clés JWKS via `/_info` (`parametrages`). La collection Mongo `jwks_auth_signing_keys` n'est plus lue ni écrite ; son **drop reste à faire par le 👤** (QUA puis PROD, après déploiement, `mongoexport` préalable). `/_info` garde le même contrat (JSON, 200), désormais quel que soit le jeton (voir ci-dessous).
 
+### Propriété des comptes
+
+`ControleProprietaireService` (`operations`) réserve les budgets et les opérations aux utilisateurs dont le login figure dans l'attribut `proprietaires` du compte (comparaison exacte, comme l'IHM). Il est appelé par `BudgetsResource` et `AdminBudgetResource` avant chaque cas d'usage :
+- **non-propriétaire** : 403 en lecture comme en écriture, y compris soldes, libellés, intervalles et réinitialisation ; un compte sans propriétaire n'est accessible à personne ;
+- **virement intercompte** : seul le compte **source** est contrôlé ; l'opération créée sur le compte destinataire reste autorisée ;
+- **`GET /budgets/v2/query` par un non-propriétaire** : budget réduit aux virements internes reçus, sans solde, en lecture seule. L'IHM en a besoin pour vérifier un virement incertain (`TransferRecovery.service.ts`) ;
+- la liste des comptes (`comptes`) reste complète, pour choisir le compte destinataire.
+
+Le compte lu pour ce contrôle est réutilisé dans la même requête (`ComptesServiceAdapter`, portée requête) : pas de second appel à `comptes`.
+
 ### Codes HTTP d'authentification
 
 | Situation | Code |
 |---|---|
 | Jeton absent, invalide, expiré, mal signé, issuer/audience/email refusé (endpoints `@RolesAllowed`) | **401** (auparavant 403) |
+| Jeton valide, mais email absent de la collection `utilisateurs` (endpoints `@RolesAllowed`) | **403** |
+| Budget ou opération d'un compte dont l'utilisateur n'est pas propriétaire (`operations`) | **403** |
+| Jeton valide, mais collection `utilisateurs` illisible | **503**, même corps générique que l'OIDC indisponible |
 | `/_info` (4 services) quel que soit le jeton : absent, invalide, expiré, `Bearer null`, valide (ignoré, requête anonyme) | **200** ([ADR-008](./adr/008-endpoint-info-public-tenant-oidc-desactive.md)) |
 | `/_info/`, `/_info;x`, `/_INFO` **avec** jeton invalide (tenant par défaut, échec fermé) | **401** |
 | Endpoint `@PermitAll` **sans** jeton | 200 |

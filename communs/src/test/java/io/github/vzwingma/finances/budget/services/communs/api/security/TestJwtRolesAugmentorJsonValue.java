@@ -3,6 +3,7 @@ package io.github.vzwingma.finances.budget.services.communs.api.security;
 import io.quarkus.security.AuthenticationFailedException;
 import io.quarkus.security.identity.SecurityIdentity;
 import io.quarkus.security.runtime.QuarkusSecurityIdentity;
+import io.smallrye.mutiny.Uni;
 import jakarta.json.Json;
 import jakarta.json.JsonValue;
 import org.eclipse.microprofile.jwt.JsonWebToken;
@@ -34,6 +35,7 @@ class TestJwtRolesAugmentorJsonValue {
     void setUp() {
         augmentor = new JwtRolesAugmentor();
         augmentor.roles = Set.of("USER_COMPTES");
+        augmentor.utilisateursAutorises = email -> Uni.createFrom().item("a@b.com".equals(email));
     }
 
     private SecurityIdentity augment(Object email, Object emailVerified) {

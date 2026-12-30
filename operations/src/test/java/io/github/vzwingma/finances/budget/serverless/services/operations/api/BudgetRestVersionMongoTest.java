@@ -78,7 +78,7 @@ class BudgetRestVersionMongoTest {
 
     @Test
     void getBudget_jsonSansChampVersion_memeSiLeDocumentPorteUneVersionElevee_etAucuneEcriture() throws IOException {
-        avalComptes = FauxAval.demarrer(PORT_COMPTES, n -> 200, "{\"id\":\"C1\",\"libelle\":\"Compte\",\"actif\":true}", 0);
+        avalComptes = FauxAval.demarrer(PORT_COMPTES, n -> 200, "{\"id\":\"C1\",\"libelle\":\"Compte\",\"actif\":true,\"proprietaires\":[{\"login\":\"" + OidcTokenForge.VALID_EMAIL + "\"}]}", 0);
         BudgetMensuel budget = new BudgetMensuel();
         budget.setNewBudget(true);
         budget.setIdCompteBancaire(COMPTE);
@@ -105,7 +105,7 @@ class BudgetRestVersionMongoTest {
 
     @Test
     void getBudgetNouveau_cree_jsonSansChampVersion_versionZeroEnBase() throws IOException {
-        avalComptes = FauxAval.demarrer(PORT_COMPTES, n -> 200, "{\"id\":\"C1\",\"libelle\":\"Compte\",\"actif\":true}", 0);
+        avalComptes = FauxAval.demarrer(PORT_COMPTES, n -> 200, "{\"id\":\"C1\",\"libelle\":\"Compte\",\"actif\":true,\"proprietaires\":[{\"login\":\"" + OidcTokenForge.VALID_EMAIL + "\"}]}", 0);
 
         Response reponse = get(1, ANNEE_AUTRE);
 

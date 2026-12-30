@@ -1,5 +1,6 @@
 package io.github.vzwingma.finances.budget.serverless.services.operations.business;
 
+import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.IdsCategoriesEnum;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.budget.BudgetMensuel;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.budget.ProjectionBudgetSoldes;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.LigneOperation;
@@ -87,6 +88,39 @@ class BudgetServiceTest {
         budgetAppProvider.setParametragesService(mockParametragesServiceProvider);
         budgetAppProvider.setClock(clockFixe);
 
+    }
+
+    /**
+     * Budget vu par un non-propriétaire : virements internes reçus seulement, sans solde, sans écriture
+     */
+    @Test
+    void getVirementsRecus_masqueLesAutresOperationsEtLesSoldes_sansEcriture() {
+        BudgetMensuel budget = MockDataBudgets.getBudgetActifCompteC1et1operationPrevue();
+        LigneOperation virementRecu = new LigneOperation();
+        virementRecu.setId("VIREMENT");
+        virementRecu.setSsCategorie(new LigneOperation.SsCategorie());
+        virementRecu.getSsCategorie().setId(IdsCategoriesEnum.SS_CAT_RENTREE_VIREMENT_INTERNE.getId());
+        budget.getListeOperations().add(virementRecu);
+        budget.getSoldes().setSoldeAtFinMoisCourant(1234D);
+        when(mockOperationDataProvider.chargeBudgetMensuel("C1_2022_01")).thenReturn(Uni.createFrom().item(budget));
+
+        BudgetMensuel vu = budgetAppProvider.getVirementsRecus("C1", Month.JANUARY, 2022).await().indefinitely();
+
+        assertEquals("C1_2022_01", vu.getId());
+        assertEquals(List.of("VIREMENT"), vu.getListeOperations().stream().map(LigneOperation::getId).toList());
+        assertNotEquals(1234D, vu.getSoldes().getSoldeAtFinMoisCourant());
+        verify(mockOperationDataProvider, never()).sauvegardeBudgetMensuel(any());
+    }
+
+    @Test
+    void getVirementsRecus_budgetAbsent_listeVide_sansCreation() {
+        when(mockOperationDataProvider.chargeBudgetMensuel("C1_2022_01")).thenReturn(Uni.createFrom().failure(new BudgetNotFoundException("absent")));
+
+        BudgetMensuel vu = budgetAppProvider.getVirementsRecus("C1", Month.JANUARY, 2022).await().indefinitely();
+
+        assertEquals("C1_2022_01", vu.getId());
+        assertTrue(vu.getListeOperations().isEmpty());
+        verify(mockOperationDataProvider, never()).sauvegardeBudgetMensuel(any());
     }
 
     /**
