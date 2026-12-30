@@ -6,6 +6,7 @@ import io.github.vzwingma.finances.budget.serverless.services.operations.busines
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.LibelleCategorieOperation;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.LigneOperation;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IBudgetAppProvider;
+import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IControleProprietaireAppProvider;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IOperationsAppProvider;
 import io.github.vzwingma.finances.budget.services.communs.api.AbstractAPIInterceptors;
 import io.github.vzwingma.finances.budget.services.communs.data.trace.BusinessTraceContext;
@@ -31,6 +32,7 @@ import org.slf4j.LoggerFactory;
 
 import java.time.Instant;
 import java.time.Month;
+import java.util.function.Supplier;
 
 /**
  * Controleur REST -
@@ -47,6 +49,9 @@ public class BudgetsResource extends AbstractAPIInterceptors {
 
     @Inject
     IBudgetAppProvider budgetService;
+
+    @Inject
+    IControleProprietaireAppProvider controleProprietaire;
 
     /**
      * Retour le budget d'un utilisateur
@@ -80,7 +85,13 @@ public class BudgetsResource extends AbstractAPIInterceptors {
                 idCompte = idCompte.replaceAll(SecurityUtils.ESCAPE_INPUT_REGEX, "_");
                 String idBudget = BudgetMensuel.getBudgetId(idCompte, Month.of(mois), annee);
                 BusinessTraceContext.get().put(BusinessTraceContextKeyEnum.BUDGET, idBudget);
-                return budgetService.getBudgetMensuel(idCompte, Month.of(mois), annee);
+                final String compte = idCompte;
+                final Month moisBudget = Month.of(mois);
+                // Non-propriétaire : seuls les virements reçus sont visibles (vérification d'un virement intercompte), sans écriture
+                return controleProprietaire.estProprietaire(compte, super.getAuthenticatedUser())
+                        .chain(proprietaire -> Boolean.TRUE.equals(proprietaire)
+                                ? budgetService.getBudgetMensuel(compte, moisBudget, annee)
+                                : budgetService.getVirementsRecus(compte, moisBudget, annee));
             } catch (NumberFormatException _) {
                 return Uni.createFrom().failure(new BadParametersException("mois et année doivent être des paramètres entiers"));
             }
@@ -127,16 +138,28 @@ public class BudgetsResource extends AbstractAPIInterceptors {
             try {
                 String idBudget = BudgetMensuel.getBudgetId(idCompte, Month.of(mois), annee);
                 BusinessTraceContext.get().put(BusinessTraceContextKeyEnum.BUDGET, idBudget);
-                return budgetService.getSoldesBudgetMensuel(idCompte, Month.of(mois), annee);
+                return soldesSiProprietaire(idCompte, Month.of(mois), annee);
             } catch (NumberFormatException _) {
                 return Multi.createFrom().failure(new BadParametersException("les paramètres mois et année doivent être des entiers"));
             }
         } else if (annee != null) {
-            return budgetService.getSoldesBudgetMensuel(idCompte, null, annee);
+            return soldesSiProprietaire(idCompte, null, annee);
         }
         else {
-            return budgetService.getSoldesBudgetMensuel(idCompte, null, null);
+            return soldesSiProprietaire(idCompte, null, null);
         }
+    }
+
+    private Multi<ProjectionBudgetSoldes> soldesSiProprietaire(String idCompte, Month mois, Integer annee) {
+        return controleProprietaire.verifierCompte(idCompte, super.getAuthenticatedUser())
+                .onItem().transformToMulti(_ -> budgetService.getSoldesBudgetMensuel(idCompte, mois, annee));
+    }
+
+    /**
+     * Exécute un cas d'usage sur un budget, seulement si l'utilisateur authentifié est propriétaire du compte (403 sinon)
+     */
+    private <T> Uni<T> siProprietaire(String idBudget, Supplier<Uni<? extends T>> casDUsage) {
+        return controleProprietaire.verifierBudget(idBudget, super.getAuthenticatedUser()).chain(casDUsage);
     }
 
 
@@ -167,7 +190,9 @@ public class BudgetsResource extends AbstractAPIInterceptors {
 
         idCompte = idCompte.replaceAll(SecurityUtils.ESCAPE_INPUT_REGEX, "_");
         BusinessTraceContext.getclear().put(BusinessTraceContextKeyEnum.COMPTE, idCompte).put(BusinessTraceContextKeyEnum.USER, super.getAuthenticatedUser());
-        return budgetService.getiIntervalleBudgets(idCompte);
+        final String compte = idCompte;
+        return controleProprietaire.verifierCompte(compte, super.getAuthenticatedUser())
+                .chain(() -> budgetService.getiIntervalleBudgets(compte));
     }
 
     /**
@@ -193,7 +218,7 @@ public class BudgetsResource extends AbstractAPIInterceptors {
         BusinessTraceContext.getclear().put(BusinessTraceContextKeyEnum.BUDGET, idBudget).put(BusinessTraceContextKeyEnum.USER, super.getAuthenticatedUser());
 
         if (idBudget != null) {
-            return budgetService.getBudgetMensuel(idBudget);
+            return siProprietaire(idBudget, () -> budgetService.getBudgetMensuel(idBudget));
         } else {
             return Uni.createFrom().failure(new BadParametersException("L'id du budget doit être renseigné"));
         }
@@ -225,7 +250,8 @@ public class BudgetsResource extends AbstractAPIInterceptors {
         LOG.trace("Réinitialisation du budget");
         if (idBudget != null) {
             idBudget = idBudget.replaceAll(SecurityUtils.ESCAPE_INPUT_REGEX, "_");
-            return budgetService.reinitialiserBudgetMensuel(idBudget);
+            final String budget = idBudget;
+            return siProprietaire(budget, () -> budgetService.reinitialiserBudgetMensuel(budget));
         } else {
             return Uni.createFrom().failure(new BadParametersException("L'id du budget doit être renseigné"));
         }
@@ -262,7 +288,8 @@ public class BudgetsResource extends AbstractAPIInterceptors {
         BusinessTraceContext.getclear().put(BusinessTraceContextKeyEnum.BUDGET, idBudget).put(BusinessTraceContextKeyEnum.USER, super.getAuthenticatedUser());
 
         if (Boolean.TRUE.equals(actif)) {
-            return budgetService.isBudgetMensuelActif(idBudget);
+            final String budget = idBudget;
+            return siProprietaire(budget, () -> budgetService.isBudgetMensuelActif(budget));
         }
         return Uni.createFrom().failure(new BadParametersException("Les paramètres {idBudget}=" + idBudget + " et {actif}=" + actif + " ne sont pas valides"));
     }
@@ -292,7 +319,8 @@ public class BudgetsResource extends AbstractAPIInterceptors {
             @RestQuery(value = "actif") Boolean actif) {
         idBudget = idBudget.replaceAll(SecurityUtils.ESCAPE_INPUT_REGEX, "_");
         BusinessTraceContext.getclear().put(BusinessTraceContextKeyEnum.BUDGET, idBudget).put(BusinessTraceContextKeyEnum.USER, super.getAuthenticatedUser());
-        return budgetService.setBudgetActif(idBudget, actif);
+        final String budget = idBudget;
+        return siProprietaire(budget, () -> budgetService.setBudgetActif(budget, actif));
     }
 
 
@@ -328,7 +356,7 @@ public class BudgetsResource extends AbstractAPIInterceptors {
         BusinessTraceContext.getclear().put(BusinessTraceContextKeyEnum.BUDGET, idBudget).put(BusinessTraceContextKeyEnum.USER, super.getAuthenticatedUser());
         LOG.trace("createOperation");
         if (operation != null && idBudget != null) {
-            return budgetService.createOperationInBudget(idBudget, operation, super.getAuthenticatedUser());
+            return siProprietaire(idBudget, () -> budgetService.createOperationInBudget(idBudget, operation, super.getAuthenticatedUser()));
         } else {
             return Uni.createFrom().failure(new BadParametersException("Les paramètres idBudget et operation sont obligatoires"));
         }
@@ -368,7 +396,9 @@ public class BudgetsResource extends AbstractAPIInterceptors {
             idBudget = idBudget.replaceAll(SecurityUtils.ESCAPE_INPUT_REGEX, "_");
             idCompte = idCompte.replaceAll(SecurityUtils.ESCAPE_INPUT_REGEX, "_");
             LOG.trace("Create Operation Virement interne [->{}]", idCompte);
-            return budgetService.createNouvelleOperationVirementInterne(idBudget, operation, idCompte, super.getAuthenticatedUser());
+            final String budget = idBudget;
+            final String compteDestination = idCompte;
+            return siProprietaire(budget, () -> budgetService.createNouvelleOperationVirementInterne(budget, operation, compteDestination, super.getAuthenticatedUser()));
         } else {
             return Uni.createFrom().failure(new BadParametersException("Les paramètres idBudget, idOperation et idCompte sont obligatoires"));
         }
@@ -408,7 +438,7 @@ public class BudgetsResource extends AbstractAPIInterceptors {
 
         if (operation != null && idBudget != null) {
             operation.setId(idOperation);
-            return budgetService.addOrUpdateOperationInBudget(idBudget, operation, super.getAuthenticatedUser());
+            return siProprietaire(idBudget, () -> budgetService.addOrUpdateOperationInBudget(idBudget, operation, super.getAuthenticatedUser()));
         } else {
             return Uni.createFrom().failure(new BadParametersException("Les paramètres idBudget et idOperation sont obligatoires"));
         }
@@ -444,7 +474,7 @@ public class BudgetsResource extends AbstractAPIInterceptors {
         BusinessTraceContext.getclear().put(BusinessTraceContextKeyEnum.BUDGET, idBudget).put(BusinessTraceContextKeyEnum.OPERATION, idOperation).put(BusinessTraceContextKeyEnum.USER, super.getAuthenticatedUser());
         if (idOperation != null && idBudget != null) {
             LOG.trace("Delete Operation");
-            return budgetService.deleteOperationInBudget(idBudget, idOperation);
+            return siProprietaire(idBudget, () -> budgetService.deleteOperationInBudget(idBudget, idOperation));
         } else {
             return Uni.createFrom().failure(new BadParametersException("Les paramètres idBudget et idOperation sont obligatoires"));
         }
@@ -478,7 +508,10 @@ public class BudgetsResource extends AbstractAPIInterceptors {
             idCompte = idCompte.replaceAll(SecurityUtils.ESCAPE_INPUT_REGEX, "_");
             LOG.info("Libelles des opérations du Compte [{}]", idCompte);
             BusinessTraceContext.getclear().put(BusinessTraceContextKeyEnum.COMPTE, idCompte).put(BusinessTraceContextKeyEnum.USER, super.getAuthenticatedUser());
-            return budgetService.getLibellesOperations(idCompte, super.getAuthenticatedUser());
+            final String compte = idCompte;
+            final String utilisateur = super.getAuthenticatedUser();
+            return controleProprietaire.verifierCompte(compte, utilisateur)
+                    .onItem().transformToMulti(_ -> budgetService.getLibellesOperations(compte, utilisateur));
         } else {
             return Multi.createFrom().failure(new BadParametersException("Le paramètre idCompte est obligatoire"));
         }

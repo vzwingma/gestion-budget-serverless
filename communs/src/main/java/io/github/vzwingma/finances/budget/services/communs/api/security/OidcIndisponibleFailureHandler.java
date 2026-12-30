@@ -22,6 +22,8 @@ import java.util.concurrent.TimeoutException;
  * à la chaîne d'échec de Vert.x, où {@code QuarkusErrorHandler} répond 500. L'authentification s'exécute <i>avant</i> JAX-RS :
  * un {@code ExceptionMapper} ne la voit pas, d'où ce gestionnaire d'échec posé sur le routeur HTTP.
  * <p>
+ * Même réponse 503 si la liste des utilisateurs autorisés est illisible ({@link UtilisateursIndisponiblesException}).
+ * <p>
  * Un jeton invalide, forgé ou expiré reste en 401 (il lève une {@code AuthenticationFailedException}, non concernée). Le corps
  * de la réponse ne contient aucun détail technique ; seuls les noms des classes d'exception sont journalisés, jamais leur message
  * (qui peut contenir le corps de la réponse du serveur OIDC). Aucune réflexion : pas de contrainte pour l'image native.
@@ -49,7 +51,7 @@ public class OidcIndisponibleFailureHandler {
         Throwable echec = ctx.failure();
         if (isOidcIndisponible(echec) && !ctx.response().ended() && !ctx.response().headWritten()) {
             if (LOG.isWarnEnabled()) {
-                LOG.warn("Fournisseur OIDC indisponible (discovery ou JWKS) : réponse 503 [{}]", classes(echec));
+                LOG.warn("Authentification indisponible (OIDC ou liste des utilisateurs autorisés) : réponse 503 [{}]", classes(echec));
             }
             ctx.response()
                     .setStatusCode(503)
@@ -62,13 +64,14 @@ public class OidcIndisponibleFailureHandler {
 
     /**
      * @param echec échec transmis à la chaîne d'échec HTTP
-     * @return vrai si l'échec (ou l'une de ses causes) est une indisponibilité du fournisseur OIDC : {@link OIDCException} ou
+     * @return vrai si l'échec (ou l'une de ses causes) est une indisponibilité de la liste des utilisateurs autorisés
+     * ({@link UtilisateursIndisponiblesException}) ou du fournisseur OIDC : {@link OIDCException} ou
      * erreur de transport (connexion refusée, hôte inconnu, délai dépassé) levée depuis le code {@code quarkus-oidc}
      */
     static boolean isOidcIndisponible(Throwable echec) {
         Throwable courant = echec;
         for (int i = 0; courant != null && i < PROFONDEUR_MAX_CAUSES; i++) {
-            if (courant instanceof OIDCException) {
+            if (courant instanceof OIDCException || courant instanceof UtilisateursIndisponiblesException) {
                 return true;
             }
             if (isErreurTransport(courant) && provientDeQuarkusOidc(courant)) {

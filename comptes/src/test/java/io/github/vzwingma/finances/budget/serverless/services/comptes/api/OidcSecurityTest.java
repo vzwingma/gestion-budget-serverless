@@ -34,6 +34,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
@@ -83,6 +84,24 @@ class OidcSecurityTest {
                 "chaîne réelle OIDC -> augmentor -> @RolesAllowed doit accepter un jeton valide");
         // L'email (principal-claim) doit arriver jusqu'au service métier
         verify(comptesServiceMock).getComptesUtilisateur(OidcTokenForge.VALID_EMAIL);
+    }
+
+    // ---------- utilisateurs autorisés (collection utilisateurs) ----------
+
+    @Test
+    void compteGoogleInconnu_403_sansAppelDuServiceMetier() {
+        Map<String, Object> claims = OidcTokenForge.validClaims();
+        claims.put("email", UtilisateursAutorisesMock.EMAIL_INCONNU);
+        assertEquals(403, statusWith(bearerOf(claims)), "un compte Google absent de la liste ne doit accéder à aucune donnée");
+        verifyNoInteractions(comptesServiceMock);
+    }
+
+    @Test
+    void listeDesUtilisateursIllisible_503() {
+        Map<String, Object> claims = OidcTokenForge.validClaims();
+        claims.put("email", UtilisateursAutorisesMock.EMAIL_BASE_INDISPONIBLE);
+        assertEquals(503, statusWith(bearerOf(claims)), "ni accès accordé, ni 401/403 qui déconnecterait l'utilisateur");
+        verifyNoInteractions(comptesServiceMock);
     }
 
     @ParameterizedTest

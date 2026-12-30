@@ -1,5 +1,6 @@
 package io.github.vzwingma.finances.budget.serverless.services.operations.api;
 
+import io.github.vzwingma.finances.budget.serverless.services.operations.test.data.MockControleProprietaire;
 import io.github.vzwingma.finances.budget.serverless.services.operations.api.enums.OperationsAPIEnum;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.BudgetService;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.OperationsService;
@@ -48,6 +49,7 @@ class BudgetsResourceTest {
     static void init() {
         QuarkusMock.installMockForType(mock(BudgetService.class), BudgetService.class);
         QuarkusMock.installMockForType(mock(OperationsService.class), OperationsService.class);
+        MockControleProprietaire.installerToujoursProprietaire();
     }
 
     @Test

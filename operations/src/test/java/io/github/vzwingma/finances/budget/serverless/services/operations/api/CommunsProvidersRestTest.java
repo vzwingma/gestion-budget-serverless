@@ -1,5 +1,6 @@
 package io.github.vzwingma.finances.budget.serverless.services.operations.api;
 
+import io.github.vzwingma.finances.budget.serverless.services.operations.test.data.MockControleProprietaire;
 import io.github.vzwingma.finances.budget.services.communs.observabilite.MetricsLog;
 import com.mongodb.MongoException;
 import io.github.vzwingma.finances.budget.serverless.services.operations.api.enums.OperationsAPIEnum;
@@ -62,6 +63,7 @@ class CommunsProvidersRestTest {
         serviceMock = mock(BudgetService.class);
         QuarkusMock.installMockForType(serviceMock, BudgetService.class);
         QuarkusMock.installMockForType(mock(OperationsService.class), OperationsService.class);
+        MockControleProprietaire.installerToujoursProprietaire();
     }
 
     @BeforeEach

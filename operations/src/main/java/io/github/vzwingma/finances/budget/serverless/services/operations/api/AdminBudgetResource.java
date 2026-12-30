@@ -3,6 +3,7 @@ package io.github.vzwingma.finances.budget.serverless.services.operations.api;
 import io.github.vzwingma.finances.budget.serverless.services.operations.api.enums.OperationsAPIEnum;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.admin.LibelleAvantApres;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IBudgetAdminAppProvider;
+import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IControleProprietaireAppProvider;
 import io.github.vzwingma.finances.budget.services.communs.api.AbstractAPIInterceptors;
 import io.github.vzwingma.finances.budget.services.communs.data.trace.BusinessTraceContext;
 import io.github.vzwingma.finances.budget.services.communs.data.trace.BusinessTraceContextKeyEnum;
@@ -35,6 +36,9 @@ public class AdminBudgetResource extends AbstractAPIInterceptors {
     @Inject
     IBudgetAdminAppProvider budgetAdminService;
 
+    @Inject
+    IControleProprietaireAppProvider controleProprietaire;
+
 
 
     /**
@@ -65,7 +69,9 @@ public class AdminBudgetResource extends AbstractAPIInterceptors {
             return Multi.createFrom().empty();
         }
         else{
-            return budgetAdminService.overrideLibellesOperations(idCompte, libelles);
+            final String compte = idCompte;
+            return controleProprietaire.verifierCompte(compte, super.getAuthenticatedUser())
+                    .onItem().transformToMulti(_ -> budgetAdminService.overrideLibellesOperations(compte, libelles));
         }
     }
 }

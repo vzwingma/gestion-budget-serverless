@@ -27,6 +27,17 @@ public interface IBudgetAppProvider {
     Uni<BudgetMensuel> getBudgetMensuel(String idCompte, Month mois, int annee);
 
     /**
+     * Budget réduit aux virements internes reçus, pour un utilisateur qui n'est pas propriétaire du compte (vérification d'un
+     * virement intercompte). Sans solde, ni total, ni autre opération. Lecture seule : aucun budget n'est créé ni mis à jour.
+     *
+     * @param idCompte compte de destination du virement
+     * @param mois     mois
+     * @param annee    année
+     * @return budget réduit, sans opération si le budget du mois n'existe pas
+     */
+    Uni<BudgetMensuel> getVirementsRecus(String idCompte, Month mois, int annee);
+
+    /**
      * Retourne le solde et les totaux par catégorie pour un budget mensuel (ou la liste des budgets mensuels) pour un compte et une année donnée
      * @param idCompte identifiant du compte
      * @param mois mois (facultatif)
