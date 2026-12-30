@@ -804,7 +804,7 @@ Avec l'authentification proactive de `quarkus-oidc`, tout jeton présent est val
 - **Lecture d'un budget** (compte, mois, année) : par `_id` (index natif), sans passer par les champs `idCompteBancaire` / `annee` / `mois`. Aucun repli par champs.
 - **Dernier budget ≤ M** (initialisation d'un mois absent, compte inactif) : une seule requête, égalité sur `idCompteBancaire` **plus** plage d'`_id` (`_id <= <idCompte>_<AAAA>_<MM>` et `_id >= <idCompte>_`), tri `_id` décroissant, premier résultat. L'égalité sur `idCompteBancaire` est nécessaire : deux comptes peuvent partager un préfixe d'`_id` (ex. `a` et `a_1`). Le tri lexical de l'`_id` d'un même compte est chronologique (année et mois de longueur fixe).
 - Les lectures de budgets d'un compte (soldes, surcharge des libellés) sont triées par `_id` croissant.
-- **Libellés connus** (`getLibellesOperations`) : agrégation `$match` → `$unwind $listeOperations` → `$group` côté MongoDB ; la normalisation des libellés reste côté Java.
+- **Libellés connus** (`getLibellesOperations`) : agrégation `$match` → `$unwind $listeOperations` → `$group` côté MongoDB ; la normalisation des libellés reste côté Java. Chaque libellé porte sa catégorie la plus fréquente sur tout l'historique du compte (sous-catégories actives, libellés utilisés plus d'une fois) ; à fréquence égale, l'usage le plus récent l'emporte (`dernierBudget`). Les variantes de casse sont regroupées sous la forme la plus fréquente.
 
 ### Client MongoDB : timeouts et pool
 

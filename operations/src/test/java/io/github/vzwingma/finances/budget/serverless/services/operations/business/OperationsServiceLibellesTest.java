@@ -53,7 +53,7 @@ class OperationsServiceLibellesTest {
         Map<OperationBrute, Integer> groupes = new LinkedHashMap<>();
         operations.forEach(op -> groupes.merge(op, 1, Integer::sum));
         return groupes.entrySet().stream()
-                .map(entree -> new LibelleBrutOperations(entree.getKey().libelle(), entree.getKey().categorieId(), entree.getKey().ssCategorieId(), entree.getValue()))
+                .map(entree -> new LibelleBrutOperations(entree.getKey().libelle(), entree.getKey().categorieId(), entree.getKey().ssCategorieId(), entree.getValue(), null))
                 .toList();
     }
 
@@ -93,23 +93,56 @@ class OperationsServiceLibellesTest {
     @Test
     void testNouvelAlgorithme_documentSansCompteur_comptePourZero_etFiltre() {
         // Groupe sans « n » (contrat dégradé, converti en 0 par l'adaptateur) : compteur 0, donc filtré (> 1 requis)
-        LibelleBrutOperations sansCompteur = new LibelleBrutOperations("Test", "c1", "s1", 0);
+        LibelleBrutOperations sansCompteur = new LibelleBrutOperations("Test", "c1", "s1", 0, null);
         assertTrue(nouvelAlgorithme(List.of(sansCompteur)).isEmpty());
     }
 
     @Test
     void testNouvelAlgorithme_documentSansId_ignore() {
         // Ni libellé ni catégorie : filtré sans NPE
-        LibelleBrutOperations sansId = new LibelleBrutOperations(null, null, null, 5);
+        LibelleBrutOperations sansId = new LibelleBrutOperations(null, null, null, 5, null);
         assertTrue(nouvelAlgorithme(List.of(sansId)).isEmpty());
     }
 
     @Test
     void testNouvelAlgorithme_tiretInterneConserve_commentaireRetire() {
         List<LibelleBrutOperations> groupes = List.of(
-                new LibelleBrutOperations("Coca-Cola", "c1", "s1", 2),
-                new LibelleBrutOperations("Coca-Cola - promo", "c1", "s1", 1),
-                new LibelleBrutOperations("[Auto] Coca-Cola -", "c1", "s1", 1));
+                new LibelleBrutOperations("Coca-Cola", "c1", "s1", 2, null),
+                new LibelleBrutOperations("Coca-Cola - promo", "c1", "s1", 1, null),
+                new LibelleBrutOperations("[Auto] Coca-Cola -", "c1", "s1", 1, null));
         assertEquals(List.of("Coca-Cola|c1|s1|4"), LibellesReference.resume(nouvelAlgorithme(groupes)));
+    }
+
+    @Test
+    void testChangementDeCategorie_laPlusFrequenteGagne() {
+        // 5 usages anciens sur s1, 2 récents sur s2 : la fréquence l'emporte
+        List<LibelleBrutOperations> groupes = List.of(
+                new LibelleBrutOperations("Assurance", "c1", "s2", 2, "C1_2026_12"),
+                new LibelleBrutOperations("Assurance", "c1", "s1", 5, "C1_2025_06"));
+        assertEquals(List.of("Assurance|c1|s1|5"), LibellesReference.resume(nouvelAlgorithme(groupes)));
+    }
+
+    @Test
+    void testChangementDeCategorie_egalite_laPlusRecenteGagne() {
+        LibelleBrutOperations ancienne = new LibelleBrutOperations("Assurance", "c1", "s1", 3, "C1_2025_12");
+        LibelleBrutOperations recente = new LibelleBrutOperations("Assurance", "c2", "s3", 3, "C1_2026_02");
+        // Quel que soit l'ordre des groupes renvoyés par MongoDB
+        assertEquals(List.of("Assurance|c2|s3|3"), LibellesReference.resume(nouvelAlgorithme(List.of(ancienne, recente))));
+        assertEquals(List.of("Assurance|c2|s3|3"), LibellesReference.resume(nouvelAlgorithme(List.of(recente, ancienne))));
+    }
+
+    @Test
+    void testVariantesDeCasse_unSeulLibelle_formeEtCategorieLesPlusFrequentes() {
+        // s2 : 4 en cumul (3 + 1), devant s1 : 3 ; forme « Courses » : 6, devant « COURSES » : 1
+        List<LibelleBrutOperations> groupes = List.of(
+                new LibelleBrutOperations("Courses", "c1", "s1", 3, "C1_2026_01"),
+                new LibelleBrutOperations("Courses - mars", "c1", "s2", 3, "C1_2026_03"),
+                new LibelleBrutOperations("COURSES", "c1", "s2", 1, "C1_2026_02"));
+        assertEquals(List.of("Courses|c1|s2|4"), LibellesReference.resume(nouvelAlgorithme(groupes)));
+    }
+
+    @Test
+    void testLibelleVideApresNormalisation_ignore() {
+        assertTrue(nouvelAlgorithme(List.of(new LibelleBrutOperations("[Auto]", "c1", "s1", 3, "C1_2026_01"))).isEmpty());
     }
 }

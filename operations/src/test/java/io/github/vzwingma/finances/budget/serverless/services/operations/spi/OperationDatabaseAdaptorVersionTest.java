@@ -279,24 +279,24 @@ class OperationDatabaseAdaptorVersionTest {
     void libelles_groupeComplet() {
         Document groupe = new Document("_id", new Document("libelle", "Courses").append("categorieId", "cat1").append("ssCategorieId", "ss1")).append("n", 4);
 
-        assertEquals(List.of(new LibelleBrutOperations("Courses", "cat1", "ss1", 4)), libellesPour(groupe));
+        assertEquals(List.of(new LibelleBrutOperations("Courses", "cat1", "ss1", 4, null)), libellesPour(groupe));
     }
 
     @Test
     void libelles_idAbsent_champsNuls_compteurConserve() {
-        assertEquals(List.of(new LibelleBrutOperations(null, null, null, 2)), libellesPour(new Document("n", 2)));
+        assertEquals(List.of(new LibelleBrutOperations(null, null, null, 2, null)), libellesPour(new Document("n", 2)));
     }
 
     @Test
     void libelles_idNonDocument_champsNuls() {
-        assertEquals(List.of(new LibelleBrutOperations(null, null, null, 1)), libellesPour(new Document("_id", "texte").append("n", 1)));
+        assertEquals(List.of(new LibelleBrutOperations(null, null, null, 1, null)), libellesPour(new Document("_id", "texte").append("n", 1)));
     }
 
     @Test
     void libelles_idPartiel_champsAbsentsNuls() {
         Document groupe = new Document("_id", new Document("libelle", "Seul")).append("n", 7);
 
-        assertEquals(List.of(new LibelleBrutOperations("Seul", null, null, 7)), libellesPour(groupe));
+        assertEquals(List.of(new LibelleBrutOperations("Seul", null, null, 7, null)), libellesPour(groupe));
     }
 
     @Test

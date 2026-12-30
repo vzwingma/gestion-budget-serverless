@@ -415,6 +415,7 @@ class OperationDatabaseAdaptorTest {
         assertTrue(group.contains("\"categorieId\": \"$listeOperations.categorie._id\""), group);
         assertTrue(group.contains("\"ssCategorieId\": \"$listeOperations.ssCategorie._id\""), group);
         assertTrue(group.contains("\"n\": {\"$sum\": 1}"), "Compteur d'occurrences : " + group);
+        assertTrue(group.contains("\"dernierBudget\": {\"$max\": \"$_id\"}"), "Dernier budget d'utilisation : " + group);
     }
 
     // ====== R5 : absence vs erreur Mongo (soldes et intervalle des budgets) ======

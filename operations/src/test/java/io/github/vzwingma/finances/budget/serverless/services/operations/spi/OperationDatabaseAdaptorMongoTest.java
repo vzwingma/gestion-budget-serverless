@@ -466,6 +466,12 @@ class OperationDatabaseAdaptorMongoTest {
         Map<String, Integer> obtenu = new HashMap<>();
         groupes.forEach(g -> obtenu.put(g.libelle() + "|" + g.categorieId() + "|" + g.ssCategorieId(), g.n()));
         assertEquals(attendu, obtenu, "Un groupe par (libellé, catégorie, sous-catégorie) avec son nombre d'occurrences");
+        // Boulangerie : une seule opération, au rang 7 du jeu de données (7 % 3 = 1 : février)
+        assertEquals(BudgetMensuel.getBudgetId(idCompte, Month.FEBRUARY, 2026),
+                groupes.stream().filter(g -> "Boulangerie".equals(g.libelle())).findFirst().orElseThrow().dernierBudget());
+        // Essence : opérations réparties sur les trois mois, le plus récent est retenu
+        assertEquals(BudgetMensuel.getBudgetId(idCompte, Month.MARCH, 2026),
+                groupes.stream().filter(g -> "Essence".equals(g.libelle()) && "s3".equals(g.ssCategorieId())).findFirst().orElseThrow().dernierBudget());
     }
 
     @Test

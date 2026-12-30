@@ -9,6 +9,7 @@ package io.github.vzwingma.finances.budget.serverless.services.operations.busine
  * @param categorieId   identifiant de la catégorie
  * @param ssCategorieId identifiant de la sous-catégorie
  * @param n             nombre d'opérations du groupe
+ * @param dernierBudget identifiant ({@code <compte>_<AAAA>_<MM>}) du budget le plus récent contenant une opération du groupe
  */
-public record LibelleBrutOperations(String libelle, String categorieId, String ssCategorieId, int n) {
+public record LibelleBrutOperations(String libelle, String categorieId, String ssCategorieId, int n, String dernierBudget) {
 }

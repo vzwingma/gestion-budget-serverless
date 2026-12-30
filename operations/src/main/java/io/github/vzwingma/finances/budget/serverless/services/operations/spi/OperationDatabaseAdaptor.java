@@ -313,7 +313,7 @@ public class OperationDatabaseAdaptor implements IOperationsRepository, Reactive
      * (libellé, catégorie, sous-catégorie) avec le nombre d'occurrences de chaque combinaison.
      * La normalisation des libellés (suppression des tags et commentaires) reste côté Java : elle somme ensuite les compteurs.
      * <p>
-     * Documents retournés : {@code {_id: {libelle, categorieId, ssCategorieId}, n: <nombre d'opérations>}}
+     * Documents retournés : {@code {_id: {libelle, categorieId, ssCategorieId}, n: <nombre d'opérations>, dernierBudget: <_id du budget le plus récent>}}
      * (un champ absent de l'opération est absent de {@code _id}).
      * <p>
      * Limite connue : l'agrégation est bornée uniquement par le {@code quarkus.mongodb.read-timeout=8S} du client ;
@@ -341,14 +341,16 @@ public class OperationDatabaseAdaptor implements IOperationsRepository, Reactive
                                                 new Document("libelle", listeOperations + ".libelle")
                                                         .append("categorieId", listeOperations + ".categorie._id")
                                                         .append("ssCategorieId", listeOperations + ".ssCategorie._id"))
-                                                .append("n", new Document("$sum", 1)))
+                                                .append("n", new Document("$sum", 1))
+                                                // _id = <compte>_<AAAA>_<MM> : ordre lexical = ordre chronologique pour un même compte
+                                                .append("dernierBudget", new Document("$max", "$" + ATTRIBUT_BUDGET_ID)))
                         )
                         , Document.class)
                 .onItem().transform(OperationDatabaseAdaptor::versLibelleBrut);
     }
 
     /**
-     * Conversion d'un groupe MongoDB {@code {_id: {libelle, categorieId, ssCategorieId}, n}} en objet du domaine.
+     * Conversion d'un groupe MongoDB {@code {_id: {libelle, categorieId, ssCategorieId}, n, dernierBudget}} en objet du domaine.
      * Un {@code _id} absent donne des champs {@code null} ; un compteur absent ou non numérique vaut 0.
      */
     private static LibelleBrutOperations versLibelleBrut(Document groupe) {
@@ -357,7 +359,8 @@ public class OperationDatabaseAdaptor implements IOperationsRepository, Reactive
                 attributs != null ? attributs.getString("libelle") : null,
                 attributs != null ? attributs.getString("categorieId") : null,
                 attributs != null ? attributs.getString("ssCategorieId") : null,
-                groupe.get("n") instanceof Number n ? n.intValue() : 0);
+                groupe.get("n") instanceof Number n ? n.intValue() : 0,
+                groupe.getString("dernierBudget"));
     }
 
     /**

@@ -35,8 +35,10 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -408,6 +410,10 @@ public class OperationsService implements IOperationsAppProvider {
      * Agrégation des libellés bruts (groupés par libellé, catégorie, sous-catégorie) : normalisation des libellés,
      * exclusion des sous-catégories inactives, somme des compteurs, conservation des libellés utilisés plus d'une fois
      * et, pour chaque libellé, du couple (catégorie, sous-catégorie) le plus fréquent.
+     * <ul>
+     *     <li>Les variantes de casse (« Courses », « COURSES ») forment un seul libellé, présenté sous sa forme la plus fréquente.</li>
+     *     <li>À fréquence égale (ex. libellé qui a changé de catégorie), l'usage le plus récent l'emporte.</li>
+     * </ul>
      *
      * @param categories    catégories paramétrées
      * @param libellesBruts libellés bruts groupés avec leur compteur
@@ -422,31 +428,44 @@ public class OperationsService implements IOperationsAppProvider {
 
         return libellesBruts.stream()
                 .filter(brut -> brut.libelle() != null && brut.categorieId() != null && idsSsCategoriesActives.contains(brut.ssCategorieId()))
-                .map(brut -> {
-                    LibelleCategorieOperation libelleCategorieOperation = new LibelleCategorieOperation();
-                    libelleCategorieOperation.setLibelle(normaliserLibelle(brut.libelle()));
-                    libelleCategorieOperation.setCategorieId(brut.categorieId());
-                    libelleCategorieOperation.setSsCategorieId(brut.ssCategorieId());
-                    libelleCategorieOperation.setNbOccurrences(brut.n());
-                    return libelleCategorieOperation;
-                })
-                .collect(Collectors.toMap(
-                        l -> l.getLibelle() + "|" + l.getCategorieId() + "|" + l.getSsCategorieId(),
-                        l -> l,
-                        // Après normalisation, plusieurs groupes bruts peuvent donner le même libellé : on somme les compteurs
-                        (existing, replacement) -> {
-                            existing.setNbOccurrences(existing.getNbOccurrences() + replacement.getNbOccurrences());
-                            return existing;
-                        }))
+                .map(brut -> new LibelleBrutOperations(normaliserLibelle(brut.libelle()), brut.categorieId(), brut.ssCategorieId(), brut.n(), brut.dernierBudget()))
+                .filter(brut -> !brut.libelle().isEmpty())
+                .collect(Collectors.groupingBy(brut -> brut.libelle().toLowerCase(Locale.ROOT)))
                 .values().stream()
+                .map(OperationsService::versLibelleCategorie)
                 .filter(l -> l.getNbOccurrences() > 1)
-                .collect(Collectors.toMap(
-                        LibelleCategorieOperation::getLibelle,
-                        l -> l,
-                        (a, b) -> a.getNbOccurrences() >= b.getNbOccurrences() ? a : b))
-                .values().stream()
                 .sorted(Comparator.comparing(LibelleCategorieOperation::getLibelle))
                 .toList();
+    }
+
+    /**
+     * @param usages usages d'un même libellé (à la casse près), non vide
+     * @return libellé sous sa forme la plus fréquente, avec sa catégorie la plus fréquente et le compteur de celle-ci
+     */
+    private static LibelleCategorieOperation versLibelleCategorie(List<LibelleBrutOperations> usages) {
+        LibelleBrutOperations categorie = plusFrequent(usages, u -> u.categorieId() + "|" + u.ssCategorieId());
+        LibelleCategorieOperation libelleCategorieOperation = new LibelleCategorieOperation();
+        libelleCategorieOperation.setLibelle(plusFrequent(usages, LibelleBrutOperations::libelle).libelle());
+        libelleCategorieOperation.setCategorieId(categorie.categorieId());
+        libelleCategorieOperation.setSsCategorieId(categorie.ssCategorieId());
+        libelleCategorieOperation.setNbOccurrences(categorie.n());
+        return libelleCategorieOperation;
+    }
+
+    /**
+     * Cumule les usages par clé et retient le plus fréquent ; à égalité le plus récent, puis la clé (résultat déterministe).
+     */
+    private static LibelleBrutOperations plusFrequent(List<LibelleBrutOperations> usages, Function<LibelleBrutOperations, String> cle) {
+        Comparator<String> dateBudget = Comparator.nullsFirst(Comparator.naturalOrder());
+        return usages.stream()
+                .collect(Collectors.toMap(cle, Function.identity(),
+                        (a, b) -> new LibelleBrutOperations(a.libelle(), a.categorieId(), a.ssCategorieId(), a.n() + b.n(),
+                                dateBudget.compare(a.dernierBudget(), b.dernierBudget()) >= 0 ? a.dernierBudget() : b.dernierBudget())))
+                .values().stream()
+                .max(Comparator.comparingInt(LibelleBrutOperations::n)
+                        .thenComparing(LibelleBrutOperations::dernierBudget, dateBudget)
+                        .thenComparing(cle))
+                .orElseThrow();
     }
 
     /**
