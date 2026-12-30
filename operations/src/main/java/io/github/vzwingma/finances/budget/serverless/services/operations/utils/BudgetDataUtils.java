@@ -222,8 +222,8 @@ public class BudgetDataUtils {
 
             int prochaineMensualite = ligneOperation.getMensualite().getProchaineEcheance() - 1;
 
-            // Si une opération était à échéance, mais a été reportée - on la réinjecte, en retard
-            if (ligneOperation.getMensualite().getProchaineEcheance() == ligneOperation.getMensualite().getPeriode().getNbMois()
+            // Si une opération était à échéance, mais a été reportée - on la réinjecte, en retard (jamais une réserve : le non-consommé est abandonné)
+            if (ligneOperation.getReserve() == null && ligneOperation.getMensualite().getProchaineEcheance() == ligneOperation.getMensualite().getPeriode().getNbMois()
                     && OperationEtatEnum.REPORTEE.equals(ligneOperation.getEtat())) {
                 cloneOperationAEcheanceReportee(lignesOperationClonees, ligneOperation, clock);
             }

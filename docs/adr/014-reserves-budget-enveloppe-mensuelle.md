@@ -55,5 +55,11 @@ Issue #215 : gérer des réserves (Courses, Carburant…) avec décompte automat
 
 Livrée par le plan 013 (phases 2 et 3, 2026-12-08) : `ReserveUtils`, `LigneOperation.Reserve`, `ReserveAlerteEnum`, `SsCategorieOperations.reserveAutorisee`. Documentation : `docs/ARCHITECTURE.md` § Réserves mensuelles.
 
+## Complément du 2026-12-30 : réserves périodiques
+
+Une réserve peut être trimestrielle, semestrielle ou annuelle (ex. impôts de janvier). Elle suit alors le cycle des opérations périodiques : « planifiée » hors échéance, « prévue » le mois de l'échéance. Le montant non consommé est abandonné à la clôture, comme pour une réserve mensuelle. Les réserves ponctuelles et mensuelles restent reconduites chaque mois.
+
+Correction associée : à l'ouverture d'un mois, une réserve ponctuelle était recopiée deux fois (comme opération reportée, puis comme réserve).
+
 ## Références
 Plan 013 ; issue #215 ; ADR-011.

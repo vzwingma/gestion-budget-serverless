@@ -453,7 +453,8 @@ Une **réserve** est une `LigneOperation` portant un sous-objet optionnel `reser
 - **Montant prévu** : la `valeur` de la ligne (dépense : négative), modifiable comme toute opération ; reconduit à l'identique au mois suivant (`cloneOperationToMoisSuivant`, reserve recopiée vide, état prévue).
 - **Calcul à la lecture** (`ReserveUtils`, appelé par `OperationsService.calculSoldes`) : consommation = Σ opérations réalisées et prévues de la sous-catégorie hors réserve ; `restant = max(0, |valeur| - consommation)` ; la valeur prise en compte dans les soldes et totaux est le restant. Le restant n'est donc jamais négatif : prévision de la sous-catégorie = `max(réserve, Σ opérations)`.
 - **Alerte** : `AUCUNE`, `PRE_ALERTE` (consommation ≥ 80 % de la réserve), `DEPASSEMENT` (consommation > réserve). Jamais bloquant.
-- **État figé** : une réserve est toujours « prévue » ; tout autre état est refusé (400). Une seule réserve par sous-catégorie et par mois (409).
+- **Périodicité** : une réserve ponctuelle ou mensuelle est reconduite chaque mois. Une réserve trimestrielle, semestrielle ou annuelle (`ReserveUtils.isReservePeriodique`) suit le cycle des opérations périodiques : « planifiée » hors échéance (sans effet sur les soldes, jamais consommée), « prévue » le mois de l'échéance. Le montant non consommé est abandonné à la clôture du mois, jamais reporté « en retard ».
+- **État figé** : une réserve est toujours « prévue » (ou « planifiée » pour une réserve périodique hors échéance) ; tout autre état est refusé (400). Une seule réserve par sous-catégorie et par mois (409).
 - **Sous-catégories autorisées** : champ `reserveAutorisee` des sous-catégories du paramétrage (base uniquement, aucun écran) ; refus (400) sinon.
 
 ### Virement interne (`POST /budgets/v2/{idBudget}/operations/versCompte/{idCompte}`) — ADR-007

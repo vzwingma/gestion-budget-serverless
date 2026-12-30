@@ -19,6 +19,7 @@ import java.util.Map;
  *     <li>alerte : DEPASSEMENT si consommation &gt; montant ; PRE_ALERTE si consommation &ge; 80 % du montant</li>
  * </ul>
  * Aucun blocage : le dépassement ramène le restant à 0.
+ * Une réserve périodique hors échéance (planifiée) n'est pas consommée : restant = montant, sans alerte.
  */
 public final class ReserveUtils {
 
@@ -35,6 +36,17 @@ public final class ReserveUtils {
      */
     public static boolean isReserve(LigneOperation operation) {
         return operation != null && operation.getReserve() != null;
+    }
+
+    /**
+     * Réserve qui n'est active que certains mois (trimestrielle, semestrielle, annuelle). Une réserve ponctuelle ou mensuelle est active tous les mois.
+     *
+     * @param operation opération
+     * @return true si l'opération est une réserve dont la période dépasse un mois
+     */
+    public static boolean isReservePeriodique(LigneOperation operation) {
+        return isReserve(operation) && operation.getMensualite() != null && operation.getMensualite().getPeriode() != null
+                && operation.getMensualite().getPeriode().getNbMois() > 1;
     }
 
     /**
@@ -59,7 +71,7 @@ public final class ReserveUtils {
             if (isReserve(op)) {
                 double valeur = op.getValeur() != null ? op.getValeur() : 0D;
                 double montant = Math.abs(valeur);
-                double consommation = op.getSsCategorie() != null && op.getSsCategorie().getId() != null
+                double consommation = !OperationEtatEnum.PLANIFIEE.equals(op.getEtat()) && op.getSsCategorie() != null && op.getSsCategorie().getId() != null
                         ? consommations.getOrDefault(op.getSsCategorie().getId(), 0D) : 0D;
                 double restant = arrondi(Math.max(0D, montant - consommation));
                 op.getReserve().setRestant(restant);

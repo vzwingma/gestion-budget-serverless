@@ -3,6 +3,7 @@ package io.github.vzwingma.finances.budget.serverless.services.operations.busine
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.budget.BudgetMensuel;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.LigneOperation;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.OperationEtatEnum;
+import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.OperationPeriodiciteEnum;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.OperationTypeEnum;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.ReserveAlerteEnum;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IComptesDistantPort;
@@ -21,10 +22,12 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.Month;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.concurrent.CompletionException;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
@@ -196,6 +199,93 @@ class BudgetServiceReservesTest {
         assertEquals(OperationEtatEnum.PREVUE, clone.getEtat());
         assertNotEquals(reserve.getId(), clone.getId());
         assertEquals(SS_CAT, clone.getSsCategorie().getId());
+    }
+
+    private static LigneOperation reservePeriodique(OperationPeriodiciteEnum periode, int prochaineEcheance, OperationEtatEnum etat) {
+        LigneOperation reserve = ligne("R", -300D, etat, true);
+        LigneOperation.Mensualite mensualite = new LigneOperation.Mensualite();
+        mensualite.setPeriode(periode);
+        mensualite.setProchaineEcheance(prochaineEcheance);
+        reserve.setMensualite(mensualite);
+        return reserve;
+    }
+
+    /** Ouvre le mois suivant un budget contenant la seule opération donnée (le budget précédent est clos au passage). */
+    private BudgetMensuel ouvrirMoisSuivant(LigneOperation operation) {
+        BudgetMensuel precedent = budget();
+        precedent.getListeOperations().add(operation);
+        when(repo.chargeDernierBudgetAvant(anyString(), any(Month.class), anyInt())).thenReturn(Uni.createFrom().item(precedent));
+        Month moisSuivant = precedent.getMois().plus(1);
+        int annee = Month.JANUARY.equals(moisSuivant) ? precedent.getAnnee() + 1 : precedent.getAnnee();
+        return budgetService.initNewBudget(MockDataBudgets.getCompteC1(), moisSuivant, annee).await().indefinitely();
+    }
+
+    @Test
+    void moisSuivant_reservePonctuelleOuMensuelle_reconduiteUneSeuleFois() {
+        for (LigneOperation reserve : List.of(
+                ligne("R", -300D, OperationEtatEnum.PREVUE, true),
+                reservePeriodique(OperationPeriodiciteEnum.PONCTUELLE, -1, OperationEtatEnum.PREVUE),
+                reservePeriodique(OperationPeriodiciteEnum.MENSUELLE, 1, OperationEtatEnum.PREVUE))) {
+            List<LigneOperation> operations = ouvrirMoisSuivant(reserve).getListeOperations();
+
+            assertEquals(1, operations.size());
+            assertNotNull(operations.getFirst().getReserve());
+            assertEquals(OperationEtatEnum.PREVUE, operations.getFirst().getEtat());
+            assertEquals(-300D, operations.getFirst().getValeur());
+        }
+    }
+
+    @Test
+    void moisSuivant_reserveAnnuelle_planifieeSansImpactSurLeSolde() {
+        BudgetMensuel suivant = ouvrirMoisSuivant(reservePeriodique(OperationPeriodiciteEnum.ANNUELLE, 12, OperationEtatEnum.PREVUE));
+        budgetService.recalculSoldes(suivant);
+
+        // une seule ligne : la réserve non consommée n'est pas reportée « en retard »
+        assertEquals(1, suivant.getListeOperations().size());
+        LigneOperation reserve = suivant.getListeOperations().getFirst();
+        assertNotNull(reserve.getReserve());
+        assertEquals(OperationEtatEnum.PLANIFIEE, reserve.getEtat());
+        assertEquals(OperationPeriodiciteEnum.ANNUELLE, reserve.getMensualite().getPeriode());
+        assertEquals(11, reserve.getMensualite().getProchaineEcheance());
+        assertEquals(suivant.getSoldes().getSoldeAtFinMoisPrecedent(), suivant.getSoldes().getSoldeAtFinMoisCourant(), 0.001);
+
+        // hors échéance, une dépense de la sous-catégorie ne consomme pas la réserve
+        suivant.getListeOperations().add(ligne("A", -350D, OperationEtatEnum.REALISEE, false));
+        budgetService.recalculSoldes(suivant);
+        assertEquals(300D, reserve.getReserve().getRestant());
+        assertEquals(ReserveAlerteEnum.AUCUNE, reserve.getReserve().getAlerte());
+    }
+
+    @Test
+    void moisSuivant_reserveAnnuelleAEcheance_redevientPrevue() {
+        BudgetMensuel suivant = ouvrirMoisSuivant(reservePeriodique(OperationPeriodiciteEnum.ANNUELLE, 1, OperationEtatEnum.PLANIFIEE));
+        budgetService.recalculSoldes(suivant);
+
+        assertEquals(1, suivant.getListeOperations().size());
+        LigneOperation reserve = suivant.getListeOperations().getFirst();
+        assertEquals(OperationEtatEnum.PREVUE, reserve.getEtat());
+        assertEquals(12, reserve.getMensualite().getProchaineEcheance());
+        assertEquals(300D, reserve.getReserve().getRestant());
+        assertEquals(suivant.getSoldes().getSoldeAtFinMoisPrecedent() - 300D, suivant.getSoldes().getSoldeAtFinMoisCourant(), 0.001);
+    }
+
+    @Test
+    void reservePlanifiee_modificationAcceptee_seulementSiPeriodique() {
+        BudgetMensuel budget = budget();
+        ssCategorieAutorisee(true);
+        budget.getListeOperations().add(reservePeriodique(OperationPeriodiciteEnum.ANNUELLE, 11, OperationEtatEnum.PLANIFIEE));
+
+        BudgetMensuel maj = budgetService.addOrUpdateOperationInBudget(budget.getId(),
+                reservePeriodique(OperationPeriodiciteEnum.ANNUELLE, 11, OperationEtatEnum.PLANIFIEE), "u").await().indefinitely();
+        assertEquals(OperationEtatEnum.PLANIFIEE, maj.getListeOperations().getFirst().getEtat());
+
+        for (LigneOperation refusee : List.of(
+                ligne("R", -300D, OperationEtatEnum.PLANIFIEE, true),
+                reservePeriodique(OperationPeriodiciteEnum.MENSUELLE, 1, OperationEtatEnum.PLANIFIEE))) {
+            CompletionException e = assertThrows(CompletionException.class,
+                    () -> budgetService.addOrUpdateOperationInBudget(budget.getId(), refusee, "u").await().indefinitely());
+            assertInstanceOf(BadParametersException.class, e.getCause());
+        }
     }
 
     @Test

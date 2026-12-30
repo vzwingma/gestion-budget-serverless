@@ -15,6 +15,7 @@ import io.github.vzwingma.finances.budget.serverless.services.operations.busines
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IOperationsRepository;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IParametragesDistantPort;
 import io.github.vzwingma.finances.budget.serverless.services.operations.utils.BudgetDataUtils;
+import io.github.vzwingma.finances.budget.serverless.services.operations.utils.ReserveUtils;
 import io.github.vzwingma.finances.budget.services.communs.data.model.CategorieOperationTypeEnum;
 import io.github.vzwingma.finances.budget.services.communs.data.model.CompteBancaire;
 import io.github.vzwingma.finances.budget.services.communs.data.model.SsCategorieOperations;
@@ -641,29 +642,29 @@ public class BudgetService implements IBudgetAppProvider {
             budgetInitVide.setDateMiseAJour(LocalDateTime.now(clock));
             if (budgetPrecedent.getListeOperations() != null) {
 
-                // Recopie de toutes les opérations reportées, non périodique
+                // Recopie de toutes les opérations reportées, non périodique (hors réserves, recopiées ci-dessous)
                 budgetInitVide.getListeOperations().addAll(
                         budgetPrecedent.getListeOperations()
                                 .stream()
-                                .filter(op -> OperationEtatEnum.REPORTEE.equals(op.getEtat())
+                                .filter(op -> op.getReserve() == null && OperationEtatEnum.REPORTEE.equals(op.getEtat())
                                         && (op.getMensualite() == null || OperationPeriodiciteEnum.PONCTUELLE.equals(op.getMensualite().getPeriode())))
                                 // .peek(op -> LOGGER.info("Opération reportée à copier : {}", op))
                                 .map(op -> BudgetDataUtils.cloneOperationToMoisSuivant(op, clock))
                                 .toList());
 
-                // Recopie des réserves (ADR-014) : reconduites à l'identique chaque mois, jamais périodiques
+                // Recopie des réserves ponctuelles ou mensuelles (ADR-014) : reconduites à l'identique chaque mois
                 budgetInitVide.getListeOperations().addAll(
                         budgetPrecedent.getListeOperations()
                                 .stream()
-                                .filter(op -> op.getReserve() != null)
+                                .filter(op -> op.getReserve() != null && !ReserveUtils.isReservePeriodique(op))
                                 .map(op -> BudgetDataUtils.cloneOperationToMoisSuivant(op, clock))
                                 .toList());
 
-                // Recopie de toutes les opérations périodiques
+                // Recopie de toutes les opérations périodiques (dont les réserves trimestrielles, semestrielles et annuelles : actives à l'échéance seulement)
                 budgetInitVide.getListeOperations().addAll(
                         budgetPrecedent.getListeOperations()
                                 .stream()
-                                .filter(op -> op.getReserve() == null && op.getMensualite() != null && !OperationPeriodiciteEnum.PONCTUELLE.equals(op.getMensualite().getPeriode()))
+                                .filter(op -> (op.getReserve() == null || ReserveUtils.isReservePeriodique(op)) && op.getMensualite() != null && !OperationPeriodiciteEnum.PONCTUELLE.equals(op.getMensualite().getPeriode()))
                                 // .peek(op -> LOGGER.info("Opération périodique reportée à copier : {}", op))
                                 // Les opérations périodiques peuvent créer de nouvelles opérations (période suivante)
                                 .map(ligneOperation -> BudgetDataUtils.cloneOperationPeriodiqueToMoisSuivant(ligneOperation, budgetInitVide.getMois(), budgetInitVide.getAnnee(), clock))
@@ -800,11 +801,12 @@ public class BudgetService implements IBudgetAppProvider {
     }
 
     /**
-     * Validation d'une réserve (ADR-014) : état figé à prévue, sous-catégorie renseignée et autorisée (flag en base, côté paramétrages).
+     * Validation d'une réserve (ADR-014) : état figé à prévue (ou planifiée, pour une réserve périodique hors échéance), sous-catégorie renseignée et autorisée (flag en base, côté paramétrages).
      * L'unicité par sous-catégorie et par mois est contrôlée à l'écriture, sur le budget relu.
      */
     private Uni<Void> validerReserve(LigneOperation ligneOperation) {
-        if (ligneOperation.getEtat() != null && !OperationEtatEnum.PREVUE.equals(ligneOperation.getEtat())) {
+        final boolean planifieeHorsEcheance = OperationEtatEnum.PLANIFIEE.equals(ligneOperation.getEtat()) && ReserveUtils.isReservePeriodique(ligneOperation);
+        if (ligneOperation.getEtat() != null && !OperationEtatEnum.PREVUE.equals(ligneOperation.getEtat()) && !planifieeHorsEcheance) {
             return Uni.createFrom().failure(new BadParametersException("Une réserve a un état figé (prévue) : changement d'état refusé"));
         }
         if (ligneOperation.getSsCategorie() == null || ligneOperation.getSsCategorie().getId() == null) {
