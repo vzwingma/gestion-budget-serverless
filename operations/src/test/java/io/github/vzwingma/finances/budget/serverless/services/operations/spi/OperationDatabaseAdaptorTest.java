@@ -29,6 +29,7 @@ import org.mockito.ArgumentCaptor;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.Month;
+import java.time.YearMonth;
 import java.util.Date;
 import java.util.List;
 import java.util.concurrent.CompletionException;
@@ -286,19 +287,6 @@ class OperationDatabaseAdaptorTest {
         assertEquals(Sort.Direction.Ascending, tri.getValue().getColumns().getFirst().getDirection());
     }
 
-    @Test
-    void testOverrideLibellesOperations_triParIdCroissant() {
-        ReactivePanacheQuery<BudgetMensuel> query = queryVide();
-        doReturn(query).when(adaptor).find(anyString(), any(Sort.class), any(Object[].class));
-
-        adaptor.overrideLibellesOperations("C1", List.of()).collect().asList().await().indefinitely();
-
-        ArgumentCaptor<Sort> tri = ArgumentCaptor.forClass(Sort.class);
-        verify(adaptor).find(eq("idCompteBancaire=?1"), tri.capture(), any(Object[].class));
-        assertEquals("_id", tri.getValue().getColumns().getFirst().getName());
-        assertEquals(Sort.Direction.Ascending, tri.getValue().getColumns().getFirst().getDirection());
-    }
-
     // ====== chargeDernierBudgetAvant : filtre ======
 
     @SuppressWarnings("unchecked")
@@ -400,7 +388,7 @@ class OperationDatabaseAdaptorTest {
     void testGetLibellesOperations_pipelineGroup() {
         when(collection.aggregate(any(List.class), eq(Document.class))).thenReturn(Multi.createFrom().empty());
 
-        adaptor.getLibellesOperations("C1").collect().asList().await().indefinitely();
+        adaptor.getLibellesOperations("C1", YearMonth.of(2026, 2)).collect().asList().await().indefinitely();
 
         ArgumentCaptor<List<? extends Bson>> pipeline = ArgumentCaptor.forClass(List.class);
         verify(collection).aggregate(pipeline.capture(), eq(Document.class));
@@ -415,6 +403,8 @@ class OperationDatabaseAdaptorTest {
         assertTrue(group.contains("\"categorieId\": \"$listeOperations.categorie._id\""), group);
         assertTrue(group.contains("\"ssCategorieId\": \"$listeOperations.ssCategorie._id\""), group);
         assertTrue(group.contains("\"n\": {\"$sum\": 1}"), "Compteur d'occurrences : " + group);
+        assertTrue(group.contains("\"dernierBudget\": {\"$max\": \"$_id\"}"), "Dernier budget d'utilisation : " + group);
+        assertTrue(group.contains("\"nRecents\": {\"$sum\": {\"$cond\": [{\"$gte\": [\"$_id\", \"C1_2026_02\"]}, 1, 0]}}"), "Compteur de la période récente : " + group);
     }
 
     // ====== R5 : absence vs erreur Mongo (soldes et intervalle des budgets) ======

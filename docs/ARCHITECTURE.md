@@ -213,7 +213,6 @@ gestion-budget-serverless/
 ├── operations/src/main/java/...operations/
 │   ├── api/
 │   │   ├── BudgetsResource.java                  # Endpoints budget & opérations
-│   │   ├── AdminBudgetResource.java              # Endpoints administration
 │   │   └── enums/
 │   │       └── OperationsAPIEnum.java            # Routes et rôle du module
 │   ├── business/
@@ -222,7 +221,6 @@ gestion-budget-serverless/
 │   │   │   └── IParametragesDistantPort.java     # Port sortant vers le µService parametrages (sans annotation)
 │   │   ├── BudgetService.java
 │   │   ├── OperationsService.java
-│   │   ├── BudgetAdminService.java
 │   │   └── model/
 │   │       ├── budget/
 │   │       │   └── ProjectionBudgetSoldes.java   # Projection métier des soldes de budget
@@ -364,7 +362,6 @@ Le schéma OpenAPI de chaque service (`quarkus-smallrye-openapi`) est exporté a
 | `DELETE` | `/budgets/v2/{idBudget}/operations/{idOperation}` | Supprimer une opération | `USER_OPERATIONS` |
 | `POST` | `/budgets/v2/{idBudget}/operations/versCompte/{idCompte}` | Opération intercompte | `USER_OPERATIONS` |
 | `GET` | `/budgets/v2/compte/{idCompte}/operations/libelles` | Libellés connus d'un compte | `USER_OPERATIONS` |
-| `POST` | `/budgets/v2/admin/compte/{idCompte}/operations/libelles/override` | Consolidation en masse des libellés d'un compte (`AdminBudgetResource`) | `USER_OPERATIONS` |
 | `GET` | `/budgets/v2/_info` | Nom et version du service (voir [ADR-008](./adr/008-endpoint-info-public-tenant-oidc-desactive.md)) | public (`@PermitAll`) |
 
 ### µService `parametrages` — `/parametres/v2`
@@ -481,8 +478,8 @@ Les écritures de la collection `budgets` sont protégées par un **verrou optim
 - **Champ `version`** (`long`, `@JsonIgnore` sur `BudgetMensuel`) : persisté dans MongoDB, **absent du JSON de l'API et du schéma OpenAPI** (contrat inchangé).
 - **Budget existant** : `replaceOne({_id, version: v}, {…, version: v+1})`. Si `v == 0`, le filtre tolère une `version` absente (`$or: [{version: 0}, {version: {$exists: false}}]`) : un document non encore migré par V003 reste modifiable. Aucun document sélectionné → conflit.
 - **Nouveau budget** : `insertOne` (version 0), pas d'upsert. Une clé dupliquée (E11000) est un conflit : le budget a été créé entre-temps par une autre requête.
-- **Mises à jour ciblées** (compensation du virement, `overrideLibelles` admin) : `$inc version` sans condition de version, la compensation devant aboutir.
-- **Relance bornée** : sur conflit, le cas d'usage **complet** (relecture du budget et appel à `comptes` compris) est rejoué, **2 fois au maximum** (`BudgetService.avecRelanceSurConflit`). Au-delà : `ModificationConcurrenteException` → **409**. `overrideLibelles` relance par budget (relecture par id, override réappliqué).
+- **Mises à jour ciblées** (compensation du virement) : `$inc version` sans condition de version, la compensation devant aboutir.
+- **Relance bornée** : sur conflit, le cas d'usage **complet** (relecture du budget et appel à `comptes` compris) est rejoué, **2 fois au maximum** (`BudgetService.avecRelanceSurConflit`). Au-delà : `ModificationConcurrenteException` → **409**.
 - **GET budget** (compte actif) : n'écrit plus un budget inchangé ; il n'enregistre que pour un **nouveau budget** ou un **report de solde M-1 modifié**. Sur conflit pendant un affichage, le budget stocké est relu et servi, sans erreur.
 - **Code HTTP** : `ModificationConcurrenteException` étend `ConflictException` → **409**. Message exposé : « Modification concurrente : le budget a été modifié par une autre requête. Veuillez réessayer. », sans identifiant ni version, distinct du 409 du virement (id d'opération en doublon).
 - **Migration V003** `InitVersionBudgets` : `updateMany({version: {$exists: false}}, {$set: {version: 0}})`, idempotente (rejouée, elle n'écrase jamais une version incrémentée), sous le verrou de réservation de l'ADR-006. À exécuter en QUA **avant** le trafic ; le filtre tolérant reste correct si une écriture la précède.
@@ -701,7 +698,7 @@ Le code d'authentification maison (`JWTUtils`, `JwksKeyCache`, `IJwtSigningKeySe
 
 ### Propriété des comptes
 
-`ControleProprietaireService` (`operations`) réserve les budgets et les opérations aux utilisateurs dont le login figure dans l'attribut `proprietaires` du compte (comparaison exacte, comme l'IHM). Il est appelé par `BudgetsResource` et `AdminBudgetResource` avant chaque cas d'usage :
+`ControleProprietaireService` (`operations`) réserve les budgets et les opérations aux utilisateurs dont le login figure dans l'attribut `proprietaires` du compte (comparaison exacte, comme l'IHM). Il est appelé par `BudgetsResource` avant chaque cas d'usage :
 - **non-propriétaire** : 403 en lecture comme en écriture, y compris soldes, libellés, intervalles et réinitialisation ; un compte sans propriétaire n'est accessible à personne ;
 - **virement intercompte** : seul le compte **source** est contrôlé ; l'opération créée sur le compte destinataire reste autorisée ;
 - **`GET /budgets/v2/query` par un non-propriétaire** : budget réduit aux virements internes reçus, sans solde, en lecture seule. L'IHM en a besoin pour vérifier un virement incertain (`TransferRecovery.service.ts`) ;
@@ -804,7 +801,7 @@ Avec l'authentification proactive de `quarkus-oidc`, tout jeton présent est val
 - **Lecture d'un budget** (compte, mois, année) : par `_id` (index natif), sans passer par les champs `idCompteBancaire` / `annee` / `mois`. Aucun repli par champs.
 - **Dernier budget ≤ M** (initialisation d'un mois absent, compte inactif) : une seule requête, égalité sur `idCompteBancaire` **plus** plage d'`_id` (`_id <= <idCompte>_<AAAA>_<MM>` et `_id >= <idCompte>_`), tri `_id` décroissant, premier résultat. L'égalité sur `idCompteBancaire` est nécessaire : deux comptes peuvent partager un préfixe d'`_id` (ex. `a` et `a_1`). Le tri lexical de l'`_id` d'un même compte est chronologique (année et mois de longueur fixe).
 - Les lectures de budgets d'un compte (soldes, surcharge des libellés) sont triées par `_id` croissant.
-- **Libellés connus** (`getLibellesOperations`) : agrégation `$match` → `$unwind $listeOperations` → `$group` côté MongoDB ; la normalisation des libellés reste côté Java.
+- **Libellés connus** (`getLibellesOperations`) : agrégation `$match` → `$unwind $listeOperations` → `$group` côté MongoDB ; la normalisation des libellés reste côté Java. Chaque libellé porte sa catégorie la plus fréquente sur les 12 derniers mois (`nRecents`), à défaut sur tout l'historique du compte (sous-catégories actives, libellés utilisés plus d'une fois dans une même catégorie) ; à fréquence égale, l'usage le plus récent l'emporte (`dernierBudget`). Un libellé sans usage depuis 24 mois n'est plus suggéré. Les variantes de casse sont regroupées sous la forme la plus fréquente.
 
 ### Client MongoDB : timeouts et pool
 

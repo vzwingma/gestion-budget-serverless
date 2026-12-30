@@ -12,7 +12,6 @@ class OperationsAPIEnumTest {
     @Test
     void testConstantesBudgetBase() {
         assertEquals("/budgets/v2", OperationsAPIEnum.BUDGET_BASE);
-        assertEquals("/budgets/v2/admin", OperationsAPIEnum.BUDGET_ADMIN_BASE);
     }
 
     @Test
@@ -37,7 +36,6 @@ class OperationsAPIEnumTest {
         assertNotNull(OperationsAPIEnum.BUDGET_OPERATION_INTERCOMPTE);
         assertNotNull(OperationsAPIEnum.BUDGET_ETAT);
         assertNotNull(OperationsAPIEnum.OPERATIONS_LIBELLES);
-        assertNotNull(OperationsAPIEnum.OPERATIONS_LIBELLES_OVERRIDE);
     }
 }
 

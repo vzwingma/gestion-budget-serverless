@@ -1,7 +1,6 @@
 package io.github.vzwingma.finances.budget.serverless.services.operations.api;
 
 import io.github.vzwingma.finances.budget.serverless.services.operations.api.enums.OperationsAPIEnum;
-import io.github.vzwingma.finances.budget.serverless.services.operations.business.BudgetAdminService;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.BudgetService;
 import io.github.vzwingma.finances.budget.serverless.services.operations.test.aval.FauxAval;
 import io.github.vzwingma.finances.budget.serverless.services.operations.test.aval.ProfilFauxAvalTimeoutsReels;
@@ -44,15 +43,12 @@ class ProprieteComptesEndToEndTest {
     private static final String OPERATION = "{\"libelle\":\"Op\",\"etat\":\"PREVUE\",\"typeOperation\":\"DEPENSE\",\"valeur\":-5}";
 
     private BudgetService service;
-    private BudgetAdminService admin;
     private FauxAval avalComptes;
 
     @BeforeEach
     void setUp() {
         service = mock(BudgetService.class);
-        admin = mock(BudgetAdminService.class);
         QuarkusMock.installMockForType(service, BudgetService.class);
-        QuarkusMock.installMockForType(admin, BudgetAdminService.class);
     }
 
     @AfterEach
@@ -80,13 +76,12 @@ class ProprieteComptesEndToEndTest {
             "GET,/soldes?idCompte=C1,", "GET,/soldes?idCompte=C1&annee=2026,", "GET,/soldes?idCompte=C1&annee=2026&mois=1,",
             "GET,/intervalles?idCompte=C1,", "GET,/compte/C1/operations/libelles,",
             "POST,/C1_2026_01/operations,op", "POST,/C1_2026_01/operations/op1,op", "DELETE,/C1_2026_01/operations/op1,",
-            "POST,/C1_2026_01/operations/versCompte/C2,op", "POST,/admin/compte/C1/operations/libelles/override,libelles"
+            "POST,/C1_2026_01/operations/versCompte/C2,op"
     })
     void nonProprietaire_403_sansAppelMetier(String methode, String chemin, String corps) throws IOException {
         compteDe("autre@world.com");
-        String json = corps == null ? null : "op".equals(corps) ? OPERATION : "[{\"avant\":\"a\",\"apres\":\"b\"}]";
-        assertEquals(403, statut(methode, chemin, json));
-        verifyNoInteractions(service, admin);
+        assertEquals(403, statut(methode, chemin, corps == null ? null : OPERATION));
+        verifyNoInteractions(service);
     }
 
     @Test

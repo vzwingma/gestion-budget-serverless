@@ -4,7 +4,6 @@ import io.github.vzwingma.finances.budget.serverless.services.operations.busines
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.budget.ProjectionBudgetSoldes;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.LibelleBrutOperations;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.LigneOperation;
-import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.admin.LibelleAvantApres;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IOperationsRepository;
 import io.github.vzwingma.finances.budget.services.communs.data.model.CompteBancaire;
 import io.github.vzwingma.finances.budget.services.communs.data.trace.BusinessTraceContext;
@@ -32,7 +31,10 @@ import org.slf4j.LoggerFactory;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.Month;
+import java.time.YearMonth;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Service de données en MongoDB fournissant les opérations.
@@ -59,8 +61,6 @@ public class OperationDatabaseAdaptor implements IOperationsRepository, Reactive
     private static final String ATTRIBUT_ID_OPERATION = "_id";
     private static final String FILTRE_OPERATION = "op";
     private static final String ATTRIBUT_VERSION = "version";
-    /** Relances d'un budget sur conflit de version, pour l'administration des libellés (ADR-011) */
-    static final int MAX_RELANCES_CONFLIT = 2;
 
     /**
      * Charge le budget mensuel d'un compte, un mois et une année donnés, par {@code _id} (index natif).
@@ -254,80 +254,28 @@ public class OperationDatabaseAdaptor implements IOperationsRepository, Reactive
     }
 
 
-
-
-    /**
-     * Mise à jour des libellés des opérations d'un compte pour les homogénéiser
-     *
-     * @param idCompte           id du compte
-     * @param libellesToOverride liste des libellés à mettre à jour
-     * @return override des libellés pour les budgets mensuels
-     */
-    public Multi<BudgetMensuel> overrideLibellesOperations(String idCompte, List<LibelleAvantApres> libellesToOverride) {
-
-        LOGGER.info("Mise à jour des libellés des opérations du compte {} : {} éléments", idCompte, libellesToOverride != null ? libellesToOverride.size() : 0);
-        return find(ATTRIBUT_COMPTE_ID + "=?1", Sort.by(ATTRIBUT_BUDGET_ID), idCompte)
-                .stream()
-                .onItem().transformToUniAndMerge(budget -> overrideLibellesBudget(budget, libellesToOverride, MAX_RELANCES_CONFLIT));
-    }
-
-    /**
-     * Applique l'override des libellés à un budget puis l'enregistre (écriture conditionnelle à la version). Sur conflit de version,
-     * le budget est relu par id et l'override réappliqué (au plus {@code relancesRestantes} fois) : l'override porte sur la version
-     * relue, jamais sur un budget déjà modifié par une tentative précédente (l'écriture échouée n'a rien enregistré). Au-delà : 409.
-     */
-    private Uni<BudgetMensuel> overrideLibellesBudget(BudgetMensuel budget, List<LibelleAvantApres> libellesToOverride, int relancesRestantes) {
-        appliquerOverrideLibelles(budget, libellesToOverride);
-        return sauvegardeBudgetMensuel(budget)
-                .onFailure(ModificationConcurrenteException.class)
-                .recoverWithUni(erreur -> {
-                    if (relancesRestantes <= 0) {
-                        return Uni.createFrom().failure(erreur);
-                    }
-                    LOGGER.warn("Modification concurrente du budget {} pendant l'override des libellés : relecture et nouvelle tentative ({} restante(s))", budget.getId(), relancesRestantes);
-                    return chargeBudgetMensuel(budget.getId())
-                            .chain(budgetRelu -> overrideLibellesBudget(budgetRelu, libellesToOverride, relancesRestantes - 1));
-                });
-    }
-
-    private static void appliquerOverrideLibelles(BudgetMensuel budget, List<LibelleAvantApres> libellesToOverride) {
-        if (budget.getListeOperations() == null) {
-            LOGGER.warn("Budget {} : liste des opérations null, ignoré", budget.getId());
-            return;
-        }
-        budget.getListeOperations()
-                .forEach(operation -> {
-                    if (libellesToOverride != null) {
-                        libellesToOverride.forEach(libelle -> {
-                            if (operation.getLibelle() != null && operation.getLibelle().trim().toLowerCase().contains(libelle.getAvant().trim().toLowerCase())) {
-                                LOGGER.info("     [{}] : override du libellé  [{}] --> [{}] =  [{}]", operation.getLibelle(), libelle.getAvant(), libelle.getApres(), operation.getLibelle().replace(libelle.getAvant(), libelle.getApres()));
-                                operation.setLibelle(operation.getLibelle().replace(libelle.getAvant(), libelle.getApres()));
-                            }
-                        });
-                    }
-                });
-    }
-
     /**
      * Liste des libellés des opérations d'un compte, regroupés côté MongoDB (C3) sur la valeur brute
      * (libellé, catégorie, sous-catégorie) avec le nombre d'occurrences de chaque combinaison.
      * La normalisation des libellés (suppression des tags et commentaires) reste côté Java : elle somme ensuite les compteurs.
      * <p>
-     * Documents retournés : {@code {_id: {libelle, categorieId, ssCategorieId}, n: <nombre d'opérations>}}
+     * Documents retournés : {@code {_id: {libelle, categorieId, ssCategorieId}, n: <nombre d'opérations>, nRecents: <dont période récente>, dernierBudget: <_id du budget le plus récent>}}
      * (un champ absent de l'opération est absent de {@code _id}).
      * <p>
      * Limite connue : l'agrégation est bornée uniquement par le {@code quarkus.mongodb.read-timeout=8S} du client ;
      * aucune limite d'exécution côté serveur (pas de {@code maxTimeMS} : {@code AggregateOptions.maxTime} de
      * quarkus-mongodb-client 3.40.1 est appliqué comme {@code maxAwaitTime}).
      *
-     * @param idCompte id du  compte
-     * @return groupes de libellés bruts avec leur compteur
+     * @param idCompte     id du  compte
+     * @param debutRecents premier mois de la période récente
+     * @return groupes de libellés bruts avec leurs compteurs (total et période récente)
      */
     @Override
-    public Multi<LibelleBrutOperations> getLibellesOperations(String idCompte) {
+    public Multi<LibelleBrutOperations> getLibellesOperations(String idCompte, YearMonth debutRecents) {
 
         LOGGER.info("Liste des libellés des opérations du compte {}", idCompte);
         String listeOperations = "$listeOperations";
+        String premierBudgetRecent = BudgetMensuel.getBudgetId(idCompte, debutRecents.getMonth(), debutRecents.getYear());
         return mongoCollection()
                 .aggregate(
                         Arrays.asList(
@@ -341,14 +289,18 @@ public class OperationDatabaseAdaptor implements IOperationsRepository, Reactive
                                                 new Document("libelle", listeOperations + ".libelle")
                                                         .append("categorieId", listeOperations + ".categorie._id")
                                                         .append("ssCategorieId", listeOperations + ".ssCategorie._id"))
-                                                .append("n", new Document("$sum", 1)))
+                                                .append("n", new Document("$sum", 1))
+                                                // _id = <compte>_<AAAA>_<MM> : ordre lexical = ordre chronologique pour un même compte
+                                                .append("nRecents", new Document("$sum", new Document("$cond",
+                                                        Arrays.asList(new Document("$gte", Arrays.asList("$" + ATTRIBUT_BUDGET_ID, premierBudgetRecent)), 1, 0))))
+                                                .append("dernierBudget", new Document("$max", "$" + ATTRIBUT_BUDGET_ID)))
                         )
                         , Document.class)
                 .onItem().transform(OperationDatabaseAdaptor::versLibelleBrut);
     }
 
     /**
-     * Conversion d'un groupe MongoDB {@code {_id: {libelle, categorieId, ssCategorieId}, n}} en objet du domaine.
+     * Conversion d'un groupe MongoDB {@code {_id: {libelle, categorieId, ssCategorieId}, n, nRecents, dernierBudget}} en objet du domaine.
      * Un {@code _id} absent donne des champs {@code null} ; un compteur absent ou non numérique vaut 0.
      */
     private static LibelleBrutOperations versLibelleBrut(Document groupe) {
@@ -357,7 +309,9 @@ public class OperationDatabaseAdaptor implements IOperationsRepository, Reactive
                 attributs != null ? attributs.getString("libelle") : null,
                 attributs != null ? attributs.getString("categorieId") : null,
                 attributs != null ? attributs.getString("ssCategorieId") : null,
-                groupe.get("n") instanceof Number n ? n.intValue() : 0);
+                groupe.get("n") instanceof Number n ? n.intValue() : 0,
+                groupe.get("nRecents") instanceof Number nRecents ? nRecents.intValue() : 0,
+                groupe.getString("dernierBudget"));
     }
 
     /**

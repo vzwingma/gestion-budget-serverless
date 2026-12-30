@@ -85,7 +85,7 @@ Constat sur le code livré, pour les écarts et précisions par rapport au texte
 
 - `@Version` natif : non utilisé, le contrôle est fait par le filtre des écritures (`OperationDatabaseAdaptor.sauvegardeBudgetMensuel`).
 - La relance (2 au maximum) rejoue le **cas d'usage complet**, relecture du budget et appel à `comptes` compris (`BudgetService.avecRelanceSurConflit`). Après la dernière relance, le `ModificationConcurrenteException` est propagé : 409.
-- `overrideLibelles` (admin) relance **par budget** : relecture par id puis réapplication de l'override, puis 409 au-delà de 2 relances.
+- `overrideLibelles` (admin) relance **par budget** : relecture par id puis réapplication de l'override, puis 409 au-delà de 2 relances. *(Endpoint retiré le 2026-12-30 : ce point ne s'applique plus.)*
 - **Cas non relançable** : virement dont l'écriture cible est en conflit **et** dont la compensation de la source échoue. L'écriture source reste enregistrée ; relancer le virement la dupliquerait. L'exception interne `ConflitNonRelancable` n'est donc pas rejouée. L'appelant reçoit le même 409 au message générique « veuillez réessayer », **trompeur dans ce cas** : un nouvel essai crée un doublon côté source. Risque connu et accepté, à rapprocher des limites R2 / R2 bis de l'[ADR-007](./007-coherence-virement-ecriture-sequentielle-compensee.md) (reprise manuelle après échec de compensation). L'échec de compensation est loggé en ERROR.
 - Les mises à jour ciblées (compensation ADR-007, admin) incrémentent `version` par `$inc` sans condition de version : la compensation doit aboutir.
 - V003 ne positionne `version` que sur les documents où elle est absente : rejouée, elle n'écrase jamais une version incrémentée.

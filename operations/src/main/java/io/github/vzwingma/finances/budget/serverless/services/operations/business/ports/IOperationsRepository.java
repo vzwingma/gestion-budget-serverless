@@ -4,13 +4,13 @@ import io.github.vzwingma.finances.budget.serverless.services.operations.busines
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.budget.ProjectionBudgetSoldes;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.LibelleBrutOperations;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.LigneOperation;
-import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.admin.LibelleAvantApres;
 import io.github.vzwingma.finances.budget.services.communs.data.model.CompteBancaire;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
 
 import java.time.Instant;
 import java.time.Month;
+import java.time.YearMonth;
 import java.util.List;
 
 /**
@@ -103,17 +103,9 @@ public interface IOperationsRepository {
     /**
      * Liste des libellés bruts des opérations d'un compte, regroupés côté base avec leur nombre d'occurrences
      *
-     * @param idCompte id du  compte
-     * @return groupes de libellés bruts avec leur compteur
+     * @param idCompte     id du  compte
+     * @param debutRecents premier mois de la période récente (pour {@link LibelleBrutOperations#nRecents()})
+     * @return groupes de libellés bruts avec leurs compteurs (total et période récente)
      */
-    Multi<LibelleBrutOperations> getLibellesOperations(String idCompte);
-
-    /**
-     * Mise à jour des libellés des opérations d'un compte pour les homogénéiser
-     *
-     * @param idCompte           id du compte
-     * @param libellesToOverride liste des libellés à mettre à jour
-     * @return liste des budgets mensuels mis à jour
-     */
-    Multi<BudgetMensuel> overrideLibellesOperations(String idCompte, List<LibelleAvantApres> libellesToOverride);
+    Multi<LibelleBrutOperations> getLibellesOperations(String idCompte, YearMonth debutRecents);
 }

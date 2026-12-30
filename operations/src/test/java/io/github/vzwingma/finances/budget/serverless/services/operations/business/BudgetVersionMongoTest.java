@@ -8,7 +8,6 @@ import io.github.vzwingma.finances.budget.serverless.services.operations.busines
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.OperationEtatEnum;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.OperationPeriodiciteEnum;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.OperationTypeEnum;
-import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.admin.LibelleAvantApres;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IOperationsRepository;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IComptesDistantPort;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.ports.IParametragesDistantPort;
@@ -35,6 +34,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Month;
 import java.time.ZoneOffset;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -417,27 +417,6 @@ class BudgetVersionMongoTest {
         }
     }
 
-    // ====== override des libellés ======
-
-    @Test
-    void overrideLibelles_incrementeLaVersion_etToleDocumentSansVersion() {
-        String compte = nouveauCompte();
-        String idA = sauvegarde(budget(compte, Month.JANUARY, 2026, ligne("a1", "Ancien nom 1"))).getId();
-        String idB = sauvegarde(budget(compte, Month.FEBRUARY, 2026, ligne("b1", "Ancien nom 2"))).getId();
-        brut().updateOne(Filters.eq("_id", idB), Updates.unset("version")).await().indefinitely();
-        LibelleAvantApres libelle = new LibelleAvantApres();
-        libelle.setAvant("Ancien");
-        libelle.setApres("Nouveau");
-
-        List<BudgetMensuel> traites = adaptor.overrideLibellesOperations(compte, List.of(libelle)).collect().asList().await().indefinitely();
-
-        assertEquals(2, traites.size());
-        assertEquals("Nouveau nom 1", relit(idA).getListeOperations().getFirst().getLibelle());
-        assertEquals("Nouveau nom 2", relit(idB).getListeOperations().getFirst().getLibelle());
-        assertEquals(1L, versionBrute(documentBrut(idA)));
-        assertEquals(1L, versionBrute(documentBrut(idB)), "document sans version : tolérance du filtre, puis version = 1");
-    }
-
     // ====== libellés : agrégation réelle -> LibelleBrutOperations ======
 
     @Test
@@ -448,7 +427,7 @@ class BudgetVersionMongoTest {
         sansCategorie.setSsCategorie(null);
         sauvegarde(budget(compte, Month.JANUARY, 2026, ligne("l1", "Courses"), ligne("l2", "Courses"), sansCategorie));
 
-        List<LibelleBrutOperations> groupes = adaptor.getLibellesOperations(compte).collect().asList().await().indefinitely();
+        List<LibelleBrutOperations> groupes = adaptor.getLibellesOperations(compte, YearMonth.of(2026, 2)).collect().asList().await().indefinitely();
 
         assertEquals(2, groupes.size(), groupes.toString());
         LibelleBrutOperations courses = groupes.stream().filter(g -> "Courses".equals(g.libelle())).findFirst().orElseThrow();
