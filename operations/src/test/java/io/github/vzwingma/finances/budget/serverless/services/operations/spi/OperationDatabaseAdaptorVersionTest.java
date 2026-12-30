@@ -12,7 +12,6 @@ import com.mongodb.client.result.UpdateResult;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.budget.BudgetMensuel;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.LibelleBrutOperations;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.LigneOperation;
-import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.admin.LibelleAvantApres;
 import io.github.vzwingma.finances.budget.serverless.services.operations.test.data.MockDataBudgets;
 import io.github.vzwingma.finances.budget.serverless.services.operations.test.data.MockDataOperations;
 import io.github.vzwingma.finances.budget.services.communs.utils.exceptions.ConflictException;
@@ -33,6 +32,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import java.time.LocalDateTime;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletionException;
@@ -272,31 +272,31 @@ class OperationDatabaseAdaptorVersionTest {
     @SuppressWarnings("unchecked")
     private List<LibelleBrutOperations> libellesPour(Document... groupes) {
         when(collection.aggregate(any(List.class), eq(Document.class))).thenReturn(Multi.createFrom().items(groupes));
-        return adaptor.getLibellesOperations("C1").collect().asList().await().indefinitely();
+        return adaptor.getLibellesOperations("C1", YearMonth.of(2026, 2)).collect().asList().await().indefinitely();
     }
 
     @Test
     void libelles_groupeComplet() {
         Document groupe = new Document("_id", new Document("libelle", "Courses").append("categorieId", "cat1").append("ssCategorieId", "ss1")).append("n", 4);
 
-        assertEquals(List.of(new LibelleBrutOperations("Courses", "cat1", "ss1", 4, null)), libellesPour(groupe));
+        assertEquals(List.of(new LibelleBrutOperations("Courses", "cat1", "ss1", 4, 0, null)), libellesPour(groupe));
     }
 
     @Test
     void libelles_idAbsent_champsNuls_compteurConserve() {
-        assertEquals(List.of(new LibelleBrutOperations(null, null, null, 2, null)), libellesPour(new Document("n", 2)));
+        assertEquals(List.of(new LibelleBrutOperations(null, null, null, 2, 0, null)), libellesPour(new Document("n", 2)));
     }
 
     @Test
     void libelles_idNonDocument_champsNuls() {
-        assertEquals(List.of(new LibelleBrutOperations(null, null, null, 1, null)), libellesPour(new Document("_id", "texte").append("n", 1)));
+        assertEquals(List.of(new LibelleBrutOperations(null, null, null, 1, 0, null)), libellesPour(new Document("_id", "texte").append("n", 1)));
     }
 
     @Test
     void libelles_idPartiel_champsAbsentsNuls() {
         Document groupe = new Document("_id", new Document("libelle", "Seul")).append("n", 7);
 
-        assertEquals(List.of(new LibelleBrutOperations("Seul", null, null, 7, null)), libellesPour(groupe));
+        assertEquals(List.of(new LibelleBrutOperations("Seul", null, null, 7, 0, null)), libellesPour(groupe));
     }
 
     @Test
@@ -316,135 +316,5 @@ class OperationDatabaseAdaptorVersionTest {
     void libelles_compteurLongOuDouble_convertiEnEntier() {
         assertEquals(5, libellesPour(new Document("_id", new Document("libelle", "L")).append("n", 5L)).getFirst().n());
         assertEquals(6, libellesPour(new Document("_id", new Document("libelle", "L")).append("n", 6.0D)).getFirst().n());
-    }
-
-    // ====== overrideLibellesOperations : relance par budget ======
-
-    private static BudgetMensuel budgetAvecLibelle(String idCompte, int annee, long version, String libelle) {
-        BudgetMensuel budget = MockDataBudgets.getBudgetActifCompteC1et1operationPrevue();
-        budget.setNewBudget(false);
-        budget.setVersion(version);
-        budget.setAnnee(annee);
-        budget.setId(BudgetMensuel.getBudgetId(idCompte, budget.getMois(), annee));
-        LigneOperation operation = MockDataOperations.getOperationPrelevement();
-        operation.setLibelle(libelle);
-        budget.setListeOperations(new ArrayList<>(List.of(operation)));
-        return budget;
-    }
-
-    @SuppressWarnings("unchecked")
-    private void budgetsDuCompte(BudgetMensuel... budgets) {
-        ReactivePanacheQuery<BudgetMensuel> query = mock(ReactivePanacheQuery.class);
-        when(query.stream()).thenReturn(Multi.createFrom().items(budgets));
-        doReturn(query).when(adaptor).find(eq("idCompteBancaire=?1"), any(Sort.class), any(Object[].class));
-    }
-
-    /** Relecture par {@code _id} : fournit successivement les budgets donnés */
-    @SuppressWarnings("unchecked")
-    private void relecturesDe(String idBudget, BudgetMensuel premiere, BudgetMensuel... suivantes) {
-        ReactivePanacheQuery<BudgetMensuel> query = mock(ReactivePanacheQuery.class);
-        List<Uni<BudgetMensuel>> restantes = new ArrayList<>();
-        for (BudgetMensuel b : suivantes) {
-            restantes.add(Uni.createFrom().item(b));
-        }
-        when(query.firstResult()).thenReturn(Uni.createFrom().item(premiere), restantes.toArray(new Uni[0]));
-        doReturn(query).when(adaptor).find("_id=?1", idBudget);
-    }
-
-    private static List<LibelleAvantApres> xVersXx() {
-        LibelleAvantApres libelle = new LibelleAvantApres();
-        libelle.setAvant("x");
-        libelle.setApres("xx");
-        return List.of(libelle);
-    }
-
-    private static String premierLibelle(BudgetMensuel budget) {
-        return budget.getListeOperations().getFirst().getLibelle();
-    }
-
-    @Test
-    void override_conflitPuisSucces_relanceSurLaVersionRelue_sansDoubleApplication() {
-        BudgetMensuel lu = budgetAvecLibelle("C1", 2026, 3L, "x1");
-        BudgetMensuel relu = budgetAvecLibelle("C1", 2026, 4L, "x1");
-        budgetsDuCompte(lu);
-        relecturesDe(lu.getId(), relu);
-        when(collection.replaceOne(any(Bson.class), any(BudgetMensuel.class)))
-                .thenReturn(Uni.createFrom().item(correspondances(0)), Uni.createFrom().item(correspondances(1)));
-
-        List<BudgetMensuel> resultat = adaptor.overrideLibellesOperations("C1", xVersXx()).collect().asList().await().indefinitely();
-
-        assertEquals(1, resultat.size());
-        assertSame(relu, resultat.getFirst(), "la relance porte sur le budget relu");
-        assertEquals("xx1", premierLibelle(relu), "override appliqué une seule fois (pas xxxx1)");
-        assertEquals(5L, relu.getVersion());
-        // 2 écritures : version 3 (périmée) puis version 4 (relue)
-        ArgumentCaptor<Bson> filtres = ArgumentCaptor.forClass(Bson.class);
-        verify(collection, times(2)).replaceOne(filtres.capture(), any(BudgetMensuel.class));
-        assertTrue(json(filtres.getAllValues().get(0)).contains("\"version\": 3"), json(filtres.getAllValues().get(0)));
-        assertTrue(json(filtres.getAllValues().get(1)).contains("\"version\": 4"), json(filtres.getAllValues().get(1)));
-    }
-
-    @Test
-    void override_troisConflits_409AuTroisiemeEchec_deuxRelectures() {
-        BudgetMensuel lu = budgetAvecLibelle("C1", 2026, 0L, "x1");
-        budgetsDuCompte(lu);
-        relecturesDe(lu.getId(), budgetAvecLibelle("C1", 2026, 1L, "x1"), budgetAvecLibelle("C1", 2026, 2L, "x1"));
-        when(collection.replaceOne(any(Bson.class), any(BudgetMensuel.class))).thenReturn(Uni.createFrom().item(correspondances(0)));
-
-        Throwable erreur = erreur(adaptor.overrideLibellesOperations("C1", xVersXx()).collect().asList());
-
-        assertInstanceOf(ModificationConcurrenteException.class, erreur);
-        // tentative initiale + 2 relances (MAX_RELANCES_CONFLIT)
-        verify(collection, times(1 + OperationDatabaseAdaptor.MAX_RELANCES_CONFLIT)).replaceOne(any(Bson.class), any(BudgetMensuel.class));
-    }
-
-    @Test
-    void override_relanceIndependanteParBudget_unSeulBudgetEnConflit() {
-        BudgetMensuel a = budgetAvecLibelle("C1", 2025, 1L, "x1");
-        BudgetMensuel b = budgetAvecLibelle("C1", 2026, 1L, "x2");
-        budgetsDuCompte(a, b);
-        BudgetMensuel aRelu = budgetAvecLibelle("C1", 2025, 2L, "x1");
-        relecturesDe(a.getId(), aRelu);
-        // A : conflit puis succès ; B : succès direct (le filtre dépend de l'_id et de la version)
-        when(collection.replaceOne(any(Bson.class), any(BudgetMensuel.class))).thenAnswer(inv -> {
-            BudgetMensuel ecrit = inv.getArgument(1);
-            boolean conflit = ecrit == a;
-            return Uni.createFrom().item(correspondances(conflit ? 0 : 1));
-        });
-
-        List<BudgetMensuel> resultat = adaptor.overrideLibellesOperations("C1", xVersXx()).collect().asList().await().indefinitely();
-
-        assertEquals(2, resultat.size());
-        verify(collection, times(1)).replaceOne(any(Bson.class), same(b));
-        verify(collection, times(1)).replaceOne(any(Bson.class), same(a));
-        verify(collection, times(1)).replaceOne(any(Bson.class), same(aRelu));
-        assertEquals("xx2", premierLibelle(b));
-        assertEquals("xx1", premierLibelle(aRelu));
-    }
-
-    @Test
-    void override_erreurTechnique_nEstPasRelancee() {
-        BudgetMensuel lu = budgetAvecLibelle("C1", 2026, 1L, "x1");
-        budgetsDuCompte(lu);
-        MongoTimeoutException timeout = new MongoTimeoutException("timeout");
-        when(collection.replaceOne(any(Bson.class), any(BudgetMensuel.class))).thenReturn(Uni.createFrom().failure(timeout));
-
-        assertSame(timeout, erreur(adaptor.overrideLibellesOperations("C1", xVersXx()).collect().asList()));
-        verify(collection, times(1)).replaceOne(any(Bson.class), any(BudgetMensuel.class));
-    }
-
-    @Test
-    void override_budgetRelulIntrouvable_404PropageSansBoucle() {
-        BudgetMensuel lu = budgetAvecLibelle("C1", 2026, 1L, "x1");
-        budgetsDuCompte(lu);
-        @SuppressWarnings("unchecked")
-        ReactivePanacheQuery<BudgetMensuel> vide = mock(ReactivePanacheQuery.class);
-        when(vide.firstResult()).thenReturn(Uni.createFrom().nullItem());
-        doReturn(vide).when(adaptor).find("_id=?1", lu.getId());
-        when(collection.replaceOne(any(Bson.class), any(BudgetMensuel.class))).thenReturn(Uni.createFrom().item(correspondances(0)));
-
-        Throwable erreur = erreur(adaptor.overrideLibellesOperations("C1", xVersXx()).collect().asList());
-
-        assertEquals("BudgetNotFoundException", erreur.getClass().getSimpleName());
     }
 }

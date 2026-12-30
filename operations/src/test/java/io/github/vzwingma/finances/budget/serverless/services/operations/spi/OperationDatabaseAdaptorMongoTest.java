@@ -10,7 +10,6 @@ import io.github.vzwingma.finances.budget.serverless.services.operations.busines
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.OperationEtatEnum;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.OperationPeriodiciteEnum;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.OperationTypeEnum;
-import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.admin.LibelleAvantApres;
 import io.github.vzwingma.finances.budget.serverless.services.operations.business.model.operation.LibelleBrutOperations;
 import io.github.vzwingma.finances.budget.serverless.services.operations.test.data.LibellesReference;
 import io.github.vzwingma.finances.budget.serverless.services.operations.test.data.LibellesReference.OperationBrute;
@@ -27,6 +26,7 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Month;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -207,24 +207,6 @@ class OperationDatabaseAdaptorMongoTest {
         List<ProjectionBudgetSoldes> janvier = adaptor.chargeSoldesBudgetMensuel(idCompte, Month.JANUARY, 2027).collect().asList().await().indefinitely();
         assertEquals(1, janvier.size());
         assertEquals(2027, janvier.getFirst().getAnnee());
-    }
-
-    @Test
-    void testOverrideLibelles_remplaceLesLibellesDansTousLesBudgetsDuCompte() {
-        String idCompte = nouveauCompte();
-        sauvegarde(budget(idCompte, Month.MARCH, 2026, ligne("m1", "carrefour city", "c1", "s1", 1)));
-        sauvegarde(budget(idCompte, Month.JANUARY, 2026, ligne("j1", "carrefour market", "c1", "s1", 2), ligne("j2", "autre", "c1", "s1", 3)));
-
-        LibelleAvantApres remplacement = new LibelleAvantApres();
-        remplacement.setAvant("carrefour");
-        remplacement.setApres("Carrefour");
-        List<BudgetMensuel> modifies = adaptor.overrideLibellesOperations(idCompte, List.of(remplacement))
-                .collect().asList().await().indefinitely();
-
-        assertEquals(2, modifies.size());
-        assertEquals("Carrefour city", relit(budget(idCompte, Month.MARCH, 2026)).getListeOperations().getFirst().getLibelle());
-        assertEquals(List.of("Carrefour market", "autre"),
-                relit(budget(idCompte, Month.JANUARY, 2026)).getListeOperations().stream().map(LigneOperation::getLibelle).toList());
     }
 
     // ====== lecture par _id ======
@@ -459,13 +441,16 @@ class OperationDatabaseAdaptorMongoTest {
         // Un autre compte : ne doit pas être agrégé
         sauvegarde(budget(nouveauCompte(), Month.JANUARY, 2026, ligne("autre", "Courses", "c1", "s1", 1)));
 
-        List<LibelleBrutOperations> groupes = adaptor.getLibellesOperations(idCompte).collect().asList().await().indefinitely();
+        List<LibelleBrutOperations> groupes = adaptor.getLibellesOperations(idCompte, YearMonth.of(2026, 2)).collect().asList().await().indefinitely();
 
         Map<String, Integer> attendu = new HashMap<>();
         brutes.forEach(op -> attendu.merge(op.libelle() + "|" + op.categorieId() + "|" + op.ssCategorieId(), 1, Integer::sum));
         Map<String, Integer> obtenu = new HashMap<>();
         groupes.forEach(g -> obtenu.put(g.libelle() + "|" + g.categorieId() + "|" + g.ssCategorieId(), g.n()));
         assertEquals(attendu, obtenu, "Un groupe par (libellé, catégorie, sous-catégorie) avec son nombre d'occurrences");
+        // Période récente demandée à partir de février : les opérations de janvier (rangs multiples de 3) ne sont pas comptées
+        long nbJanvier = (brutes.size() + 2) / 3;
+        assertEquals(brutes.size() - nbJanvier, groupes.stream().mapToInt(LibelleBrutOperations::nRecents).sum());
         // Boulangerie : une seule opération, au rang 7 du jeu de données (7 % 3 = 1 : février)
         assertEquals(BudgetMensuel.getBudgetId(idCompte, Month.FEBRUARY, 2026),
                 groupes.stream().filter(g -> "Boulangerie".equals(g.libelle())).findFirst().orElseThrow().dernierBudget());
@@ -479,8 +464,8 @@ class OperationDatabaseAdaptorMongoTest {
         String idCompte = nouveauCompte();
         sauvegarde(budget(idCompte, Month.JANUARY, 2026));
 
-        assertTrue(adaptor.getLibellesOperations(idCompte).collect().asList().await().indefinitely().isEmpty());
-        assertTrue(adaptor.getLibellesOperations(nouveauCompte()).collect().asList().await().indefinitely().isEmpty());
+        assertTrue(adaptor.getLibellesOperations(idCompte, YearMonth.of(2026, 2)).collect().asList().await().indefinitely().isEmpty());
+        assertTrue(adaptor.getLibellesOperations(nouveauCompte(), YearMonth.of(2026, 2)).collect().asList().await().indefinitely().isEmpty());
     }
 
     @Test
@@ -492,6 +477,7 @@ class OperationDatabaseAdaptorMongoTest {
         IParametragesDistantPort parametrages = mock(IParametragesDistantPort.class);
         when(parametrages.getCategories()).thenReturn(Uni.createFrom().item(LibellesReference.categories()));
         OperationsService service = new OperationsService();
+        service.setClock(java.time.Clock.fixed(java.time.Instant.parse("2026-06-15T10:00:00Z"), java.time.ZoneOffset.UTC));
         service.setDataOperationsProvider(adaptor);
         service.setParametragesService(parametrages);
 
