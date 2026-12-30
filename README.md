@@ -147,8 +147,8 @@ mvn clean install -B -Pci-sans-mongo --file communs/pom.xml
 mvn clean install -B -Pci-sans-mongo --file pom.xml
 ```
 
-Surefire exclut huit classes : `TestMigrationRepository`, `TestMigrationRepositoryConcurrence`,
-`TestMigrationRepositoryPersistence`, `TestV003InitVersionBudgetsMongo`,
+Surefire exclut neuf classes : `TestMigrationRepository`, `TestMigrationRepositoryConcurrence`,
+`TestMigrationRepositoryPersistence`, `TestV003InitVersionBudgetsMongo`, `TestUtilisateursAutorisesMongoReel`,
 `UtilisateurDatabaseAdaptorMongoTest`, `OperationDatabaseAdaptorMongoTest`, `BudgetVersionMongoTest` et
 `BudgetRestVersionMongoTest`. Il définit aussi la propriété système
 `quarkus.mongodb.devservices.enabled=false` pendant les tests. Sans `ci-sans-mongo`, le comportement par
@@ -161,13 +161,13 @@ Pour exécuter séparément ces tests **sans** `ci-sans-mongo`, avec Java 25 et 
 ```bash
 # Installer communs pour les modules dépendants
 mvn install -B -DskipTests --file communs/pom.xml
-mvn test -B --file communs/pom.xml -Dtest=TestMigrationRepository,TestMigrationRepositoryConcurrence,TestMigrationRepositoryPersistence,TestV003InitVersionBudgetsMongo
+mvn test -B --file communs/pom.xml -Dtest=TestMigrationRepository,TestMigrationRepositoryConcurrence,TestMigrationRepositoryPersistence,TestV003InitVersionBudgetsMongo,TestUtilisateursAutorisesMongoReel
 mvn test -B --file utilisateurs/pom.xml -Dtest=UtilisateurDatabaseAdaptorMongoTest
 mvn test -B --file operations/pom.xml -Dtest=OperationDatabaseAdaptorMongoTest,BudgetVersionMongoTest,BudgetRestVersionMongoTest
 ```
 
 Les quatre tests `*MongoTest` d'`operations` et `utilisateurs` démarrent un MongoDB `mongo:7.0` via
-Testcontainers et Docker. Pour les quatre tests de `communs` (migrations et V003), prévoir un MongoDB de test
+Testcontainers et Docker. Pour les cinq tests de `communs` (migrations, V003 et utilisateurs autorisés), prévoir un MongoDB de test
 joignable ou Dev Services avec Docker, et vérifier la configuration de connexion effective : une chaîne
 configurée peut empêcher Dev Services de démarrer. Utiliser une base de test isolée.
 

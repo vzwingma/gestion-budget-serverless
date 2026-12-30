@@ -116,6 +116,7 @@
                                 <exclude>**/io/github/vzwingma/finances/budget/services/communs/migrations/TestMigrationRepositoryConcurrence.java</exclude>
                                 <exclude>**/io/github/vzwingma/finances/budget/services/communs/migrations/TestMigrationRepositoryPersistence.java</exclude>
                                 <exclude>**/io/github/vzwingma/finances/budget/services/communs/migrations/scripts/TestV003InitVersionBudgetsMongo.java</exclude>
+                                <exclude>**/io/github/vzwingma/finances/budget/services/communs/api/security/TestUtilisateursAutorisesMongoReel.java</exclude>
                                 <exclude>**/io/github/vzwingma/finances/budget/serverless/services/utilisateurs/spi/UtilisateurDatabaseAdaptorMongoTest.java</exclude>
                                 <exclude>**/io/github/vzwingma/finances/budget/serverless/services/operations/spi/OperationDatabaseAdaptorMongoTest.java</exclude>
                                 <exclude>**/io/github/vzwingma/finances/budget/serverless/services/operations/business/BudgetVersionMongoTest.java</exclude>
